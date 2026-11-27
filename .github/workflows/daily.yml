@@ -1,0 +1,105 @@
+# AETHRION - daily videos on GitHub's free cloud computers (your Mac can be closed / off).
+# India: starts 6:05 PM IST  |  USA: starts 7:05 AM IST  (GitHub may start a few minutes late)
+name: Aethrion daily videos
+on:
+  schedule:
+    - cron: "35 12 * * *"   # 18:05 IST -> India
+    - cron: "35 1 * * *"    # 07:05 IST -> USA
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "india or usa"
+        default: "india"
+permissions:
+  contents: write
+concurrency:
+  group: aethrion
+  cancel-in-progress: false
+jobs:
+  make-and-post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Which channel
+        id: ch
+        run: |
+          CH="${{ github.event.inputs.channel }}"
+          if [ -z "$CH" ]; then
+            if [ "${{ github.event.schedule }}" = "35 1 * * *" ]; then CH=usa; else CH=india; fi
+          fi
+          if [ "$CH" = "usa" ]; then OUT=AethrionUSA; else OUT=AethrionYouTube; fi
+          echo "ch=$CH" >> "$GITHUB_OUTPUT"; echo "out=$OUT" >> "$GITHUB_OUTPUT"
+          echo "Channel: $CH -> Drive folder $OUT"
+
+      - name: Install tools (video, fonts, voices, drawing)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fuse3 libraqm0 fonts-noto-core fonts-noto-ui-core fonts-dejavu-core >/dev/null
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          pip install --quiet edge-tts certifi pillow
+          python3 -m venv Engine/localai/.venv
+          Engine/localai/.venv/bin/pip install --quiet kokoro-onnx soundfile playwright
+          Engine/localai/.venv/bin/python -m playwright install --with-deps chromium >/dev/null
+
+      - name: Voice model cache
+        uses: actions/cache@v4
+        with:
+          path: Engine/localai/kokoro
+          key: kokoro-v1.0
+
+      - name: Download voice model (first time only)
+        run: |
+          mkdir -p Engine/localai/kokoro
+          for F in kokoro-v1.0.onnx voices-v1.0.bin; do
+            [ -f "Engine/localai/kokoro/$F" ] || curl -fsSL -o "Engine/localai/kokoro/$F" \
+              "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$F"
+          done
+
+      - name: Keys and Google Drive connection (from your private GitHub secrets)
+        env:
+          KEYS: ${{ secrets.AETHRION_KEYS_JSON }}
+          RCONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          printf '%s' "$KEYS" > Engine/api_keys.json
+          mkdir -p ~/.config/rclone && printf '%s' "$RCONF" > ~/.config/rclone/rclone.conf
+          mkdir -p ~/gdrive "$RUNNER_TEMP/out"
+          rclone mount gdrive: ~/gdrive --daemon --vfs-cache-mode full --vfs-write-back 1s --dir-cache-time 10s
+          sleep 5
+          ls ~/gdrive | head -20
+
+      - name: Make the video
+        env:
+          AETHRION_CLOUD: "1"
+          AETHRION_OUT: ${{ runner.temp }}/out
+          AETHRION_VEO: /home/runner/gdrive/AethrionVeoClips
+        run: |
+          cd Engine
+          python3 generate.py ${{ steps.ch.outputs.ch }} --force
+
+      - name: Post it (copy into the Drive folder Zapier watches)
+        run: |
+          ls -la "$RUNNER_TEMP/out"
+          rclone copy "$RUNNER_TEMP/out" "gdrive:${{ steps.ch.outputs.out }}" --include "*.mp4" -v
+          rclone copy Engine/post_captions "gdrive:Aethrion_post_captions" 2>/dev/null || true
+          for D in India_AethrionInfinity888 USA_AethrionFrontier; do
+            [ -d "$D/post_captions" ] && rclone copy "$D/post_captions" "gdrive:Aethrion_post_captions" || true
+          done
+
+      - name: Finish Drive writes
+        if: always()
+        run: |
+          sleep 15
+          fusermount3 -u ~/gdrive 2>/dev/null || fusermount -u ~/gdrive 2>/dev/null || true
+          sleep 5
+
+      - name: Save progress (next topic / language)
+        if: always()
+        run: |
+          rm -f Engine/api_keys.json
+          git config user.name "aethrion-bot"
+          git config user.email "aethrion-bot@users.noreply.github.com"
+          git add -f India_AethrionInfinity888/state.json USA_AethrionFrontier/state.json 2>/dev/null || true
+          git commit -m "progress $(date -u +%F) ${{ steps.ch.outputs.ch }}" || echo "nothing to save"
+          git push || true

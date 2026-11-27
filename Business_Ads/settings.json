@@ -1,0 +1,59 @@
+{
+  "enabled": false,
+  "style": "ad",
+  "business": {
+    "Business name": "Sri Lakshmi Bakery",
+    "What they sell / do": "fresh cakes, puffs, cookies and birthday cakes made daily",
+    "Area / address": "Kuvempunagar, Mysuru",
+    "Phone": "98XXXXXXXX",
+    "Opening hours": "8 AM - 10 PM",
+    "Anything special": "custom birthday cakes on order"
+  },
+  "end_card": [
+    "Sri Lakshmi Bakery",
+    "Call: 98XXXXXXXX",
+    "Kuvempunagar, Mysuru"
+  ],
+  "languages": [
+    "kannada"
+  ],
+  "text_on_video": false,
+  "outro": false,
+  "hashtags_in_title": false,
+  "output_folders": [
+    "ads"
+  ],
+  "veo_clips_folder": "",
+  "free_video_ai": true,
+  "hf_video_spaces": [
+    "Lightricks/ltx-video-distilled",
+    "multimodalart/wan2-1-fast",
+    "zerogpu-aoti/wan2-2-fp8da-aoti-faster"
+  ],
+  "hf_image_spaces": [
+    "black-forest-labs/FLUX.1-schnell",
+    "stabilityai/stable-diffusion-3.5-large-turbo",
+    "multimodalart/FLUX.1-merged"
+  ],
+  "nasa_fallback": false,
+  "fill_mode": "crop",
+  "free_video_timeout_sec": 300,
+  "free_video_max_minutes": 25,
+  "music_volume": 0.12,
+  "local_video_ai": true,
+  "local_video_model": "Lightricks/LTX-Video-0.9.5",
+  "local_video_frames": 81,
+  "local_video_steps": 50,
+  "local_video_max_minutes": 150,
+  "local_video_quality": "best",
+  "local_video_shots": 6,
+  "local_video_fallback_model": "Lightricks/LTX-Video",
+  "local_video_retries": 2,
+  "gemini_video": true,
+  "gemini_video_model": "gemini-omni-1.1-flash",
+  "gemini_video_resolution": "1080p",
+  "gemini_video_max_clips": 2,
+  "gemini_video_monthly_limit": 40,
+  "output_resolution": "1440p",
+  "sharpener": "best"
+}

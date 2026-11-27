@@ -1,0 +1,56 @@
+GOOGLE FLOW / GEMINI - 2-PART STORIES (2 x 40 seconds = 80 seconds)
+==========================================================
+
+WHAT HAPPENS AUTOMATICALLY
+- ONE set of clips a day is used for BOTH channels (half the work):
+    India gets it with a voice-over in that week's language, USA gets it with an English voice-over + English title.
+- Every day the Mac writes ONE new Flow script into Google Drive (RK account):
+    My Drive > AethrionVeoClips > "2026-11-28 - <title>" folder
+  You get a phone notification "New Flow script ready".
+- Inside the folder: "SCRIPT - read me.txt" with 4 clip prompts (copy-paste ready).
+- At most 2 scripts wait at a time, so they never pile up.
+
+2-PART STORIES
+- Each story comes as 2 folders: "... - Part 1" and "... - Part 2" (4 clips each = 80 s in total).
+- Make Part 1 today; after your credits reset, make Part 2. Part 1 posts first, Part 2 the next day
+  (Part 1 ends on a cliffhanger -> people follow to see Part 2). Part 2 never posts before Part 1.
+- Gemini app WIDE videos are fine too: the Mac fits them into the tall frame with a blurred background.
+  One 40-second file in the folder also works (the voice-over is spread over it).
+- A new story arrives automatically when the previous one is used up.
+
+WHAT YOU DO (about 15 minutes)
+1. Open the folder in Google Drive on your phone or laptop, open "SCRIPT - read me.txt".
+2. Open Google Flow (labs.google/flow). Settings: Portrait 9:16, 1 output, Veo 3.1 Lite (works after Dec 5 too).
+3. Paste CLIP 1 prompt > generate > download. Same for CLIP 2, 3, 4.
+4. Upload the 4 videos INTO THAT SAME FOLDER (names clip1..clip4 - order matters).
+5. Done. At the next daily run the Mac:
+   - joins the clips into one ~40 s video, sharpens to 2K
+   - adds a narrator voice-over + word-by-word captions in the channel's language
+   - adds tomorrow's-video teaser + like/follow ending
+   - releases it at prime time (India 6:30 PM IST, USA 7:30 AM IST) to YouTube, Instagram, Facebook
+   - India run (4 PM) and USA run (9:30 PM) each make their own version from the same clips
+   - after both have used it, the folder moves to "used"
+   Flow videos always go before the automatic videos that day.
+
+WANT A SCRIPT RIGHT NOW? (Terminal)
+   cd ~/Aethrion_Channels/Engine && python3 generate.py india --flow-script
+   cd ~/Aethrion_Channels/Engine && python3 generate.py usa --flow-script
+
+OPTIONAL: YOUR OWN "GEM" IN THE GEMINI APP
+Gemini app > Gems > New Gem > name it "Aethrion Flow Writer" > paste this as instructions:
+-----
+You write viral 40-second animated YouTube Shorts as 4 Google Flow/Veo clip prompts of 10 seconds each.
+When I give an idea (or say "today"), invent a family-friendly story: clip 1 = shocking hook, clip 2 = problem,
+clip 3 = twist, clip 4 = happy/funny ending. For each clip write ONE English prompt that is fully
+self-contained: start with "Pixar-style 3D animated film, vertical 9:16, subjects centered.", describe every
+character with the exact same look words every time (species/age, colours, clothes, marks), the setting, one
+continuous 10-second action, camera move, lighting, mood, ambient sound and music, and end with
+"No text, no speech, no subtitles." Also give a catchy title with 1-2 emojis. Format:
+TITLE: ...
+CLIP 1: ...
+CLIP 2: ...
+CLIP 3: ...
+CLIP 4: ...
+-----
+If you use the Gem instead of the Mac's script: make a new folder in AethrionVeoClips, name it with the
+title, put the 4 clips in it. (No voice-over in that case - the clips' own sound is used.)

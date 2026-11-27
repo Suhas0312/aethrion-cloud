@@ -1,0 +1,71 @@
+LOCAL BUSINESS ANIMATED ADS – EARN MONEY KIT
+============================================
+Idea: make a cute 30-40 second animated ad (like your channel videos) for local shops,
+bakeries, tuition centres, clinics, salons, restaurants, gyms. They post it on their
+WhatsApp status, Instagram and Facebook. You charge per ad. Cost to you: ₹0.
+
+
+1) SUGGESTED PRICES (start low, raise after 5 happy customers)
+--------------------------------------------------------------
+- 1 animated ad (one language)            : ₹499 – ₹999
+- Same ad in 2 languages (e.g. Kannada + English) : ₹999 – ₹1,499
+- Festival offer pack (3 ads: Diwali, Christmas, New Year) : ₹1,999
+- Monthly pack (4 ads per month)           : ₹2,999 / month
+Always make the FIRST ad for 1-2 shops free or at ₹199 – show it to others as a sample.
+Take 50% advance once you have samples.
+
+
+2) HOW TO MAKE AN AD (on your Mac)
+----------------------------------
+1. Open the settings file:
+      open -e ~/Aethrion_Channels/Business_Ads/settings.json
+2. Change the details inside "business" (name, what they sell, area, phone, hours,
+   anything special) and the 3 lines inside "end_card" (shown big at the end).
+   Use only TRUE details the owner gives you. Save (Cmd + S).
+3. Make the ad (Kannada):
+      cd ~/Aethrion_Channels/Engine && caffeinate -i python3 generate.py ads --force
+   For English / Hindi / Tamil / Telugu add:  --lang english   (or hindi, tamil, telugu)
+4. The finished ad is in the folder  ~/Aethrion_Channels/Business_Ads/ads
+   (it is NOT posted to your channels). Send it to the customer on WhatsApp.
+5. Not happy with it? Run step 3 again – every run makes a new version.
+
+
+3) MESSAGE TO SEND TO SHOP OWNERS
+---------------------------------
+
+--- KANNADA ---
+ನಮಸ್ಕಾರ 🙏 ನಾನು ಸುಹಾಸ್, ಮೈಸೂರು.
+ನಿಮ್ಮ ಅಂಗಡಿಗೆ ಮುದ್ದಾದ ಕಾರ್ಟೂನ್ ಅನಿಮೇಷನ್ ಜಾಹೀರಾತು ವಿಡಿಯೋ (30-40 ಸೆಕೆಂಡ್) ಮಾಡಿಕೊಡುತ್ತೇನೆ –
+WhatsApp ಸ್ಟೇಟಸ್, Instagram, Facebook ನಲ್ಲಿ ಹಾಕಲು ಸೂಕ್ತ. ಕನ್ನಡ / ಇಂಗ್ಲಿಷ್ / ಹಿಂದಿ ಯಲ್ಲಿ.
+ಬೆಲೆ ಕೇವಲ ₹499 ರಿಂದ. ಮೊದಲು ಸ್ಯಾಂಪಲ್ ನೋಡಿ, ಇಷ್ಟವಾದರೆ ಮಾತ್ರ ಹಣ ಕೊಡಿ 😊
+ಸ್ಯಾಂಪಲ್: https://www.youtube.com/@AethrionInfinity888
+
+--- ENGLISH ---
+Hi 🙏 I'm Suhas from Mysuru.
+I make cute animated cartoon ad videos (30-40 sec) for local shops – perfect for your
+WhatsApp status, Instagram and Facebook. Available in Kannada, English and Hindi.
+Starting at just ₹499. See a sample first – pay only if you like it 😊
+Samples: https://www.youtube.com/@AethrionInfinity888
+
+--- HINDI ---
+नमस्ते 🙏 मैं सुहास, मैसूरु से।
+आपकी दुकान के लिए प्यारा कार्टून एनिमेशन विज्ञापन वीडियो (30-40 सेकंड) बनाता हूँ –
+WhatsApp स्टेटस, Instagram, Facebook के लिए। कन्नड़ / इंग्लिश / हिंदी में।
+सिर्फ ₹499 से शुरू। पहले सैंपल देखें, पसंद आए तभी पेमेंट करें 😊
+
+
+4) WHERE TO FIND CUSTOMERS (free)
+--------------------------------
+- Walk into 5 shops near you each weekend – show a sample ad on your phone.
+- Bakeries, sweet shops, tuition centres, salons, small restaurants, mobile shops,
+  clinics, gyms, kids' play schools.
+- Post your sample ads on your own WhatsApp status and in local Facebook groups
+  ("Mysuru Buy & Sell", area groups) with the English message above.
+- Ask every happy customer to recommend you to 2 other shop owners.
+
+
+5) RULES (keep customers happy and safe)
+----------------------------------------
+- Only put details the owner confirms (price, offers, phone) – never invent offers.
+- Get the owner's OK on the final video before they pay the balance.
+- Don't use other companies' logos, famous cartoon characters or film songs.

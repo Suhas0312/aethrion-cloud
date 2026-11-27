@@ -1,0 +1,27 @@
+AETHRION FRONTIER  (USA – English)
+==================================
+YouTube   : https://www.youtube.com/@AethrionFrontier
+Instagram : (not created yet)
+Facebook  : (not created yet)
+
+What it posts : a new funny animated story every day in English (toddler firefighters,
+                raccoons & bear cubs, holiday comedy, baby astronauts...), no text on video,
+                full-screen 9:16, ends with "please like, follow and subscribe".
+Made at       : 9:30 PM India time every day (ready by about 11:30 PM). Mac must be on, lid open.
+Saved to      : Google Drive > My Drive > AethrionUSA
+Posted by     : NOT automatic yet – upload by hand until the Zap/Make scenario is set up:
+                YouTube app > switch account to Aethrion Frontier > + > Upload a video >
+                pick the newest video from Google Drive > AethrionUSA.
+
+ABOUT TEXT (paste in YouTube "Description"):
+😂 A brand-new funny cartoon story every day!
+👶 Tiny heroes • 🦝 Silly animals • 🎃🎄 Holiday fun
+🔔 Subscribe for daily smiles!
+
+SHARE MESSAGE:
+😂 Need a smile? A NEW funny animated story every day! 👶🦝❤️
+▶️ https://www.youtube.com/@AethrionFrontier
+Please LIKE, FOLLOW & SUBSCRIBE 🙏
+
+Settings file : settings.json in this folder (change "enabled" to false to pause).
+Run logs      : logs/run.log      History of videos: history/

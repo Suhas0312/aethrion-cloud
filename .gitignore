@@ -1,0 +1,12 @@
+Engine/api_keys.json
+Engine/localai/
+**/logs/
+**/history/
+**/ready/
+**/posted/
+**/post_captions/
+_Old_Backup/
+My_Keys_and_Details/
+*.mp4
+.DS_Store
+__pycache__/
