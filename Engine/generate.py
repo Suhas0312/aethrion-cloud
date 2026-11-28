@@ -2143,8 +2143,14 @@ def find_veo_job(cfg):
             total = sum(media_duration(c) for c in clips)
         except Exception:
             total = 0
-        if clips and total >= float(cfg.get("veo_full_min_seconds", 20)):
+        nj = load_json(d / "narration.json", {}) if (d / "narration.json").exists() else {}
+        want = len(nj.get("lines") or []) * float(nj.get("clip_seconds") or 8) * 0.9   # e.g. 6 clips x 8 s -> 43 s
+        need = max(float(cfg.get("veo_full_min_seconds", 20)), want)
+        idle_h = (time.time() - max(c.stat().st_mtime for c in clips)) / 3600 if clips else 0
+        if clips and (total >= need or (total >= float(cfg.get("veo_full_min_seconds", 20)) and idle_h > 36)):
             return d, clips
+        if clips:
+            log(f"   {d.name[:50]}: {total:.0f}s of clips so far - waiting for the rest (about {need:.0f}s)")
     return None, take_veo_clips(cfg)
 
 
@@ -2197,6 +2203,8 @@ def flow_script_text(title, title_en, lang_label, prompts, sec=8, extra="", voic
              "     Gemini makes CLIP 1. Download it.\n"
              "  3. Type  next  and send -> Gemini makes CLIP 2. Download it. Repeat until the last clip.\n"
              "  4. Upload the clips into THIS folder named 1, 2, 3 ... (wide or tall videos are both fine).\n"
+             "     No time to rename? Upload them ONE BY ONE in story order (clip 1 first) - the cloud then\n"
+             "     uses the upload order. (Gemini cannot name the files itself.)\n"
              "     If Gemini gave a longer video that already contains earlier clips, just upload everything -\n"
              "     the cloud notices the repeats and uses each scene only once.\n"
              "     4 clips (about 32 seconds) is a complete video, all 6 clips (about 48 seconds) is best.\n"
@@ -2394,6 +2402,53 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
     return first
 
 
+GEMINI_TTS_VOICE = {"kannada": "Kore", "hindi": "Kore", "tamil": "Kore", "telugu": "Kore", "english": "Puck"}
+_TTS_OFF = [False]
+
+
+def gemini_tts(cfg, text, lang_key, out_mp3):
+    """Natural, expressive storyteller voice from Gemini (free tier). Returns True if it worked."""
+    if _TTS_OFF[0] or not cfg.get("gemini_tts", True):
+        return False
+    lab = LANGS.get(lang_key, {}).get("label", "English")
+    style = (f"Read this in {lab} like a warm, lively storyteller for a kids' cartoon - clear, expressive, "
+             f"natural speed, a little excited: ")
+    for key in key_list(cfg, "gemini_api_key"):
+        models = []
+        try:
+            data = http_json(f"https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key={key}", timeout=30)
+            models = sorted([m["name"].replace("models/", "") for m in data.get("models", [])
+                             if "tts" in m.get("name", "")], key=lambda n: ("pro" in n, n), reverse=False)
+        except Exception:
+            pass
+        for model in (models or ["gemini-2.5-flash-preview-tts"])[:3]:
+            body = {"contents": [{"parts": [{"text": style + text}]}],
+                    "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {
+                        "prebuiltVoiceConfig": {"voiceName": cfg.get("gemini_tts_voice", {}).get(lang_key)
+                                                or GEMINI_TTS_VOICE.get(lang_key, "Kore")}}}}}
+            try:
+                d = http_json(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",
+                              body, timeout=90)
+                part = d["candidates"][0]["content"]["parts"][0]["inlineData"]
+                pcm = Path(str(out_mp3) + ".pcm")
+                pcm.write_bytes(base64.b64decode(part["data"]))
+                rate = re.search(r"rate=(\d+)", part.get("mimeType", "")) or None
+                run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", rate.group(1) if rate else "24000", "-ac", "1",
+                     "-i", str(pcm), "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+                     "silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5",
+                     "-c:a", "libmp3lame", "-q:a", "2", str(out_mp3)])
+                pcm.unlink(missing_ok=True)
+                return media_duration(out_mp3) > 0.5
+            except urllib.error.HTTPError as e:
+                log(f"   Gemini voice {model}: HTTP {e.code}")
+                if e.code == 429:
+                    _TTS_OFF[0] = True            # free daily limit reached -> normal voice for the rest
+                    return False
+            except Exception as e:
+                log(f"   Gemini voice {model}: {str(e)[:60]}")
+    return False
+
+
 def add_flow_voiceover(cfg, final, starts, ends, job_dir, tmp, total, lang_key=None):
     """Narrator voice + word-by-word captions over the stitched Flow video (from narration.json)."""
     nj = load_json(job_dir / "narration.json", {}) if job_dir else {}
@@ -2429,7 +2484,8 @@ def add_flow_voiceover(cfg, final, starts, ends, job_dir, tmp, total, lang_key=N
             continue
         mp3 = tmp / f"nar{k}.mp3"
         try:
-            make_voice(text, voice_name, mp3)
+            if not gemini_tts(cfg, text, lk, mp3):           # best: Gemini storyteller voice; backup: Microsoft voice
+                make_voice(text, voice_name, mp3)
             d = media_duration(mp3)
         except Exception as e:
             log(f"   voice-over line {k + 1} skipped: {str(e)[:60]}")
@@ -2447,9 +2503,11 @@ def add_flow_voiceover(cfg, final, starts, ends, job_dir, tmp, total, lang_key=N
         ms = int(st * 1000)
         fl.append(f"[{j}:a]atempo={tempo:.3f},aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms}[n{j}]")
     vol = float(cfg.get("flow_clip_sound_volume", 0.35))
-    fl.append(f"[0:a]volume={vol}[bg]")
-    fl.append("[bg]" + "".join(f"[n{j}]" for j in range(1, len(parts) + 1)) +
-              f"amix=inputs={len(parts) + 1}:duration=first:normalize=0[a]")
+    fl.append(f"[0:a]volume={vol}[bg0]")
+    fl.append("".join(f"[n{j}]" for j in range(1, len(parts) + 1)) +
+              f"amix=inputs={len(parts)}:duration=longest:normalize=0,volume=1.6,asplit=2[vo][sc]")
+    fl.append("[bg0][sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[bg]")
+    fl.append("[bg][vo]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]")
     vmap = "0:v"
     if cfg.get("text_on_video", True):
         try:
@@ -2502,7 +2560,11 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
     subscribe' ending in the channel's language. Saved to the posting folder(s)."""
     lang = LANGS[lang_key]
     log(f"Making a full Gemini video from {len(clips)} of your clips (in file-name order)")
-    clips = sorted(clips, key=lambda c: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", c.name.lower())])
+    def order(c):
+        m = re.match(r"\s*(?:clip|part|video)?\s*[-_ ]?(\d+)", c.stem.lower())
+        return (0, int(m.group(1)), "") if m else (1, c.stat().st_mtime, c.name)   # unnamed -> upload order
+    clips = sorted(clips, key=order)
+    log("   clip order: " + " -> ".join(c.name for c in clips))
     clips = drop_extended_copies(clips)
     out_dirs = []
     for f in (cfg.get("output_folders") or [cfg.get("output_folder")]):
