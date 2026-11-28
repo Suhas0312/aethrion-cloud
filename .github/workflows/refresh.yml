@@ -34,6 +34,7 @@ jobs:
           AETHRION_VEO: /home/runner/gdrive/AethrionVeoClips
         run: |
           cd Engine
+          python3 generate.py --organize-flow
           python3 generate.py --refresh-flow-scripts
           if [ "${{ github.event.inputs.new_script }}" = "yes" ]; then python3 generate.py india --flow-script; fi
       - name: Save progress

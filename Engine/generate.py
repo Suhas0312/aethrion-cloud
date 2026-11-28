@@ -336,7 +336,7 @@ TAKEAWAY_INTRO = {   # spoken before the closing sentence, by content type
 def content_kind(theme):
     """Themes start with FUN: / MORAL: / LEARN: / MOTIVATION: - returns (kind, topic)."""
     t = str(theme or "")
-    m = re.match(r"\s*(FUN|MORAL|LEARN|MOTIVATION|EXPLAIN|TRAVEL|SKIT)\s*:\s*(.*)", t, re.I | re.S)
+    m = re.match(r"\s*(FUN|MORAL|LEARN|MOTIVATION|EXPLAIN|TRAVEL|SKIT|EMOTION|FAMILY|ENJOY)\s*:\s*(.*)", t, re.I | re.S)
     if m:
         return m.group(1).lower(), m.group(2).strip()
     return "moral", t
@@ -477,6 +477,10 @@ VIRAL RULES (the video must make people watch to the end, like, comment and FOLL
 - Keep the answer / twist until near the end so people do not swipe away.
 - Strong emotion: laugh, "wow", or a warm heart moment. Characters are lovable and relatable.
 - Title = curiosity or emotion hook in max 7 words + 1-2 emojis, never a spoiler.
+- The LAST seconds connect back to the first seconds (loop feeling) so people watch it again.
+- Give the viewer a reason to COMMENT (a question, "which one would you choose?") and to SHARE
+  ("send this to someone who..."), and a reason to FOLLOW (more of this story / series feeling).
+- Family friendly, positive, universal: humour, wonder, kindness, family love, courage, travel dreams.
 """
 
 
@@ -2018,9 +2022,64 @@ def take_veo_clips(cfg):
                   key=lambda c: c.stat().st_mtime)
 
 
+STORY_RE = re.compile(r"^(G\d+ - |\d{4}-\d\d-\d\d - )")
+OLD_SCRIPTS = "_Old scripts (ignore)"
+
+
+def is_story_dir(d):
+    return d.is_dir() and bool(STORY_RE.match(d.name))
+
+
+def story_key(name):
+    """Story title without the order number / date / part / [GEMINI] tag."""
+    n = re.sub(r"^G\d+ - make by [^-]+ - ", "", name)
+    n = re.sub(r"^\d{4}-\d\d-\d\d - ", "", n)
+    n = re.sub(r"\s*\[GEMINI\]\s*$", "", n)
+    return re.sub(r" - Part \d+.*$", "", n).strip()
+
+
+def organize_flow_folders(base, keep_words=("Balloon",), keep_since="2026-11-28"):
+    """One-time tidy-up: old/unused scripts -> '_Old scripts (ignore)', the rest numbered in the order to make them:
+    'G01 - make by 29 Nov - <title> [GEMINI]'."""
+    if not base or not base.is_dir():
+        return
+    old = base / OLD_SCRIPTS
+    old.mkdir(exist_ok=True)
+    active = []
+    for d in sorted(base.iterdir(), key=lambda x: x.name):
+        if not d.is_dir() or d.name in ("used", OLD_SCRIPTS) or (d / "POSTED.txt").exists():
+            continue
+        has_clips = any(c.suffix.lower() in VIDEO_EXT for c in d.iterdir())
+        dated = re.match(r"(\d{4}-\d\d-\d\d)", d.name)
+        keep = has_clips or any(w.lower() in d.name.lower() for w in keep_words) or \
+            (dated and dated.group(1) >= keep_since) or d.name.startswith("G")
+        if keep:
+            active.append(d)
+        else:
+            try:
+                shutil.move(str(d), str(old / d.name))
+                log(f"   moved to {OLD_SCRIPTS}: {d.name}")
+            except Exception as e:
+                log(f"   could not move {d.name}: {str(e)[:60]}")
+    # order: folders with clips / Balloon first, then by creation
+    active.sort(key=lambda d: (0 if any(w.lower() in d.name.lower() for w in keep_words) else 1, d.name))
+    today = (datetime.utcnow() + timedelta(hours=5, minutes=30)).date()      # India date
+    for i, d in enumerate(active, 1):
+        if d.name.startswith("G"):
+            continue
+        new = f"G{i:02d} - make by {(today + timedelta(days=i - 1)).strftime('%d %b')} - {story_key(d.name)} [GEMINI]"
+        try:
+            d.rename(base / safe_filename(new)[:120])
+            log(f"   renamed: {d.name}  ->  {new}")
+        except Exception as e:
+            log(f"   could not rename {d.name}: {str(e)[:60]}")
+
+
 def prepare_veo_folders(cfg):
     """Create one ready folder per planned Gemini video (name = video title) with SCRIPT.txt inside,
     inside your Veo clips folder in Google Drive. Folders already done (in 'used') are not re-created."""
+    if not cfg.get("veo_static_scripts", False):      # the old fixed scripts are no longer used
+        return
     base = veo_folder(cfg)
     src = HERE / "veo_scripts"
     if not base or not src.is_dir():
@@ -2028,8 +2087,8 @@ def prepare_veo_folders(cfg):
     used = base / "used"
     done = {p.name for p in used.iterdir()} if used.is_dir() else set()
     ar = archive_root(cfg)
-    if ar and (ar / "Flow stories").is_dir():
-        done |= {p.name for p in (ar / "Flow stories").iterdir()}
+    if ar and (ar / "Gemini clips & scripts (used)").is_dir():
+        done |= {p.name for p in (ar / "Gemini clips & scripts (used)").iterdir()}
     for f in sorted(src.glob("*.txt")):
         name = f.stem
         if name in done or (base / name).exists():
@@ -2051,10 +2110,10 @@ def find_veo_job(cfg):
     for d in sorted([d for d in base.iterdir() if d.is_dir() and d.name != "used"
                      and not (d / "POSTED.txt").exists() and not (d / f"DONE_{cfg.get('_ch')}.txt").exists()],
                     key=lambda d: d.name.lower()):
-        m = re.search(r"^(\d{4}-\d\d-\d\d) - .* - Part (\d+)", d.name)
-        if m and int(m.group(2)) > 1:                 # never post Part 2 before Part 1 of the same day's story
-            earlier = [x for x in base.iterdir() if x.is_dir() and x.name.startswith(m.group(1))
-                       and re.search(rf" - Part {int(m.group(2)) - 1}\b", x.name)
+        m = re.search(r" - Part (\d+)", d.name)
+        if m and int(m.group(1)) > 1:                 # never post Part 2 before Part 1 of the same story
+            earlier = [x for x in base.iterdir() if x.is_dir() and story_key(x.name) == story_key(d.name)
+                       and re.search(rf" - Part {int(m.group(1)) - 1}\b", x.name)
                        and not (x / "POSTED.txt").exists() and not (x / f"DONE_{cfg.get('_ch')}.txt").exists()]
             if earlier:
                 continue
@@ -2200,7 +2259,9 @@ RULES:{part_rules}{one_rules}
 - "voice_en" = the same narrator line in natural spoken American English (the clips are also posted on a USA channel).
 - "voice_kn" = the same narrator line in natural, simple spoken Kannada (Kannada script) - always give it.
 Return JSON only:
-{{"topic_en": "English one-line summary", "hashtags": ["#shorts", ... 6-8 total],
+{{"topic_en": "English one-line summary",
+ "hashtags": ["#shorts", ... 12-15 total: 4 big reach tags (#viral #trending #fyp #reels), 4 niche tags for this
+              story (e.g. #travelanimation #cutestory), 2-3 {L} / Indian tags, 2 emotion tags (#heartwarming #funny)],
  "parts": [{{"title": "{L} curiosity title with 1-2 emojis, max 50 chars (Part 2 title says Part 2)",
    "title_en": "same title in English", "description": "2 sentences in {L}", "description_en": "same in English",
    "comment_question": "short fun question in {L}", "comment_question_en": "same in English",
@@ -2215,8 +2276,7 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
     if not base or not key_list(cfg, "gemini_api_key"):
         return None
     parts = max(1, int(cfg.get("flow_parts", 2)))
-    pending = [d for d in base.iterdir() if d.is_dir() and re.match(r"\d{4}-\d\d-\d\d", d.name)
-               and not (d / "POSTED.txt").exists()]
+    pending = [d for d in base.iterdir() if is_story_dir(d) and not (d / "POSTED.txt").exists()]
     if not force and len(pending) >= int(cfg.get("flow_scripts_waiting_max", 2)):
         log(f"   ({len(pending)} Flow videos still waiting to be made/posted - no new script today)")
         return None
@@ -2257,7 +2317,10 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
         tag = f" - Part {pn}" if len(s["parts"]) > 1 else ""
         p0 = s["parts"][0]                            # every part's folder uses the Part 1 story name
         title_en = re.sub(r"\s*\(?part\s*\d\)?", "", str(p0.get("title_en") or p0["title"]), flags=re.I).strip()
-        name = safe_filename(f"{day} - {title_en}")[:80] + tag
+        seq = int(state.get("flow_seq", 0)) + 1
+        state["flow_seq"] = seq
+        due = (datetime.utcnow() + timedelta(hours=5, minutes=30)).date() + timedelta(days=len(pending) + pn - 1)
+        name = safe_filename(f"G{seq:02d} - make by {due.strftime('%d %b')} - {title_en}")[:100] + tag + " [GEMINI]"
         d, k = base / name, 2
         while d.exists() or (base / "used" / d.name).exists():
             d, k = base / f"{name} ({k})", k + 1
@@ -2502,11 +2565,13 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
         elif tfile.exists():
             title = tfile.read_text(encoding="utf-8").strip()
         elif job_dir is not None:
-            title = re.sub(r"^\s*(\d{4}-\d\d-\d\d|\d+)\s*[-._)]\s*", "", job_dir.name).strip()
+            title = story_key(job_dir.name)
         else:
             title = cfg.get("veo_default_title", "Wait for the end... 😱")
         loc = cfg.get("location_hashtags", {}).get(lang_key, []) or LANG_LOC_TAGS.get(lang_key, [])
-        tags = " ".join(["#shorts", "#animation", "#viral"] + loc[:1])
+        extra = [t if str(t).startswith("#") else "#" + str(t) for t in (nj.get("hashtags") or [])
+                 if str(t).lower().lstrip("#") not in ("shorts", "animation", "viral")]
+        tags = " ".join(["#shorts", "#animation", "#viral"] + loc[:1] + extra[:3])
         name = safe_filename(f"{title} {tags}"[:95])
         outs = []
         for od in out_dirs:
@@ -2544,7 +2609,7 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
                 notify("Your Flow video is ready", f"{title} ({total:.0f}s)")
                 return outs[0], total
         ar = archive_root(cfg)                   # finished Flow stories (script + clips) are kept in the archive
-        used = (ar / "Flow stories") if ar else (veo_folder(cfg) / "used")
+        used = (ar / "Gemini clips & scripts (used)") if ar else (veo_folder(cfg) / "used")
         used.mkdir(exist_ok=True)
         if job_dir is not None:              # the whole video folder moves to 'used'
             try:
@@ -3193,6 +3258,9 @@ KIND_TAGS = {
     "motivation": ["#motivation", "#inspiration", "#neverGiveUp"],
     "travel": ["#travel", "#hiddenplaces", "#wanderlust", "#travelreels"],
     "skit": ["#comedy", "#funny", "#cartoon", "#skit"],
+    "emotion": ["#emotional", "#heartwarming", "#touching", "#feelgood"],
+    "family": ["#family", "#familyvalues", "#familylove", "#parenting"],
+    "enjoy": ["#fun", "#happy", "#goodvibes", "#enjoy"],
 }
 
 
@@ -3248,19 +3316,25 @@ def archive_root(cfg):
         return None
 
 
-def archive_channel_dir(cfg):
+GEMINI_SUB, AUTO_SUB = "Gemini videos (made by you)", "Automatic videos (made by the cloud)"
+
+
+def archive_channel_dir(cfg, kind=None):
     root = archive_root(cfg)
     if not root:
         return None
     sub = "USA" if "USA" in str(cfg.get("_ch") or PROFILE_DIR.name) else "India"
     d = root / sub
     d.mkdir(exist_ok=True)
+    if kind:
+        d = d / kind
+        d.mkdir(exist_ok=True)
     return d
 
 
 def archive_script(cfg, name, cap, script):
     """Saves the full script next to where the video will be archived: Archive/<India|USA>/<date - title>/script.txt"""
-    d = archive_channel_dir(cfg)
+    d = archive_channel_dir(cfg, GEMINI_SUB if script.get("_full_script") is not None else AUTO_SUB)
     if not d:
         return
     item = d / f"{datetime.now():%Y-%m-%d} - {name}"[:150]
@@ -3282,12 +3356,22 @@ def archive_sweep(cfg):
     """Moves posted videos (older than 2 days) from the Zapier folder into their archive folder, and cleans up
     the archive: items older than archive_keep_days (default 180) or - when Drive is nearly full - the oldest
     items go to the Google Drive trash (recoverable there for 30 days)."""
-    d = archive_channel_dir(cfg)
-    if not d:
+    region = archive_channel_dir(cfg)
+    if not region:
         return
+    d = archive_channel_dir(cfg, AUTO_SUB)
+    for p in list(region.iterdir()):                 # older items (before the split) -> automatic videos
+        if p.is_dir() and p.name not in (GEMINI_SUB, AUTO_SUB):
+            try:
+                shutil.move(str(p), str(d / p.name))
+            except Exception:
+                pass
     now = time.time()
     min_age = float(cfg.get("archive_after_days", 2)) * 86400
-    items = {p.name: p for p in d.iterdir() if p.is_dir()}
+    items = {}
+    for folder in (region, region / GEMINI_SUB, d):
+        if folder.is_dir():
+            items.update({p.name: p for p in folder.iterdir() if p.is_dir() and p.name not in (GEMINI_SUB, AUTO_SUB)})
     moved = 0
     for pdir in posting_dirs(cfg):
         if not pdir.is_dir():
@@ -3310,7 +3394,8 @@ def archive_sweep(cfg):
         log(f"   archive: {moved} posted video(s) moved into {d.parent.name}/{d.name}")
     # clean-up (oldest first)
     keep_days = float(cfg.get("archive_keep_days", 180))
-    olds = sorted([p for p in d.iterdir() if p.is_dir()], key=lambda p: p.name)
+    olds = sorted([p for f in (region, region / GEMINI_SUB, d) if f.is_dir() for p in f.iterdir()
+                   if p.is_dir() and p.name not in (GEMINI_SUB, AUTO_SUB)], key=lambda p: p.name)
     removed = 0
     for p in olds:
         m = re.match(r"(\d{4}-\d\d-\d\d)", p.name)
@@ -3323,7 +3408,9 @@ def archive_sweep(cfg):
         used = total = 0
     if total and used / total > float(cfg.get("archive_full_pct", 0.9)):
         need = used - total * 0.8
-        for p in sorted([p for p in d.iterdir() if p.is_dir()], key=lambda p: p.name):
+        for p in olds:
+            if not p.exists():
+                continue
             if need <= 0:
                 break
             size = sum(f.stat().st_size for f in p.rglob("*") if f.is_file())
@@ -3909,6 +3996,7 @@ def main():
     ap.add_argument("--test-gemini-video", action="store_true", help="make 1 test clip with Gemini video")
     ap.add_argument("--doctor", action="store_true", help="check every part and print a health report")
     ap.add_argument("--prepare-folders", action="store_true", help="create the Gemini clip folders with scripts now")
+    ap.add_argument("--organize-flow", action="store_true", help="tidy up and number the Gemini script folders")
     ap.add_argument("--refresh-flow-scripts", action="store_true", help="rewrite waiting Flow scripts in the one-paste format")
     ap.add_argument("--flow-script", action="store_true", help="write a new Google Flow script (4 clips) now")
     ap.add_argument("--post-ready", action="store_true", help="release the prepared video of this channel now")
@@ -3947,6 +4035,13 @@ def main():
 
     if args.doctor:
         doctor()
+        return
+
+    if args.organize_flow:
+        c = load_config(resolve_settings("india"))
+        if os.environ.get("AETHRION_VEO"):
+            c["veo_clips_folder"] = os.environ["AETHRION_VEO"]
+        organize_flow_folders(veo_folder(c))
         return
 
     if args.refresh_flow_scripts:
@@ -4140,13 +4235,13 @@ def main():
         try:
             made = make_flow_script(cfg, state, lang_key)
             base = veo_folder(cfg)
-            waiting = [d for d in base.iterdir() if d.is_dir() and re.match(r"\d{4}-\d\d-\d\d", d.name)
+            waiting = [d for d in base.iterdir() if is_story_dir(d)
                        and not (d / "POSTED.txt").exists()
                        and not any(c.suffix.lower() in VIDEO_EXT for c in d.iterdir())] if base else []
             if waiting and not made:                 # daily reminder: a script is waiting for your clips
-                w = sorted(waiting, key=lambda d: d.name)[-1]
+                w = sorted(waiting, key=lambda d: d.name)[0]       # the one to make FIRST
                 notify("Reminder: Flow clips needed 🎬",
-                       f"'{w.name[13:]}' is waiting for your clips ({len(waiting)} script(s) waiting). Make the clips "
+                       f"Make next: '{w.name}' is waiting for your clips ({len(waiting)} script(s) waiting). Make the clips "
                        f"in Gemini/Flow and upload them into that folder - or ignore to skip; automatic videos still post.",
                        click="https://drive.google.com/drive/folders/180RSkPVop-uJ1uoZ7uUPr25SevEYP5co")
         except Exception as e:

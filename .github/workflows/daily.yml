@@ -16,6 +16,7 @@ on:
         default: "india"
 permissions:
   contents: write
+  issues: write
 concurrency:
   group: aethrion
   cancel-in-progress: false
@@ -99,7 +100,8 @@ jobs:
           export AETHRION_DRIVE_USED=$USED AETHRION_DRIVE_TOTAL=$TOTAL
           echo "Google Drive used: $((USED/1000000)) MB of $((TOTAL/1000000)) MB"
           cd Engine
-          python3 generate.py ${{ steps.ch.outputs.ch }} --force
+          set -o pipefail
+          python3 generate.py ${{ steps.ch.outputs.ch }} --force 2>&1 | tee "$RUNNER_TEMP/run.log"
 
       - name: Post it (copy into the Drive folder Zapier watches)
         if: steps.ch.outputs.skip != '1'
@@ -116,7 +118,9 @@ jobs:
         continue-on-error: true
         env:
           META_JSON: ${{ secrets.META_JSON }}
-        run: python3 Engine/meta_post.py ${{ steps.ch.outputs.ch }} "$RUNNER_TEMP/out"
+        run: |
+          set -o pipefail
+          python3 Engine/meta_post.py ${{ steps.ch.outputs.ch }} "$RUNNER_TEMP/out" 2>&1 | tee -a "$RUNNER_TEMP/run.log"
 
       - name: Finish Drive writes
         if: always()
@@ -144,3 +148,24 @@ jobs:
           [ -n "$T" ] && curl -s -H "Title: Aethrion PROBLEM - ${{ steps.ch.outputs.ch }}" -H "Tags: warning" \
             -H "Click: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
             -d "Today's ${{ steps.ch.outputs.ch }} video FAILED in the cloud. Tap to see why, or tell Claude." "https://ntfy.sh/$T" || true
+
+      - name: Problem report for Claude (GitHub issue with the error log)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo "Run: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"; echo; echo '```';
+            tail -n 80 "$RUNNER_TEMP/run.log" 2>/dev/null || echo "(no log)"; echo '```'; } > issue.md
+          gh issue create --title "PROBLEM $(date -u +%F) ${{ steps.ch.outputs.ch }} video" --body-file issue.md || true
+
+      - name: Phone summary when everything worked
+        if: success() && steps.ch.outputs.skip != '1'
+        env:
+          KEYS: ${{ secrets.AETHRION_KEYS_JSON }}
+        run: |
+          T=$(printf '%s' "$KEYS" | python3 -c "import json,sys;print(json.load(sys.stdin).get('ntfy_topic',''))")
+          V=$(ls "$RUNNER_TEMP/out" | grep -c '\.mp4$' || true)
+          FB=$(grep -c 'Facebook reel posted' "$RUNNER_TEMP/run.log" || true)
+          IG=$(grep -c 'Instagram reel posted' "$RUNNER_TEMP/run.log" || true)
+          MSG="${{ steps.ch.outputs.ch }}: $V video(s) made. YouTube: via Zapier in a few minutes. Facebook: $FB posted. Instagram: $IG posted."
+          [ -n "$T" ] && curl -s -H "Title: Aethrion OK - ${{ steps.ch.outputs.ch }}" -H "Tags: white_check_mark" -d "$MSG" "https://ntfy.sh/$T" || true

@@ -1,0 +1,43 @@
+# Daily health check (10:00 PM IST): did both channels post today? Scripts waiting? Drive space? Open problems?
+# Sends ONE phone summary, and re-runs a channel automatically if its video is missing.
+name: Daily health check
+on:
+  schedule:
+    - cron: "30 16 * * *"   # 22:00 IST
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+  issues: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check
+        env:
+          KEYS: ${{ secrets.AETHRION_KEYS_JSON }}
+          RCONF: ${{ secrets.RCLONE_CONF }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          mkdir -p ~/.config/rclone && printf '%s' "$RCONF" > ~/.config/rclone/rclone.conf
+          T=$(printf '%s' "$KEYS" | python3 -c "import json,sys;print(json.load(sys.stdin).get('ntfy_topic',''))")
+          TODAY=$(date -u +%F)
+          MSG=""; ACT=""
+          for CH in india usa; do
+            [ "$CH" = usa ] && SF=USA_AethrionFrontier/state.json || SF=India_AethrionInfinity888/state.json
+            LAST=$(python3 -c "import json;print(json.load(open('$SF')).get('last_success','')[:10])" 2>/dev/null)
+            if [ "$LAST" = "$TODAY" ]; then MSG="$MSG✅ $CH video made today\n"
+            else MSG="$MSG❌ $CH video MISSING today - re-running it now\n"; ACT="1"; gh workflow run daily.yml -f channel=$CH || true; fi
+          done
+          WAIT=$(rclone lsf gdrive:AethrionVeoClips --dirs-only 2>/dev/null | grep -E '^G[0-9]+ ' | sort | head -1 | sed 's#/$##')
+          [ -n "$WAIT" ] && MSG="$MSG🎬 Make next in Gemini: $WAIT\n" || MSG="$MSG🎬 No Gemini script waiting\n"
+          USED=$(rclone about gdrive: --json 2>/dev/null | python3 -c "import json,sys;d=json.load(sys.stdin);t=d.get('total',1);print(round(100*(t-d.get('free',t))/t))" 2>/dev/null || echo "?")
+          MSG="$MSG💾 Google Drive $USED% full\n"
+          OPEN=$(gh issue list --state open --search "PROBLEM in:title" --json number -q 'length' 2>/dev/null || echo 0)
+          [ "$OPEN" != "0" ] && MSG="$MSG⚠️ $OPEN problem report(s) open on GitHub - tell Claude\n"
+          echo -e "$MSG"
+          [ -n "$T" ] && printf "%b" "$MSG" | curl -s -H "Title: Aethrion daily health" -H "Tags: clipboard" \
+            -H "Click: https://github.com/${{ github.repository }}/actions" --data-binary @- "https://ntfy.sh/$T" || true
