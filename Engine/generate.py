@@ -2191,7 +2191,10 @@ RULES:{part_rules}{one_rules}
 - Each clip prompt is in ENGLISH and FULLY self-contained (Veo does not remember other clips): start with
   "{style}, vertical 9:16 portrait, subjects centered." then describe EVERY character with the exact same look words
   each time (species/age, colours, clothes, special marks), the setting, ONE continuous action that fills
-  {sec} seconds, camera move, lighting, mood, ambient sound and music. End with "No text, no speech, no subtitles."
+  {sec} seconds, camera move, lighting, mood, and RICH AUDIO: a specific music style and instruments, sound
+  effects for every action (whoosh, splash, footsteps, wind...), and cute non-verbal character sounds (giggles,
+  gasps, purrs) - but NO spoken words, because a {L} narrator voice is added later.
+  End with "No text, no spoken words, no subtitles."
 - "voice" = what a narrator says over that clip, in natural simple spoken {L} (native script), max 14 words
   (about {sec - 2} seconds when spoken).
 - "voice_en" = the same narrator line in natural spoken American English (the clips are also posted on a USA channel).
@@ -2217,6 +2220,10 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
     if not force and len(pending) >= int(cfg.get("flow_scripts_waiting_max", 2)):
         log(f"   ({len(pending)} Flow videos still waiting to be made/posted - no new script today)")
         return None
+    cycle = [l for l in cfg.get("flow_lang_cycle", []) if l in LANGS]
+    if cycle:                                         # e.g. one story fully Kannada, the next fully English
+        lang_key = cycle[state.get("flow_lang_index", 0) % len(cycle)]
+        state["flow_lang_index"] = state.get("flow_lang_index", 0) + 1
     lang = LANGS[lang_key]
     n, sec = int(cfg.get("flow_clips", 4)), int(cfg.get("flow_clip_seconds", 10))
     themes = cfg.get("flow_themes") or [t for t in (cfg.get("themes") or []) if content_kind(t)[0] in ("fun", "moral")] \
@@ -2300,7 +2307,9 @@ def add_flow_voiceover(cfg, final, starts, ends, job_dir, tmp, total, lang_key=N
     lk = nj.get("language") if nj.get("language") in LANGS else None
     lines = nj.get("lines", [])
     voices = nj.get("voices") or {}
-    if lang_key == "english" and voices.get("english"):      # USA channel: English voice-over
+    if cfg.get("flow_voice_follow_script") and lk and voices.get(lk):   # whole story in the script's language
+        lines = voices[lk]
+    elif lang_key == "english" and voices.get("english"):      # USA channel: English voice-over
         lk, lines = "english", voices["english"]
     elif lang_key in voices:
         lk, lines = lang_key, voices[lang_key]
@@ -4027,6 +4036,8 @@ def main():
         post_ready(cfg)
         return
     if args.flow_script:
+        if os.environ.get("AETHRION_VEO"):
+            cfg["veo_clips_folder"] = os.environ["AETHRION_VEO"]
         st = load_json(STATE_FILE, {})
         lk = args.lang or [l for l in cfg.get("languages", ["english"]) if l in LANGS][0]
         if cfg.get("language_rotation") == "weekly" and st.get("lang_week_anchor") and not args.lang:
