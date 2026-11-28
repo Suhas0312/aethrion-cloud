@@ -1,0 +1,58 @@
+# Gemini clip reminders on your phone (free ntfy app) - reads your RK Google Drive, never the Oivi account.
+# ~9:50 AM IST: which story to make now.  ~6:20 PM IST: not uploaded yet? / next story.
+name: Gemini clip reminders
+on:
+  schedule:
+    - cron: "20 4 * * *"    # 09:50 IST
+    - cron: "50 12 * * *"   # 18:20 IST
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check Drive and notify
+        env:
+          KEYS: ${{ secrets.AETHRION_KEYS_JSON }}
+          RCONF: ${{ secrets.RCLONE_CONF }}
+          WHEN: ${{ github.event.schedule }}
+        run: |
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          mkdir -p ~/.config/rclone && printf '%s' "$RCONF" > ~/.config/rclone/rclone.conf
+          T=$(printf '%s' "$KEYS" | python3 -c "import json,sys;print(json.load(sys.stdin).get('ntfy_topic',''))")
+          [ -z "$T" ] && { echo "no ntfy topic"; exit 0; }
+          python3 - "$T" "$WHEN" <<'PY'
+          import json, subprocess, sys, urllib.request
+          topic, when = sys.argv[1], sys.argv[2]
+          evening = when.startswith("50 12")
+          base = "gdrive:AethrionVeoClips"
+          dirs = json.loads(subprocess.run(["rclone", "lsjson", "--dirs-only", base], capture_output=True, text=True).stdout or "[]")
+          stories = sorted([d for d in dirs if d["Name"][:1] == "G" and d["Name"][1:3].isdigit()], key=lambda d: d["Name"])
+          VID = (".mp4", ".mov", ".m4v", ".webm", ".mkv")
+          def has_clips(d):
+              files = json.loads(subprocess.run(["rclone", "lsjson", "--files-only", f"{base}/{d['Name']}"],
+                                                capture_output=True, text=True).stdout or "[]")
+              return any(f["Name"].lower().endswith(VID) for f in files)
+          link = lambda d: f"https://drive.google.com/drive/folders/{d['ID']}"
+          done = [d for d in stories if has_clips(d)]
+          todo = [d for d in stories if d not in done]
+          lines, click = [], "https://drive.google.com/drive/folders/180RSkPVop-uJ1uoZ7uUPr25SevEYP5co"
+          for d in done[:2]:
+              lines.append(f"✅ {d['Name'][:60]} - clips uploaded, posting at the next run")
+          if todo:
+              d = todo[0]; click = link(d)
+              lines.append(("⏰ Not done yet: " if evening else "🎬 Make now: ") + d["Name"][:70])
+              lines.append("Open SCRIPT - read me.txt -> paste the GEMINI ONE-PASTE block once -> type next -> upload clips 1, 2, 3...")
+          else:
+              lines.append("🎬 No Gemini script waiting - nothing to do.")
+          lines.append("⏭️ Busy? Ignore this - automatic videos still post on both channels.")
+          msg = "\n".join(lines)
+          print(msg)
+          title = "Gemini clips - evening check" if evening else "Gemini clips - time to make today's video"
+          req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=msg.encode(), headers={
+              "Title": title, "Tags": "movie_camera", "Click": click,
+              "Actions": f"view, Open folder, {click}"})
+          urllib.request.urlopen(req, timeout=30)
+          PY
