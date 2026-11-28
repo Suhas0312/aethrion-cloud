@@ -2196,9 +2196,18 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
     state["next_flow_index"] = (i + 1) % len(themes)
     state.setdefault("flow_topics", []).append(s.get("topic_en") or s["parts"][0]["title"])
     total = len(s["parts"]) * n
-    notify("New Flow story ready 🎬", f"{s['parts'][0]['title']} - Google Drive > {base.name}: "
+    link = "https://drive.google.com/drive/folders/180RSkPVop-uJ1uoZ7uUPr25SevEYP5co"
+    try:                                     # direct link to the new folder (works where rclone is set up)
+        out = subprocess.run(["rclone", "lsjson", "--dirs-only", f"gdrive:{base.name}"], capture_output=True,
+                             text=True, timeout=60).stdout
+        for it in json.loads(out or "[]"):
+            if it.get("Name") == first.name and it.get("ID"):
+                link = f"https://drive.google.com/drive/folders/{it['ID']}"
+    except Exception:
+        pass
+    notify("New Flow story ready 🎬", f"{s['parts'][0]['title']} - tap to open the folder. "
                                       f"{len(s['parts'])} folder(s), {total} clips ({total * sec} s). Make the clips "
-                                      f"and drop each part's clips in its folder.")
+                                      f"and drop each part's clips in its folder.", click=link)
     return first
 
 
@@ -3988,7 +3997,17 @@ def main():
     state["last_success"] = datetime.now().isoformat(timespec="seconds")
     if cfg.get("flow_daily_script", True):
         try:
-            make_flow_script(cfg, state, lang_key)
+            made = make_flow_script(cfg, state, lang_key)
+            base = veo_folder(cfg)
+            waiting = [d for d in base.iterdir() if d.is_dir() and re.match(r"\d{4}-\d\d-\d\d", d.name)
+                       and not (d / "POSTED.txt").exists()
+                       and not any(c.suffix.lower() in VIDEO_EXT for c in d.iterdir())] if base else []
+            if waiting and not made:                 # daily reminder: a script is waiting for your clips
+                w = sorted(waiting, key=lambda d: d.name)[-1]
+                notify("Reminder: Flow clips needed 🎬",
+                       f"'{w.name[13:]}' is waiting for your clips ({len(waiting)} script(s) waiting). Make the clips "
+                       f"in Gemini/Flow and upload them into that folder - or ignore to skip; automatic videos still post.",
+                       click="https://drive.google.com/drive/folders/180RSkPVop-uJ1uoZ7uUPr25SevEYP5co")
         except Exception as e:
             log(f"   (Flow script skipped: {str(e)[:100]})")
     save_json(STATE_FILE, state)

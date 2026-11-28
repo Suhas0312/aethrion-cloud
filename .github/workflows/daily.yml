@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: "35 12 * * *"   # 18:05 IST -> India
     - cron: "35 1 * * *"    # 07:05 IST -> USA
+    - cron: "50 13 * * *"   # backup India (skips if already done today)
+    - cron: "50 14 * * *"   # backup India
+    - cron: "50 2 * * *"    # backup USA
+    - cron: "50 3 * * *"    # backup USA
   workflow_dispatch:
     inputs:
       channel:
@@ -26,14 +30,24 @@ jobs:
         id: ch
         run: |
           CH="${{ github.event.inputs.channel }}"
+          SKIP=0
           if [ -z "$CH" ]; then
-            if [ "${{ github.event.schedule }}" = "35 1 * * *" ]; then CH=usa; else CH=india; fi
+            case "${{ github.event.schedule }}" in
+              *" 1 * * *"|*" 2 * * *"|*" 3 * * *") CH=usa ;;
+              *) CH=india ;;
+            esac
+            # backup timers: skip if this channel already made today's video
+            if [ "$CH" = "usa" ]; then SF=USA_AethrionFrontier/state.json; else SF=India_AethrionInfinity888/state.json; fi
+            DONE=$(python3 -c "import json,datetime as d;s=json.load(open('$SF')).get('last_success','');t=(d.datetime.utcnow()+d.timedelta(hours=5,minutes=30)).date().isoformat();print(1 if s[:10]==t else 0)" 2>/dev/null || echo 0)
+            [ "$DONE" = "1" ] && SKIP=1
           fi
+          echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
           if [ "$CH" = "usa" ]; then OUT=AethrionUSA; else OUT=AethrionYouTube; fi
           echo "ch=$CH" >> "$GITHUB_OUTPUT"; echo "out=$OUT" >> "$GITHUB_OUTPUT"
           echo "Channel: $CH -> Drive folder $OUT"
 
       - name: Install tools (video, fonts, voices, drawing)
+        if: steps.ch.outputs.skip != '1'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fuse3 libraqm0 fonts-noto-core fonts-noto-ui-core fonts-dejavu-core >/dev/null
@@ -44,12 +58,14 @@ jobs:
           Engine/localai/.venv/bin/python -m playwright install --with-deps chromium >/dev/null
 
       - name: Voice model cache
+        if: steps.ch.outputs.skip != '1'
         uses: actions/cache@v4
         with:
           path: Engine/localai/kokoro
           key: kokoro-v1.0
 
       - name: Download voice model (first time only)
+        if: steps.ch.outputs.skip != '1'
         run: |
           mkdir -p Engine/localai/kokoro
           for F in kokoro-v1.0.onnx voices-v1.0.bin; do
@@ -58,6 +74,7 @@ jobs:
           done
 
       - name: Keys and Google Drive connection (from your private GitHub secrets)
+        if: steps.ch.outputs.skip != '1'
         env:
           KEYS: ${{ secrets.AETHRION_KEYS_JSON }}
           RCONF: ${{ secrets.RCLONE_CONF }}
@@ -70,6 +87,7 @@ jobs:
           ls ~/gdrive | head -20
 
       - name: Make the video
+        if: steps.ch.outputs.skip != '1'
         env:
           AETHRION_CLOUD: "1"
           AETHRION_OUT: ${{ runner.temp }}/out
@@ -84,6 +102,7 @@ jobs:
           python3 generate.py ${{ steps.ch.outputs.ch }} --force
 
       - name: Post it (copy into the Drive folder Zapier watches)
+        if: steps.ch.outputs.skip != '1'
         run: |
           ls -la "$RUNNER_TEMP/out"
           rclone copy "$RUNNER_TEMP/out" "gdrive:${{ steps.ch.outputs.out }}" --include "*.mp4" -v
@@ -93,6 +112,7 @@ jobs:
           done
 
       - name: Post Reels to Facebook + Instagram (free Meta API)
+        if: steps.ch.outputs.skip != '1'
         continue-on-error: true
         env:
           META_JSON: ${{ secrets.META_JSON }}
@@ -114,3 +134,13 @@ jobs:
           git add -f India_AethrionInfinity888/state.json USA_AethrionFrontier/state.json 2>/dev/null || true
           git commit -m "progress $(date -u +%F) ${{ steps.ch.outputs.ch }}" || echo "nothing to save"
           git push || true
+
+      - name: Phone alert if anything failed
+        if: failure()
+        env:
+          KEYS: ${{ secrets.AETHRION_KEYS_JSON }}
+        run: |
+          T=$(printf '%s' "$KEYS" | python3 -c "import json,sys;print(json.load(sys.stdin).get('ntfy_topic',''))")
+          [ -n "$T" ] && curl -s -H "Title: Aethrion PROBLEM - ${{ steps.ch.outputs.ch }}" -H "Tags: warning" \
+            -H "Click: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            -d "Today's ${{ steps.ch.outputs.ch }} video FAILED in the cloud. Tap to see why, or tell Claude." "https://ntfy.sh/$T" || true
