@@ -20,6 +20,8 @@ permissions:
 concurrency:
   group: aethrion
   cancel-in-progress: false
+env:
+  PYTHONUNBUFFERED: "1"
 jobs:
   make-and-post:
     runs-on: ubuntu-latest

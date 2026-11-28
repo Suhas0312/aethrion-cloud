@@ -11,10 +11,12 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: write
+env:
+  PYTHONUNBUFFERED: "1"
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - name: Drive connection
@@ -30,6 +32,7 @@ jobs:
           rclone mount gdrive: ~/gdrive --daemon --vfs-cache-mode writes --vfs-write-back 1s --dir-cache-time 5s
           sleep 5
       - name: Rewrite waiting scripts
+        timeout-minutes: 30
         env:
           AETHRION_VEO: /home/runner/gdrive/AethrionVeoClips
         run: |

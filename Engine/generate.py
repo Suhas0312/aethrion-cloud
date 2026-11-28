@@ -834,7 +834,7 @@ def other_ai_text(cfg, prompt):
     tries += [("Pollinations-GPT (free)", "https://text.pollinations.ai/openai", None, m) for m in ("openai", "openai-large")]
     for name, url, key, model in tries:
         try:
-            t = _chat_text(url, key, model, prompt)
+            t = _chat_text(url, key, model, prompt, timeout=90)
             if t and "{" in t:
                 return f"{name} / {model}", t
         except Exception as e:
@@ -1698,21 +1698,29 @@ def best_upscaler(cfg):
 
 def gemini_text(cfg, prompt, timeout=120):
     """Plain text answer from Gemini (any of your keys / models)."""
+    remembered = load_json(KEYS_FILE, {}).get("gemini_last_good", {})
     for key in key_list(cfg, "gemini_api_key"):
-        for model in gemini_models(cfg, key)[:5]:
+        models = gemini_models(cfg, key)[:5]
+        good = remembered.get(key[-6:])
+        if good in models:                              # the model that worked last time goes first (faster)
+            models = [good] + [m for m in models if m != good]
+        for model in models:
             if (key, model) in _GEMINI_SKIP:
                 continue
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
             body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.8}}
+            t0 = time.time()
             try:
-                data = http_json(url, body, timeout=timeout)
+                data = http_json(url, body, timeout=min(timeout, 90))
                 return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
             except urllib.error.HTTPError as e:
+                log(f"   Gemini {model}: HTTP {e.code} - trying next")
                 if e.code in (404, 429, 503):
                     _GEMINI_SKIP.add((key, model))
                 if e.code in (401, 403):
                     break
-            except Exception:
+            except Exception as e:
+                log(f"   Gemini {model}: {str(e)[:60]} after {time.time() - t0:.0f}s - trying next")
                 _GEMINI_SKIP.add((key, model))
     return None
 
@@ -2061,6 +2069,18 @@ def organize_flow_folders(base, keep_words=("Balloon",), keep_since="2026-11-28"
                 log(f"   moved to {OLD_SCRIPTS}: {d.name}")
             except Exception as e:
                 log(f"   could not move {d.name}: {str(e)[:60]}")
+    seen = set()                                      # fix duplicate numbers (e.g. two G01)
+    for d in sorted([x for x in active if x.name.startswith("G")], key=lambda x: x.name):
+        m = re.match(r"G(\d+) (.*)", d.name)
+        n = int(m.group(1))
+        while n in seen:
+            n += 1
+        seen.add(n)
+        if n != int(m.group(1)):
+            new = base / f"G{n:02d} {m.group(2)}"
+            d.rename(new)
+            active[active.index(d)] = new
+            log(f"   renumbered: {d.name} -> {new.name}")
     # order: folders with clips / Balloon first, then by creation
     active.sort(key=lambda d: (0 if any(w.lower() in d.name.lower() for w in keep_words) else 1, d.name))
     today = (datetime.utcnow() + timedelta(hours=5, minutes=30)).date()      # India date
@@ -2311,13 +2331,23 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
         time.sleep(10)
     if not s:
         return None
+    if lang_key != "english":                         # make the narrator lines natural, correct spoken language
+        for p in s["parts"]:
+            sc = {"title": p.get("title", ""), "description": p.get("description", ""),
+                  "lines": [{"text": c.get("voice", "")} for c in p.get("clips", [])]}
+            sc = polish_language(cfg, sc, lang_key, lang)
+            for c, l in zip(p.get("clips", []), sc.get("lines", [])):
+                c["voice"] = l.get("text", c.get("voice", ""))
+            p["title"] = sc.get("title") or p.get("title")
     first = None
     day = datetime.now().strftime("%Y-%m-%d")
     for pn, p in enumerate(s["parts"], 1):
         tag = f" - Part {pn}" if len(s["parts"]) > 1 else ""
         p0 = s["parts"][0]                            # every part's folder uses the Part 1 story name
         title_en = re.sub(r"\s*\(?part\s*\d\)?", "", str(p0.get("title_en") or p0["title"]), flags=re.I).strip()
-        seq = int(state.get("flow_seq", 0)) + 1
+        nums = [int(m.group(1)) for f in [base, base / OLD_SCRIPTS] if f.is_dir() for x in f.iterdir()
+                for m in [re.match(r"G(\d+) ", x.name)] if m]
+        seq = max([int(state.get("flow_seq", 0))] + nums) + 1
         state["flow_seq"] = seq
         due = (datetime.utcnow() + timedelta(hours=5, minutes=30)).date() + timedelta(days=len(pending) + pn - 1)
         name = safe_filename(f"G{seq:02d} - make by {due.strftime('%d %b')} - {title_en}")[:100] + tag + " [GEMINI]"
