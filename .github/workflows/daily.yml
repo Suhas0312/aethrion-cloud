@@ -92,6 +92,12 @@ jobs:
             [ -d "$D/post_captions" ] && rclone copy "$D/post_captions" "gdrive:Aethrion_post_captions" || true
           done
 
+      - name: Post Reels to Facebook + Instagram (free Meta API)
+        continue-on-error: true
+        env:
+          META_JSON: ${{ secrets.META_JSON }}
+        run: python3 Engine/meta_post.py ${{ steps.ch.outputs.ch }} "$RUNNER_TEMP/out"
+
       - name: Finish Drive writes
         if: always()
         run: |

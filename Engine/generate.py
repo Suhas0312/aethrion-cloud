@@ -3960,6 +3960,15 @@ def main():
     job_dir, veo_set = find_veo_job(cfg)
     if cfg.get("veo_full_video", True) and (job_dir is not None or len(veo_set) >= int(cfg.get("veo_full_min_clips", 3))):
         final, secs = stitch_veo_video(cfg, veo_set[:int(cfg.get("veo_full_max_clips", 8))], lang_key, job_dir)
+        if cfg.get("flow_plus_auto", True) and cfg.get("make_own_videos", True):   # post BOTH every day
+            try:
+                log(f"[{label}] Also making today's automatic video (both are posted)")
+                if content_kind(cfg.get("_theme_now") or "")[0] == "skit":
+                    make_skit_video(cfg, state, lang_key)
+                else:
+                    make_video(cfg, state, lang_key)
+            except Exception as e:
+                log(f"[{label}] automatic video skipped today: {str(e)[:150]}")
     elif not cfg.get("make_own_videos", True):
         log(f"[{label}] No Flow/Gemini video waiting in your clips folder - nothing to post today (by your setting).")
         return
