@@ -49,25 +49,43 @@ def fb_reel(page_id, token, video, caption):
     start = call(f"{G}/{page_id}/video_reels", {"upload_phase": "start", "access_token": token})
     vid, up = start["video_id"], start.get("upload_url") or f"https://rupload.facebook.com/video-upload/{V}/{start['video_id']}"
     data = video.read_bytes()
-    call(up, data, {"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(len(data))})
+    call(up, data, {"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(len(data)),
+                    "Content-Type": "application/octet-stream"})
     call(f"{G}/{page_id}/video_reels", {"upload_phase": "finish", "video_id": vid, "video_state": "PUBLISHED",
                                        "description": caption, "access_token": token})
     return vid
 
 
+def ig_copy(video):
+    """Instagram-safe copy: 1080x1920, 30 fps, H.264 high, AAC 48 kHz, <= 8 Mbit/s."""
+    import subprocess
+    out = video.with_name(video.stem + "_ig.mp4.tmp")
+    if not out.exists():
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(video), "-vf", "scale=1080:1920:flags=lanczos,fps=30",
+                        "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-preset", "medium",
+                        "-crf", "20", "-maxrate", "8M", "-bufsize", "16M", "-c:a", "aac", "-ar", "48000", "-ac", "2",
+                        "-b:a", "128k", "-movflags", "+faststart", "-f", "mp4", str(out)], check=True)
+    return out
+
+
 def ig_reel(ig_id, token, video, caption):
+    video = ig_copy(video)
     c = call(f"{G}/{ig_id}/media", {"media_type": "REELS", "upload_type": "resumable", "caption": caption,
                                     "share_to_feed": "true", "access_token": token})
     cid = c["id"]
     up = c.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{V}/{cid}"
     data = video.read_bytes()
-    call(up, data, {"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(len(data))})
+    try:
+        call(up, data, {"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(len(data)),
+                        "Content-Type": "application/octet-stream"})
+    except Exception as e:
+        raise RuntimeError(f"upload step: {e}")
     for _ in range(60):                                   # Instagram processes the video (up to ~10 min)
         st = call(f"{G}/{cid}?fields=status_code,status&access_token={urllib.parse.quote(token)}")
         if st.get("status_code") == "FINISHED":
             break
         if st.get("status_code") == "ERROR":
-            raise RuntimeError(f"Instagram could not process the video: {st.get('status')}")
+            raise RuntimeError(f"processing step: Instagram could not process the video: {st.get('status')}")
         time.sleep(10)
     return call(f"{G}/{ig_id}/media_publish", {"creation_id": cid, "access_token": token})["id"]
 
