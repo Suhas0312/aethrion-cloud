@@ -2085,6 +2085,66 @@ FLOW_HOWTO = """HOW TO DO IT (about 15-20 minutes)
 """
 
 
+ONEPASTE_MARK = "=== GEMINI ONE-PASTE"
+
+
+def gemini_onepaste(title, prompts, sec=8):
+    """One block to paste into the Gemini app ONCE: it makes clip 1, then the next clip each time you type 'next'."""
+    n = len(prompts)
+    head = (f"{ONEPASTE_MARK} (copy from the next line to the END line, paste into Gemini once) ===\n"
+            f"You are my video maker for a {n}-clip animated story called \"{title}\".\n"
+            f"Make the clips ONE AT A TIME with your video generator (Veo): vertical 9:16 portrait, about {sec} seconds each.\n"
+            "RULES:\n"
+            "1. Right now make ONLY CLIP 1. Do not make any other clip yet.\n"
+            "2. After each clip, stop and wait. When I type \"next\" (or \"clip 2\", \"clip 3\" ...), make the next clip.\n"
+            "3. Use the clip text exactly as written. Keep the same characters with the same look, same art style and "
+            "same colours in every clip, so the clips join into one smooth story.\n"
+            "4. No text, no subtitles, no logos and no talking in the videos (music and natural sounds are fine).\n"
+            "5. Do not ask me questions and do not change the story - just make the clip.\n\n")
+    clips = "\n\n".join(f"CLIP {k}:\n{p.strip()}" for k, p in enumerate(prompts, 1))
+    return head + clips + f"\n=== END (now make CLIP 1 only) ===\n"
+
+
+def flow_script_text(title, title_en, lang_label, prompts, sec=8, extra=""):
+    one = gemini_onepaste(title_en or title, prompts, sec)
+    howto = (f"VIDEO: {title}   ({title_en})\nLanguage of the voice-over: {lang_label}\n{extra}\n"
+             "EASIEST WAY - GEMINI APP (paste once):\n"
+             "  1. Open gemini.google.com (or the Gemini app) -> new chat.\n"
+             "  2. Copy the whole GEMINI ONE-PASTE block below (from its first line to the END line) and send it.\n"
+             "     Gemini makes CLIP 1. Download it.\n"
+             "  3. Type  next  and send -> Gemini makes CLIP 2. Download it. Repeat until the last clip.\n"
+             "  4. Upload the clips into THIS folder named 1, 2, 3 ... (wide or tall videos are both fine).\n"
+             "     4 clips (about 32 seconds) is a complete video, all 6 clips (about 48 seconds) is best.\n"
+             "  The cloud then joins them, adds the voice-over + captions and posts on both channels.\n\n"
+             "(Using Google Flow instead? Paste the single CLIP prompts from the bottom of this file one by one.)\n\n")
+    single = "\n".join(f"--- CLIP {k} ({sec} seconds) ---  copy everything below this line\n{p.strip()}\n"
+                       for k, p in enumerate(prompts, 1))
+    return howto + one + "\n\n" + "=" * 70 + "\nSINGLE CLIP PROMPTS (for Google Flow):\n\n" + single
+
+
+def refresh_flow_scripts(base):
+    """Rewrites waiting scripts (no clips yet) into the new one-paste format. Story stays the same."""
+    done = 0
+    for d in sorted(base.iterdir()) if base and base.is_dir() else []:
+        f = d / "SCRIPT - read me.txt"
+        if not d.is_dir() or not f.exists() or any(c.suffix.lower() in VIDEO_EXT for c in d.iterdir()):
+            continue
+        t = f.read_text(encoding="utf-8")
+        if ONEPASTE_MARK in t:
+            continue
+        prompts = [m.group(2).strip() for m in re.finditer(
+            r"--- CLIP (\d+)[^\n]*\n(.*?)(?=\n--- CLIP |\Z)", t, re.S)]
+        if not prompts:
+            continue
+        m = re.match(r"VIDEO:\s*(.*?)\s{2,}\((.*?)\)", t)
+        title, title_en = (m.group(1), m.group(2)) if m else (d.name, d.name)
+        lm = re.search(r"Language of the voice-over:\s*(\w+)", t)
+        f.write_text(flow_script_text(title, title_en, lm.group(1) if lm else "English", prompts), encoding="utf-8")
+        log(f"   script updated to the one-paste format: {d.name}")
+        done += 1
+    return done
+
+
 def flow_script_prompt(cfg, lang, topic, avoid, n, sec, parts=2):
     L = lang["label"]
     style = cfg.get("flow_visual_style") or cfg.get("visual_style", "Pixar-style 3D animated film, adorable expressive characters, cinematic lighting")
@@ -2133,7 +2193,7 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
     parts = max(1, int(cfg.get("flow_parts", 2)))
     pending = [d for d in base.iterdir() if d.is_dir() and re.match(r"\d{4}-\d\d-\d\d", d.name)
                and not (d / "POSTED.txt").exists()]
-    if not force and len(pending) >= int(cfg.get("flow_scripts_waiting_max", parts)):
+    if not force and len(pending) >= int(cfg.get("flow_scripts_waiting_max", 2)):
         log(f"   ({len(pending)} Flow videos still waiting to be made/posted - no new script today)")
         return None
     lang = LANGS[lang_key]
@@ -2141,7 +2201,11 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
     themes = cfg.get("flow_themes") or [t for t in (cfg.get("themes") or []) if content_kind(t)[0] in ("fun", "moral")] \
         or ["FUN: a cute animal's funny adventure"]
     i = state.get("next_flow_index", 0) % len(themes)
-    topic = theme or content_kind(themes[i])[1]
+    raw = theme or themes[i]
+    sm = re.match(r"\s*SERIES(\d)?\s*:\s*(.*)", raw, re.S)       # "SERIES3: ..." = long story in 3 parts
+    if sm:
+        parts, raw = int(sm.group(1) or 3), sm.group(2)
+    topic = content_kind(raw)[1]
     avoid = "; ".join((state.get("flow_topics") or [])[-25:]) or "(none yet)"
     def parse(t):
         t = re.sub(r"^```(?:json)?|```$", "", (t or "").strip()).strip()
@@ -2171,15 +2235,10 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
             d, k = base / f"{name} ({k})", k + 1
         d.mkdir()
         first = first or d
-        body = [f"VIDEO: {p['title']}   ({p.get('title_en', '')})" + (f"   PART {pn} of {len(s['parts'])}" if tag else ""),
-                f"Language of the voice-over: {lang['label']}", "", FLOW_HOWTO]
-        if tag:
-            body.insert(3, f"Make BOTH parts the same day if your credits allow (8 clips = 80 seconds). "
-                           f"Part 1 is posted first, Part 2 the next day.\n")
-        for k, c in enumerate(p["clips"][:n], 1):
-            body += [f"--- CLIP {k} ({sec} seconds) ---  copy everything below this line",
-                     c.get("prompt", "").strip(), ""]
-        (d / "SCRIPT - read me.txt").write_text("\n".join(body), encoding="utf-8")
+        extra = (f"PART {pn} of {len(s['parts'])} - Part 1 is posted first, Part 2 the next day.\n" if tag else "")
+        (d / "SCRIPT - read me.txt").write_text(flow_script_text(
+            p["title"], p.get("title_en", ""), lang["label"], [c.get("prompt", "") for c in p["clips"][:n]], sec, extra),
+            encoding="utf-8")
         (d / "TITLE.txt").write_text(p["title"], encoding="utf-8")
         cl = p["clips"][:n]
         save_json(d / "narration.json", {
@@ -2225,7 +2284,9 @@ def add_flow_voiceover(cfg, final, starts, ends, job_dir, tmp, total, lang_key=N
     if not lines or not lk or not any(lines):
         return final
     cs = float(nj.get("clip_seconds") or 0)
-    if cs and starts:                                # line k belongs to second k*10 .. (k+1)*10 of the video
+    if starts and (len(starts) >= len(lines) or max(e - a for a, e in zip(starts, ends)) < 15):
+        lines = lines[:len(starts)]                  # one uploaded file per clip: each line on its own clip
+    elif cs and starts:                                # line k belongs to second k*10 .. (k+1)*10 of the video
         keep = [k for k in range(len(lines)) if k * cs + 2 < total - 4]
         lines = [lines[k] for k in keep]
         starts = [starts[0] + k * cs for k in keep]
@@ -3786,6 +3847,7 @@ def main():
     ap.add_argument("--test-gemini-video", action="store_true", help="make 1 test clip with Gemini video")
     ap.add_argument("--doctor", action="store_true", help="check every part and print a health report")
     ap.add_argument("--prepare-folders", action="store_true", help="create the Gemini clip folders with scripts now")
+    ap.add_argument("--refresh-flow-scripts", action="store_true", help="rewrite waiting Flow scripts in the one-paste format")
     ap.add_argument("--flow-script", action="store_true", help="write a new Google Flow script (4 clips) now")
     ap.add_argument("--post-ready", action="store_true", help="release the prepared video of this channel now")
     ap.add_argument("--setup-notifications", action="store_true", help="show your phone notification channel")
@@ -3823,6 +3885,17 @@ def main():
 
     if args.doctor:
         doctor()
+        return
+
+    if args.refresh_flow_scripts:
+        for prof in ("india", "usa"):
+            c = load_config(resolve_settings(prof))
+            if os.environ.get("AETHRION_VEO"):
+                c["veo_clips_folder"] = os.environ["AETHRION_VEO"]
+            n = refresh_flow_scripts(veo_folder(c))
+            print(f"{prof}: {n} script(s) updated")
+            if os.environ.get("AETHRION_VEO"):
+                break
         return
 
     if args.prepare_folders:
@@ -3966,6 +4039,10 @@ def main():
     except Exception as e:
         log(f"   (archive tidy-up skipped: {str(e)[:100]})")
     prepare_veo_folders(cfg)
+    try:
+        refresh_flow_scripts(veo_folder(cfg))
+    except Exception as e:
+        log(f"   (script refresh skipped: {str(e)[:80]})")
     job_dir, veo_set = find_veo_job(cfg)
     if cfg.get("veo_full_video", True) and (job_dir is not None or len(veo_set) >= int(cfg.get("veo_full_min_clips", 3))):
         final, secs = stitch_veo_video(cfg, veo_set[:int(cfg.get("veo_full_max_clips", 8))], lang_key, job_dir)
