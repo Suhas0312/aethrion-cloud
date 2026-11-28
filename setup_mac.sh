@@ -27,6 +27,9 @@ python3 -m pip install --user --upgrade --quiet edge-tts certifi gradio_client p
 echo "1/5 Tools ready."
 
 # ---- 1b. FREE AI VIDEO ON THIS MAC (LTX-Video, runs on the Apple chip) ------------------
+if [ -f "$HOME/.aethrion_cloud" ]; then
+  echo "1b  Videos are made in the CLOUD - the big Mac AI models are not needed (skipped)."
+else
 # Own Python 3.12 environment so it never clashes with your normal Python.
 command -v uv >/dev/null || brew install uv
 LAI="$ENGINE/localai"
@@ -71,6 +74,7 @@ for F in kokoro-v1.0.onnx voices-v1.0.bin; do
   fi
 done
 echo "1b  Mac AI video engine ready."
+fi
 
 # ---- 2. API keys -------------------------------------------------------------
 if [ ! -f "$ENGINE/api_keys.json" ]; then
