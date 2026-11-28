@@ -2097,6 +2097,7 @@ def gemini_onepaste(title, prompts, sec=8):
             "RULES:\n"
             "1. Right now make ONLY CLIP 1. Do not make any other clip yet.\n"
             "2. After each clip, stop and wait. When I type \"next\" (or \"clip 2\", \"clip 3\" ...), make the next clip.\n"
+            "   Each new clip must be a SEPARATE short video with ONLY the new scene - do not extend or repeat earlier clips.\n"
             "3. Use the clip text exactly as written. Keep the same characters with the same look, same art style and "
             "same colours in every clip, so the clips join into one smooth story.\n"
             "4. No text, no subtitles, no logos and no talking in the videos (music and natural sounds are fine).\n"
@@ -2117,6 +2118,8 @@ def flow_script_text(title, title_en, lang_label, prompts, sec=8, extra="", voic
              "     Gemini makes CLIP 1. Download it.\n"
              "  3. Type  next  and send -> Gemini makes CLIP 2. Download it. Repeat until the last clip.\n"
              "  4. Upload the clips into THIS folder named 1, 2, 3 ... (wide or tall videos are both fine).\n"
+             "     If Gemini gave a longer video that already contains earlier clips, just upload everything -\n"
+             "     the cloud notices the repeats and uses each scene only once.\n"
              "     4 clips (about 32 seconds) is a complete video, all 6 clips (about 48 seconds) is best.\n"
              "  The cloud then joins them, adds the voice-over + captions and posts on both channels.\n\n"
              "(Using Google Flow instead? Paste the single CLIP prompts from the bottom of this file one by one.)\n\n")
@@ -2144,7 +2147,7 @@ def refresh_flow_scripts(base):
         if not d.is_dir() or not f.exists() or any(c.suffix.lower() in VIDEO_EXT for c in d.iterdir()):
             continue
         t = f.read_text(encoding="utf-8")
-        if ONEPASTE_MARK in t and VOICE_MARK in t:
+        if ONEPASTE_MARK in t and VOICE_MARK in t and "SEPARATE short video" in t:
             continue
         voices = (load_json(d / "narration.json", {}) or {}).get("voices") or None
         part = t.split("SINGLE CLIP PROMPTS", 1)[-1]
@@ -2363,13 +2366,42 @@ def add_flow_voiceover(cfg, final, starts, ends, job_dir, tmp, total, lang_key=N
     return out
 
 
+def _frame_at(src, t=1.0, w=64):
+    h = int(w * 16 / 9) // 2 * 2
+    return subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", str(src), "-frames:v", "1", "-vf",
+                           f"scale={w}:{h},format=gray", "-f", "rawvideo", "-"], capture_output=True, timeout=60).stdout
+
+
+def drop_extended_copies(clips):
+    """Gemini 'extend' sometimes returns the WHOLE video so far (clip 3 = clips 2+3, clip 4 = clips 2+3+4).
+    If a clip starts exactly like the one before it and is longer, the earlier one is already inside it -> skip it."""
+    if len(clips) < 2:
+        return clips
+    keep = list(clips)
+    try:
+        info = [(c, media_duration(c), _frame_at(c, 1.0)) for c in clips]
+        drop = set()
+        for i in range(1, len(info)):
+            (pc, pd, pf), (cc, cd, cf) = info[i - 1], info[i], 
+            if pf and cf and len(pf) == len(cf) and cd > pd + 2 and _sim(pf, cf) > 0.92:
+                drop.add(pc)
+        if drop:
+            log(f"   {len(drop)} clip(s) are already inside a longer clip (Gemini 'extend') - not repeated: "
+                + ", ".join(c.name for c in drop))
+            keep = [c for c in clips if c not in drop]
+    except Exception as e:
+        log(f"   (extend check skipped: {str(e)[:80]})")
+    return keep
+
+
 def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
     """Your own Gemini/Veo clips (3 or more in the Veo folder) -> one finished Short:
     clips joined in name order with smooth cuts, their own sound kept, then a 'like, follow,
     subscribe' ending in the channel's language. Saved to the posting folder(s)."""
     lang = LANGS[lang_key]
     log(f"Making a full Gemini video from {len(clips)} of your clips (in file-name order)")
-    clips = sorted(clips, key=lambda c: c.name.lower())
+    clips = sorted(clips, key=lambda c: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", c.name.lower())])
+    clips = drop_extended_copies(clips)
     out_dirs = []
     for f in (cfg.get("output_folders") or [cfg.get("output_folder")]):
         d = Path(f).expanduser() if f else None
