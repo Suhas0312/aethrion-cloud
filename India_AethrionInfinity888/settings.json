@@ -6,8 +6,11 @@
   "languages": [
     "kannada",
     "english",
+    "kannada",
     "hindi",
+    "kannada",
     "tamil",
+    "kannada",
     "telugu"
   ],
   "themes": [
@@ -243,5 +246,6 @@
     "SERIES3: LEARN: the journey of the first humans to the Moon, seen by a little astronaut dog"
   ],
   "flow_parts": 1,
-  "flow_visual_style": "Pixar-style 3D animated film, cinematic golden-hour lighting, magical floating sparkles and glowing particles, rich detailed environments, adorable big-eyed expressive characters, 4K quality"
+  "flow_visual_style": "Pixar-style 3D animated film, cinematic golden-hour lighting, magical floating sparkles and glowing particles, rich detailed environments, adorable big-eyed expressive characters, 4K quality",
+  "language_note": "Weekly rotation, Kannada every second week: Kannada, English, Kannada, Hindi, Kannada, Tamil, Kannada, Telugu"
 }

@@ -2105,7 +2105,10 @@ def gemini_onepaste(title, prompts, sec=8):
     return head + clips + f"\n=== END (now make CLIP 1 only) ===\n"
 
 
-def flow_script_text(title, title_en, lang_label, prompts, sec=8, extra=""):
+VOICE_MARK = "VOICE-OVER (added automatically"
+
+
+def flow_script_text(title, title_en, lang_label, prompts, sec=8, extra="", voices=None):
     one = gemini_onepaste(title_en or title, prompts, sec)
     howto = (f"VIDEO: {title}   ({title_en})\nLanguage of the voice-over: {lang_label}\n{extra}\n"
              "EASIEST WAY - GEMINI APP (paste once):\n"
@@ -2119,7 +2122,18 @@ def flow_script_text(title, title_en, lang_label, prompts, sec=8, extra=""):
              "(Using Google Flow instead? Paste the single CLIP prompts from the bottom of this file one by one.)\n\n")
     single = "\n".join(f"--- CLIP {k} ({sec} seconds) ---  copy everything below this line\n{p.strip()}\n"
                        for k, p in enumerate(prompts, 1))
-    return howto + one + "\n\n" + "=" * 70 + "\nSINGLE CLIP PROMPTS (for Google Flow):\n\n" + single
+    vo = ""
+    if voices:
+        vo = ("\n\n" + "=" * 70 + f"\n{VOICE_MARK} by the cloud - you do NOT need to record anything):\n"
+              "Each line is spoken over its own clip, with word-by-word captions. India gets the Indian-language line,\n"
+              "USA gets the English line.\n\n")
+        names = {k: LANGS[k]["label"] for k in voices if k in LANGS}
+        for k in range(len(prompts)):
+            vo += f"CLIP {k + 1}:\n"
+            for lk, lines in voices.items():
+                if k < len(lines) and str(lines[k]).strip():
+                    vo += f"   {names.get(lk, lk)}: {str(lines[k]).strip()}\n"
+    return howto + one + vo + "\n\n" + "=" * 70 + "\nSINGLE CLIP PROMPTS (for Google Flow):\n\n" + single
 
 
 def refresh_flow_scripts(base):
@@ -2130,16 +2144,19 @@ def refresh_flow_scripts(base):
         if not d.is_dir() or not f.exists() or any(c.suffix.lower() in VIDEO_EXT for c in d.iterdir()):
             continue
         t = f.read_text(encoding="utf-8")
-        if ONEPASTE_MARK in t:
+        if ONEPASTE_MARK in t and VOICE_MARK in t:
             continue
+        voices = (load_json(d / "narration.json", {}) or {}).get("voices") or None
+        part = t.split("SINGLE CLIP PROMPTS", 1)[-1]
         prompts = [m.group(2).strip() for m in re.finditer(
-            r"--- CLIP (\d+)[^\n]*\n(.*?)(?=\n--- CLIP |\Z)", t, re.S)]
+            r"--- CLIP (\d+)[^\n]*\n(.*?)(?=\n--- CLIP |\Z)", part, re.S)]
         if not prompts:
             continue
         m = re.match(r"VIDEO:\s*(.*?)\s{2,}\((.*?)\)", t)
         title, title_en = (m.group(1), m.group(2)) if m else (d.name, d.name)
         lm = re.search(r"Language of the voice-over:\s*(\w+)", t)
-        f.write_text(flow_script_text(title, title_en, lm.group(1) if lm else "English", prompts), encoding="utf-8")
+        f.write_text(flow_script_text(title, title_en, lm.group(1) if lm else "English", prompts, voices=voices),
+                     encoding="utf-8")
         log(f"   script updated to the one-paste format: {d.name}")
         done += 1
     return done
@@ -2175,12 +2192,13 @@ RULES:{part_rules}{one_rules}
 - "voice" = what a narrator says over that clip, in natural simple spoken {L} (native script), max 14 words
   (about {sec - 2} seconds when spoken).
 - "voice_en" = the same narrator line in natural spoken American English (the clips are also posted on a USA channel).
+- "voice_kn" = the same narrator line in natural, simple spoken Kannada (Kannada script) - always give it.
 Return JSON only:
 {{"topic_en": "English one-line summary", "hashtags": ["#shorts", ... 6-8 total],
  "parts": [{{"title": "{L} curiosity title with 1-2 emojis, max 50 chars (Part 2 title says Part 2)",
    "title_en": "same title in English", "description": "2 sentences in {L}", "description_en": "same in English",
    "comment_question": "short fun question in {L}", "comment_question_en": "same in English",
-   "clips": [{{"prompt": "...", "voice": "...", "voice_en": "..."}}]}}]}}
+   "clips": [{{"prompt": "...", "voice": "...", "voice_en": "...", "voice_kn": "..."}}]}}]}}
 Give exactly {parts} part(s) with exactly {n} clips each."""
 
 
@@ -2237,15 +2255,18 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
         first = first or d
         extra = (f"PART {pn} of {len(s['parts'])} - Part 1 is posted first, Part 2 the next day.\n" if tag else "")
         (d / "SCRIPT - read me.txt").write_text(flow_script_text(
-            p["title"], p.get("title_en", ""), lang["label"], [c.get("prompt", "") for c in p["clips"][:n]], sec, extra),
+            p["title"], p.get("title_en", ""), lang["label"], [c.get("prompt", "") for c in p["clips"][:n]], sec, extra,
+            voices={lang_key: [c.get("voice", "") for c in p["clips"][:n]],
+                    **({"english": [c.get("voice_en", "") for c in p["clips"][:n]]} if lang_key != "english" else {})}),
             encoding="utf-8")
         (d / "TITLE.txt").write_text(p["title"], encoding="utf-8")
         cl = p["clips"][:n]
         save_json(d / "narration.json", {
             "language": lang_key, "lines": [c.get("voice", "") for c in cl],
-            "voices": {lang_key: [c.get("voice", "") for c in cl],
-                       "english": [c.get("voice_en") or c.get("voice", "") for c in cl]
-                       if lang_key != "english" else [c.get("voice", "") for c in cl]},
+            "voices": {k: v for k, v in {
+                       "kannada": [c.get("voice_kn") or (c.get("voice", "") if lang_key == "kannada" else "") for c in cl],
+                       "english": [c.get("voice_en") or (c.get("voice", "") if lang_key == "english" else "") for c in cl],
+                       lang_key: [c.get("voice", "") for c in cl]}.items() if any(v)},
             "title_en": p.get("title_en", ""), "description_en": p.get("description_en", ""),
             "comment_question_en": p.get("comment_question_en", ""),
             "description": p.get("description", ""), "hashtags": s.get("hashtags", []),
