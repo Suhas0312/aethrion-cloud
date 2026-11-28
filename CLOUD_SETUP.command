@@ -57,7 +57,8 @@ echo ""; echo "STEP 5/5  Switching off the Mac timers (the cloud does the daily 
 for N in com.aethrion.india com.aethrion.usa com.aethrion.india.post com.aethrion.usa.post; do
   launchctl unload "$HOME/Library/LaunchAgents/$N.plist" 2>/dev/null || true
 done
-echo "   Mac timers off. (To turn them back on later: zsh ~/Aethrion_Channels/setup_mac.sh)"
+touch "$HOME/.aethrion_cloud"
+echo "   Mac timers off. (To use the Mac again instead of the cloud: rm ~/.aethrion_cloud && zsh ~/Aethrion_Channels/setup_mac.sh)"
 
 echo ""
 read "ans?Make a TEST video in the cloud now (USA, it WILL be posted, ~15-30 min)? y/n: "

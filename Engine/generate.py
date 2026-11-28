@@ -2027,6 +2027,9 @@ def prepare_veo_folders(cfg):
         return
     used = base / "used"
     done = {p.name for p in used.iterdir()} if used.is_dir() else set()
+    ar = archive_root(cfg)
+    if ar and (ar / "Flow stories").is_dir():
+        done |= {p.name for p in (ar / "Flow stories").iterdir()}
     for f in sorted(src.glob("*.txt")):
         name = f.stem
         if name in done or (base / name).exists():
@@ -2385,10 +2388,16 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
             shutil.move(str(partial), str(dst))
             outs.append(dst)
         en = lang_key == "english" and nj.get("description_en")
+        full = ""
+        if job_dir is not None and (job_dir / "SCRIPT - read me.txt").exists():
+            full = (job_dir / "SCRIPT - read me.txt").read_text(encoding="utf-8")
         write_post_kit(out_dirs[0], name, {"title": title,
                                            "description": nj.get("description_en" if en else "description", ""),
                                            "hashtags": nj.get("hashtags", []),
-                                           "comment_question": nj.get("comment_question_en" if en else "comment_question", "")},
+                                           "comment_question": nj.get("comment_question_en" if en else "comment_question", ""),
+                                           "lines": [{"speaker": "Narrator", "text": t} for t in
+                                                     ((nj.get("voices") or {}).get(lang_key) or nj.get("lines") or [])],
+                                           "_full_script": full},
                        cfg, lang_key)
         share = cfg.get("flow_share_channels") or []
         if job_dir is not None and cfg.get("_ch") in share:   # same clips also go to the other channel
@@ -2402,7 +2411,8 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
                 log(f"Gemini video ready ({total:.0f}s): {outs[0].name}")
                 notify("Your Flow video is ready", f"{title} ({total:.0f}s)")
                 return outs[0], total
-        used = veo_folder(cfg) / "used"
+        ar = archive_root(cfg)                   # finished Flow stories (script + clips) are kept in the archive
+        used = (ar / "Flow stories") if ar else (veo_folder(cfg) / "used")
         used.mkdir(exist_ok=True)
         if job_dir is not None:              # the whole video folder moves to 'used'
             try:
@@ -3074,7 +3084,123 @@ def write_post_kit(out_dir, name, script, cfg, lang_key):
         (kit / f"{name}.txt").write_text(cap, encoding="utf-8")
     except Exception:
         pass
+    try:
+        archive_script(cfg, name, cap, script)
+    except Exception as e:
+        log(f"   (archive script skipped: {str(e)[:80]})")
     return cap
+
+
+# ---------------------------------------------------------------- ARCHIVE: one folder per video (script + video)
+def posting_dirs(cfg):
+    if os.environ.get("AETHRION_POSTING"):
+        return [Path(os.environ["AETHRION_POSTING"])]
+    return [Path(f).expanduser() for f in (cfg.get("_real_outputs") or cfg.get("output_folders")
+                                           or [cfg.get("output_folder")]) if f]
+
+
+def archive_root(cfg):
+    if os.environ.get("AETHRION_ARCHIVE"):
+        p = Path(os.environ["AETHRION_ARCHIVE"])
+    elif cfg.get("archive_folder"):
+        p = Path(cfg["archive_folder"]).expanduser()
+    else:
+        pd = [d for d in posting_dirs(cfg) if d.is_dir()]
+        if not pd:
+            return None
+        p = pd[0].parent / "Aethrion_Archive"
+    try:
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+    except Exception:
+        return None
+
+
+def archive_channel_dir(cfg):
+    root = archive_root(cfg)
+    if not root:
+        return None
+    sub = "USA" if "USA" in str(cfg.get("_ch") or PROFILE_DIR.name) else "India"
+    d = root / sub
+    d.mkdir(exist_ok=True)
+    return d
+
+
+def archive_script(cfg, name, cap, script):
+    """Saves the full script next to where the video will be archived: Archive/<India|USA>/<date - title>/script.txt"""
+    d = archive_channel_dir(cfg)
+    if not d:
+        return
+    item = d / f"{datetime.now():%Y-%m-%d} - {name}"[:150]
+    item.mkdir(exist_ok=True)
+    parts = [cap, "", "=" * 60, "SPOKEN LINES:"]
+    for l in script.get("lines", []) or []:
+        parts.append(f"- {l.get('speaker', 'Narrator')}: {l.get('text', '')}" if isinstance(l, dict) else f"- {l}")
+    if script.get("narration") and not script.get("lines"):
+        parts.append(script["narration"])
+    for k, sc in enumerate(script.get("scenes", []) or [], 1):
+        if isinstance(sc, dict):
+            parts.append(f"\nSCENE {k}: {sc.get('image_prompt') or sc.get('veo_prompt') or sc.get('stock_query', '')}")
+    if script.get("_full_script"):
+        parts += ["", "=" * 60, "FLOW SCRIPT:", script["_full_script"]]
+    (item / "script.txt").write_text("\n".join(parts), encoding="utf-8")
+
+
+def archive_sweep(cfg):
+    """Moves posted videos (older than 2 days) from the Zapier folder into their archive folder, and cleans up
+    the archive: items older than archive_keep_days (default 180) or - when Drive is nearly full - the oldest
+    items go to the Google Drive trash (recoverable there for 30 days)."""
+    d = archive_channel_dir(cfg)
+    if not d:
+        return
+    now = time.time()
+    min_age = float(cfg.get("archive_after_days", 2)) * 86400
+    items = {p.name: p for p in d.iterdir() if p.is_dir()}
+    moved = 0
+    for pdir in posting_dirs(cfg):
+        if not pdir.is_dir():
+            continue
+        for v in list(pdir.glob("*.mp4")):
+            try:
+                if now - v.stat().st_mtime < min_age:
+                    continue
+                stem = re.sub(r" \(\d+\)$", "", v.stem)
+                match = next((p for n, p in items.items() if n.endswith(stem[:140]) or stem[:60] in n), None)
+                if not match:
+                    match = d / f"{datetime.fromtimestamp(v.stat().st_mtime):%Y-%m-%d} - {stem}"[:150]
+                    match.mkdir(exist_ok=True)
+                    items[match.name] = match
+                shutil.move(str(v), str(match / "video.mp4" if not (match / "video.mp4").exists() else match / v.name))
+                moved += 1
+            except Exception as e:
+                log(f"   archive: could not move {v.name[:40]}: {str(e)[:60]}")
+    if moved:
+        log(f"   archive: {moved} posted video(s) moved into {d.parent.name}/{d.name}")
+    # clean-up (oldest first)
+    keep_days = float(cfg.get("archive_keep_days", 180))
+    olds = sorted([p for p in d.iterdir() if p.is_dir()], key=lambda p: p.name)
+    removed = 0
+    for p in olds:
+        m = re.match(r"(\d{4}-\d\d-\d\d)", p.name)
+        if m and (datetime.now() - datetime.fromisoformat(m.group(1))).days > keep_days:
+            shutil.rmtree(p, ignore_errors=True)
+            removed += 1
+    try:
+        used, total = float(os.environ.get("AETHRION_DRIVE_USED", 0)), float(os.environ.get("AETHRION_DRIVE_TOTAL", 0))
+    except Exception:
+        used = total = 0
+    if total and used / total > float(cfg.get("archive_full_pct", 0.9)):
+        need = used - total * 0.8
+        for p in sorted([p for p in d.iterdir() if p.is_dir()], key=lambda p: p.name):
+            if need <= 0:
+                break
+            size = sum(f.stat().st_size for f in p.rglob("*") if f.is_file())
+            shutil.rmtree(p, ignore_errors=True)
+            need -= size
+            removed += 1
+        notify("Aethrion: Google Drive almost full", "Oldest archived videos were moved to the Drive trash to make space.")
+    if removed:
+        log(f"   archive: {removed} old item(s) moved to the Drive trash")
 
 
 def safe_filename(title):
@@ -3826,6 +3952,10 @@ def main():
         cfg["_theme_now"] = themes[t_idx]
         cfg["_theme_next"] = themes[(t_idx + 1) % len(themes)]
         log(f"[{label}] Theme this time: {themes[t_idx]}")
+    try:
+        archive_sweep(cfg)
+    except Exception as e:
+        log(f"   (archive tidy-up skipped: {str(e)[:100]})")
     prepare_veo_folders(cfg)
     job_dir, veo_set = find_veo_job(cfg)
     if cfg.get("veo_full_video", True) and (job_dir is not None or len(veo_set) >= int(cfg.get("veo_full_min_clips", 3))):

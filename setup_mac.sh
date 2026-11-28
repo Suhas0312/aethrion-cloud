@@ -114,12 +114,16 @@ for CH in india usa; do                     # the daily jobs run inside Terminal
   sed "s#__ROOT__#$ROOT#g" "$ENGINE/schedules/post_$CH.command" > "$ENGINE/schedules/post_${CH}_ready.command"
   chmod +x "$ENGINE/schedules/run_${CH}_ready.command" "$ENGINE/schedules/post_${CH}_ready.command"
 done
+if [ -f "$HOME/.aethrion_cloud" ]; then
+  echo "4/5 Daily work runs in the CLOUD (GitHub) - Mac timers stay off."
+else
 for NAME in com.aethrion.india com.aethrion.usa com.aethrion.india.post com.aethrion.usa.post; do
   sed "s#__ROOT__#$ROOT#g" "$ENGINE/schedules/$NAME.plist" > "$LA/$NAME.plist"
   launchctl unload "$LA/$NAME.plist" 2>/dev/null || true
   launchctl load "$LA/$NAME.plist"
 done
 echo "4/5 Daily timers set: India made 4:00 PM, posted 6:30 PM | USA made 9:30 PM, posted 7:30 AM IST (= 9 PM New York)."
+fi
 
 # ---- 5. tidy up: old folder + loose download copies -> _Old_Backup -------------
 if [ -d "$OLD" ]; then

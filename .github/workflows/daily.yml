@@ -74,7 +74,12 @@ jobs:
           AETHRION_CLOUD: "1"
           AETHRION_OUT: ${{ runner.temp }}/out
           AETHRION_VEO: /home/runner/gdrive/AethrionVeoClips
+          AETHRION_POSTING: /home/runner/gdrive/${{ steps.ch.outputs.out }}
+          AETHRION_ARCHIVE: /home/runner/gdrive/Aethrion_Archive
         run: |
+          read USED TOTAL < <(rclone about gdrive: --json | python3 -c "import json,sys; d=json.load(sys.stdin); t=d.get('total',0); print(t-d.get('free',t), t)")
+          export AETHRION_DRIVE_USED=$USED AETHRION_DRIVE_TOTAL=$TOTAL
+          echo "Google Drive used: $((USED/1000000)) MB of $((TOTAL/1000000)) MB"
           cd Engine
           python3 generate.py ${{ steps.ch.outputs.ch }} --force
 
