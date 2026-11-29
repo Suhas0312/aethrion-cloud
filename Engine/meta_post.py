@@ -46,6 +46,7 @@ def caption_for(ch, video):
 
 
 def fb_reel(page_id, token, video, caption):
+    video = ig_copy(video)              # Facebook also re-compresses big 2K files badly - send a clean 1080p copy
     start = call(f"{G}/{page_id}/video_reels", {"upload_phase": "start", "access_token": token})
     vid, up = start["video_id"], start.get("upload_url") or f"https://rupload.facebook.com/video-upload/{V}/{start['video_id']}"
     data = video.read_bytes()
@@ -63,7 +64,7 @@ def ig_copy(video):
     if not out.exists():
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(video), "-vf", "scale=1080:1920:flags=lanczos,fps=30",
                         "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-preset", "medium",
-                        "-crf", "20", "-maxrate", "8M", "-bufsize", "16M", "-c:a", "aac", "-ar", "48000", "-ac", "2",
+                        "-crf", "18", "-maxrate", "10M", "-bufsize", "20M", "-tune", "film", "-c:a", "aac", "-ar", "48000", "-ac", "2",
                         "-b:a", "128k", "-movflags", "+faststart", "-f", "mp4", str(out)], check=True)
     return out
 

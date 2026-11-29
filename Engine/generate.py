@@ -2520,7 +2520,7 @@ def add_flow_voiceover(cfg, final, starts, ends, job_dir, tmp, total, lang_key=N
     out = tmp / "final_vo.mp4"
     run(["ffmpeg", "-y", "-v", "error"] + ins + ["-filter_complex", ";".join(fl), "-map", vmap, "-map", "[a]",
          "-c:v", "libx264" if vmap != "0:v" else "copy"] +
-        (["-preset", "slow", "-crf", "18", "-maxrate", "10M", "-bufsize", "20M", "-pix_fmt", "yuv420p"]
+        (["-preset", "slow", "-crf", "16", "-maxrate", "12M", "-bufsize", "24M", "-tune", "film", "-pix_fmt", "yuv420p"]
          if vmap != "0:v" else []) + ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)], cwd=tmp)
     log(f"   {LANGS[lk]['label']} voice-over added ({len(parts)} lines)")
     return out
@@ -2606,9 +2606,10 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
                 log(f"   clip {i + 1} is wide ({cw}x{ch}) - fitting it into the tall frame with a blurred background")
                 vf = (f"split[a][b];[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
                       f"boxblur=30:3,eq=brightness=-0.08[bg];[b]scale={int(W * 1.18) // 2 * 2}:-2:flags=lanczos,"
-                      f"crop={W}:ih[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2-{H // 14},fps={FPS},setsar=1")
+                      f"crop={W}:ih,unsharp=5:5:0.55:5:5:0.0[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2-{H // 14},fps={FPS},setsar=1")
             else:
-                vf = f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},fps={FPS},setsar=1"
+                vf = (f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},"
+                      f"unsharp=5:5:0.55:5:5:0.0,fps={FPS},setsar=1")
             run(["ffmpeg", "-y", "-v", "error"] + src_a + [
                 "-vf", vf,
                 "-map", "0:v", "-map", amap, "-shortest", "-c:v", "libx264", "-preset", "fast", "-crf", "14",
@@ -2638,7 +2639,7 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
             lastv, lasta = f"[v{k}]", f"[a{k}]"
         final = tmp / "final.mp4"
         run(["ffmpeg", "-y", "-v", "error"] + ins + ["-filter_complex", ";".join(vg + ag), "-map", lastv, "-map", lasta,
-             "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "10M", "-bufsize", "20M",
+             "-c:v", "libx264", "-preset", "slow", "-crf", "10",
              "-profile:v", "high", "-pix_fmt", "yuv420p",
              "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(final)])
         starts, t0 = [], 0.0
@@ -2646,10 +2647,17 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
             starts.append(t0)
             t0 += dd - xf
         ends = starts[1:] + [sum(durs)]
+        stitched = final
         try:
             final = add_flow_voiceover(cfg, final, starts[:-1], ends[:-1], job_dir, tmp, media_duration(final), lang_key)
         except Exception as e:
             log(f"   voice-over skipped: {str(e)[:120]}")
+        if final == stitched:                       # no voice-over -> still give it the normal upload size
+            small = tmp / "final_small.mp4"
+            run(["ffmpeg", "-y", "-v", "error", "-i", str(final), "-c:v", "libx264", "-preset", "slow", "-crf", "16",
+                 "-maxrate", "12M", "-bufsize", "24M", "-tune", "film", "-profile:v", "high", "-pix_fmt", "yuv420p",
+                 "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(small)])
+            final = small
         nj = load_json(job_dir / "narration.json", {}) if job_dir else {}
         tfile = (job_dir or veo_folder(cfg)) / "TITLE.txt"
         if lang_key == "english" and nj.get("title_en"):
@@ -2912,7 +2920,7 @@ def make_skit_video(cfg, state, lang_key):
             except Exception as e:
                 log(f"   captions skipped: {str(e)[:80]}")
         run(cmd + extra + ["-filter_complex", graph, "-map", "[vid]", "-map", "[a]", "-t", f"{total:.2f}",
-                           "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "10M", "-bufsize", "20M",
+                           "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-maxrate", "12M", "-bufsize", "24M", "-tune", "film",
                            "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", str(FPS),
                            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "final.mp4"], cwd=tmp)
         title = script["title"]
@@ -3329,7 +3337,7 @@ def add_end_card(tmp, lines, total, seconds=5.0):
     start = max(0.0, total - seconds)
     run(["ffmpeg", "-y", "-v", "error", "-i", "final.mp4", "-i", str(card), "-filter_complex",
          f"[0:v][1:v]overlay=0:0:enable='gte(t,{start:.2f})'[v]", "-map", "[v]", "-map", "0:a",
-         "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "10M", "-bufsize", "20M", "-profile:v", "high", "-pix_fmt", "yuv420p", "-c:a", "copy",
+         "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-maxrate", "12M", "-bufsize", "24M", "-tune", "film", "-profile:v", "high", "-pix_fmt", "yuv420p", "-c:a", "copy",
          "-movflags", "+faststart", "final_card.mp4"], cwd=tmp)
     (Path(tmp) / "final_card.mp4").replace(Path(tmp) / "final.mp4")
 
@@ -3772,7 +3780,7 @@ def make_video(cfg, state, lang_key):
         else:
             afilter = a_voice.replace("[v]", "[a]")
         tail = ["-map", "[vid]", "-map", "[a]", "-t", f"{total:.2f}",
-                "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "10M", "-bufsize", "20M",
+                "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-maxrate", "12M", "-bufsize", "24M", "-tune", "film",
                 "-profile:v", "high", "-pix_fmt", "yuv420p",
                 "-r", str(FPS), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "final.mp4"]
         dt = drawtext_filter(tmp, script["narration"], speech_fit, total, font,
