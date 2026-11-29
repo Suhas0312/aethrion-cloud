@@ -1,17 +1,19 @@
 {
-  "next_flow_index": 4,
+  "next_flow_index": 5,
   "flow_topics": [
     "A cute golden puppy chases a giant shadow monster into a mystery room, only to find a heartwarming surprise.",
     "A brave tiny puppy confronts a terrifying giant shadow monster, discovering a tiny kitten and an unexpected family moment.",
     "A brave girl and her bunny explore Cappadocia in a hot-air balloon and discover a friendly sky dragon cloud.",
-    "A tiny turtle's epic climb to sunrise"
+    "A tiny turtle's epic climb to sunrise",
+    "A loving grandpa teaches his grandson to fly a magical kite, leading to a touching generational tradition years later."
   ],
-  "flow_lang_index": 1,
-  "flow_seq": 1,
+  "flow_lang_index": 2,
+  "flow_seq": 2,
   "lang_week_anchor": "2026-11-23",
   "topics": [
-    "The incredible depth and hidden world of the ocean."
+    "The incredible depth and hidden world of the ocean.",
+    "Hidden waterfalls of Karnataka"
   ],
-  "next_theme_index": 1,
-  "last_success": "2026-11-28T20:57:54"
+  "next_theme_index": 2,
+  "last_success": "2026-11-29T21:47:34"
 }
