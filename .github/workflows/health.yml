@@ -24,13 +24,22 @@ jobs:
           curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
           mkdir -p ~/.config/rclone && printf '%s' "$RCONF" > ~/.config/rclone/rclone.conf
           T=$(printf '%s' "$KEYS" | python3 -c "import json,sys;print(json.load(sys.stdin).get('ntfy_topic',''))")
-          TODAY=$(date -u +%F)
+          export TZ=Asia/Kolkata
+          HOUR=$(date +%-H)
           MSG=""; ACT=""
           for CH in india usa; do
             [ "$CH" = usa ] && SF=USA_AethrionFrontier/state.json || SF=India_AethrionInfinity888/state.json
-            LAST=$(python3 -c "import json;print(json.load(open('$SF')).get('last_success','')[:10])" 2>/dev/null)
-            if [ "$LAST" = "$TODAY" ]; then MSG="$MSG✅ $CH video made today\n"
-            else MSG="$MSG❌ $CH video MISSING today - re-running it now\n"; ACT="1"; gh workflow run daily.yml -f channel=$CH || true; fi
+            # posted in its window? India: since 12:00 noon IST, USA: since 00:00 IST (times saved in IST; older UTC ones are close enough)
+            OK=$(CH=$CH python3 -c "
+          import json,os,datetime as d
+          s=json.load(open('$SF')).get('last_success','')
+          now=d.datetime.now()
+          start=now.replace(hour=12 if os.environ['CH']=='india' else 0,minute=0,second=0,microsecond=0)
+          if now<start: start-=d.timedelta(days=1)
+          print(1 if s and d.datetime.fromisoformat(s[:19])>=start else 0)" 2>/dev/null || echo 0)
+            if [ "$OK" = "1" ]; then MSG="$MSG✅ $CH video posted\n"
+            elif [ "$CH" = india ] && [ "$HOUR" -lt 20 ] && [ "$HOUR" -ge 12 ]; then MSG="$MSG⏳ india not posted yet (its run is coming)\n"
+            else MSG="$MSG❌ $CH video MISSING - re-running it now\n"; ACT="1"; gh workflow run daily.yml -f channel=$CH || true; fi
           done
           WAIT=$(rclone lsf gdrive:AethrionVeoClips --dirs-only 2>/dev/null | grep -E '^G[0-9]+ ' | sort | head -1 | sed 's#/$##')
           [ -n "$WAIT" ] && MSG="$MSG🎬 Make next in Gemini: $WAIT\n" || MSG="$MSG🎬 No Gemini script waiting\n"

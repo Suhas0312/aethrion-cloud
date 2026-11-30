@@ -14,6 +14,9 @@ on:
       channel:
         description: "india or usa"
         default: "india"
+      force:
+        description: "yes = make a video even if today's is already done"
+        default: "no"
 permissions:
   contents: write
   issues: write
@@ -22,6 +25,7 @@ concurrency:
   cancel-in-progress: false
 env:
   PYTHONUNBUFFERED: "1"
+  TZ: "Asia/Kolkata"           # all times in the logs and state files are India time
 jobs:
   make-and-post:
     runs-on: ubuntu-latest
@@ -39,10 +43,19 @@ jobs:
               *" 1 * * *"|*" 2 * * *"|*" 3 * * *") CH=usa ;;
               *) CH=india ;;
             esac
-            # backup timers: skip if this channel already made today's video
+          fi
+          # Every run (timer, cron-job.org or backup) skips if this channel already posted in its own posting
+          # window: India = since 12:00 noon IST today, USA = since 00:00 IST today. "force=yes" always runs.
+          if [ "${{ github.event.inputs.force }}" != "yes" ]; then
             if [ "$CH" = "usa" ]; then SF=USA_AethrionFrontier/state.json; else SF=India_AethrionInfinity888/state.json; fi
-            DONE=$(python3 -c "import json,datetime as d;s=json.load(open('$SF')).get('last_success','');t=(d.datetime.utcnow()+d.timedelta(hours=5,minutes=30)).date().isoformat();print(1 if s[:10]==t else 0)" 2>/dev/null || echo 0)
-            [ "$DONE" = "1" ] && SKIP=1
+            DONE=$(CH=$CH python3 -c "
+          import json,os,datetime as d
+          s=json.load(open('$SF')).get('last_success','')
+          now=d.datetime.utcnow()+d.timedelta(hours=5,minutes=30)
+          start=now.replace(hour=12 if os.environ['CH']=='india' else 0,minute=0,second=0,microsecond=0)
+          if now<start: start-=d.timedelta(days=1)
+          print(1 if s and d.datetime.fromisoformat(s[:19])>=start else 0)" 2>/dev/null || echo 0)
+            [ "$DONE" = "1" ] && { SKIP=1; echo "Already posted in this window - skipping"; }
           fi
           echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
           if [ "$CH" = "usa" ]; then OUT=AethrionUSA; else OUT=AethrionYouTube; fi
