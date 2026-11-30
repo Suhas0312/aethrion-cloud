@@ -5,13 +5,11 @@
   "every_days": 1,
   "languages": [
     "kannada",
+    "kannada",
     "english",
     "kannada",
-    "hindi",
     "kannada",
-    "tamil",
-    "kannada",
-    "telugu"
+    "hindi"
   ],
   "themes": [
     "FUN: a 2-year-old becomes the village traffic police for one day",
@@ -254,7 +252,7 @@
   ],
   "flow_parts": 1,
   "flow_visual_style": "Pixar-style 3D animated film, cinematic golden-hour lighting, magical floating sparkles and glowing particles, rich detailed environments, adorable big-eyed expressive characters, 4K quality",
-  "language_note": "Weekly rotation, Kannada every second week: Kannada, English, Kannada, Hindi, Kannada, Tamil, Kannada, Telugu",
+  "language_note": "India: mostly Kannada (4 of 6 weeks), English and Hindi once each",
   "flow_lang_cycle": [
     "kannada",
     "english"
@@ -265,28 +263,28 @@
   "flow_calendar": {
     "2026-12-01": "Dad tries to set up the new smart speaker - but it only obeys the family dog",
     "2026-12-02": "Jog Falls in the winter mist - one of India's highest waterfalls, on the Sharavathi river",
-    "2026-12-03": "The secret letter hidden inside Grandpa's old book - a gentle family mystery with a warm reveal",
+    "2026-12-03": "Amma hides the sweets before the guests arrive - Chintu and Appa try every trick to find them",
     "2026-12-04": "Bhagavad Gita 2.47 - do your duty and don't worry about the result (a student before an exam)",
     "2026-12-05": "Why do we see our breath on a cold winter morning?",
     "2026-12-06": "The boy who failed three times and still finished the race",
     "2026-12-07": "A father secretly skips lunch to buy his son's new school shoes",
     "2026-12-08": "The kids hide the last cookie - Grandpa the 'detective' investigates",
     "2026-12-09": "Hampi at sunrise - the Stone Chariot of the Vijayanagara empire",
-    "2026-12-10": "The old map in the attic - where does the dotted line lead?",
+    "2026-12-10": "Appa tries to learn the new mobile phone from Chintu - and calls the whole family group by mistake",
     "2026-12-11": "Bhagavad Gita 6.5 - lift yourself up by your own mind",
     "2026-12-12": "How do emperor penguins survive the Antarctic winter?",
     "2026-12-13": "The ant and the rain - patience wins",
     "2026-12-14": "Grandma's old radio and the song that brings the whole family together",
     "2026-12-15": "Christmas lights tangle war - Dad vs one giant knot",
     "2026-12-16": "Mysuru Palace glowing with tens of thousands of bulbs",
-    "2026-12-17": "The lighthouse that turns on by itself - who is the keeper?",
+    "2026-12-17": "Ajji vs the new robot vacuum cleaner - who cleans the house better?",
     "2026-12-18": "Panchatantra: the clever rabbit and the proud lion",
     "2026-12-19": "Why is the night sky dark if there are billions of stars?",
     "2026-12-20": "One small daily habit that changed a village girl's future",
     "2026-12-21": "A street-food seller feeds a hungry student every day - years later the student comes back",
     "2026-12-22": "The cat who thinks the Christmas tree is its throne",
     "2026-12-23": "Coorg coffee estates in the morning mist",
-    "2026-12-24": "Christmas Eve: who leaves the gift on the doorstep every year?",
+    "2026-12-24": "The whole family tries to take one perfect group photo at Mysuru Palace",
     "2026-12-25": "Bhagavad Gita 2.14 - joy and sorrow come and go like the seasons",
     "2026-12-26": "Why does every snowflake have six sides?",
     "2026-12-27": "The young potter who broke a hundred pots before the perfect one",
@@ -301,7 +299,49 @@
     "The Mystery Files": "Max (11, American boy, short brown hair with a cowlick, freckles, olive-green explorer jacket, flashlight) and his grandpa Joe (about 70, white beard, flat grey cap, brown cardigan, round reading glasses)",
     "One Minute of Wisdom": "Ajji (a wise Kannada grandmother, about 70, silver hair in a bun, small red bindi, green silk saree with a gold border, warm smile) telling stories to her grandson Chintu (8, round face, messy black hair, red sweater)",
     "Did You Know?": "Professor Pip (a small round friendly robot, white body, blue glowing eyes, little antenna with a yellow light, hovers) and Zoe (10, American girl, curly black hair in a puff, orange T-shirt, denim overalls)",
-    "Life Lessons": "Arjun (12, Indian boy, short black hair, determined eyes, white T-shirt, grey track pants, worn-out running shoes) and his coach Mr. Shetty (about 55, bald, grey moustache, navy tracksuit, whistle)"
+    "Life Lessons": "Arjun (12, Indian boy, short black hair, determined eyes, white T-shirt, grey track pants, worn-out running shoes) and his coach Mr. Shetty (about 55, bald, grey moustache, navy tracksuit, whistle)",
+    "Nagu Nagu Mane": "the Raghu family of Mysuru: Appa Raghu (about 40, slim, short black hair greying at the sides, thin moustache, light-blue shirt), Amma Latha (about 38, long black braid with jasmine flowers, green cotton saree, small red bindi), Chintu (8, round face, messy black hair, red sweater, navy shorts) and Ajji (about 70, silver bun, green silk saree with gold border)"
   },
-  "flow_clip_dialogue": true
+  "flow_clip_dialogue": true,
+  "flow_week_plan": {
+    "0": [
+      "india",
+      "Stories That Touch the Heart",
+      "EMOTION: a heart-touching Kannada family story (parents' sacrifice, kindness, gratitude) with a meaningful message"
+    ],
+    "1": [
+      "usa",
+      "Laugh Every Day",
+      "FUN: an everyday family / friends / animal comedy with a funny misunderstanding and an unexpected twist"
+    ],
+    "2": [
+      "india",
+      "Karnataka Hidden Wonders",
+      "TRAVEL: a cute character explores one REAL Karnataka place (Coorg, Hampi, Jog Falls, Gokarna, Chikkamagaluru, Mysuru, Badami, Udupi...) with 2-3 true, well-known facts"
+    ],
+    "3": [
+      "india",
+      "Nagu Nagu Mane",
+      "FUN: a Kannada family comedy at home in Mysuru - natural spoken Kannada jokes, a funny misunderstanding and a sweet twist"
+    ],
+    "4": [
+      "india",
+      "One Minute of Wisdom",
+      "MORAL: a short story that explains one famous Bhagavad Gita verse (with chapter:verse) or a Panchatantra-style lesson"
+    ],
+    "5": [
+      "usa",
+      "Did You Know?",
+      "LEARN: a fun story that teaches one TRUE science / space / animal / human-body fact"
+    ],
+    "6": [
+      "india",
+      "Life Lessons",
+      "MOTIVATION: a character overcomes failure with discipline and patience - a practical lesson viewers can use"
+    ]
+  },
+  "flow_edition_lang": {
+    "india": "kannada",
+    "usa": "english"
+  }
 }

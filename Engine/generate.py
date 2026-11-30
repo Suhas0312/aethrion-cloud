@@ -3498,7 +3498,7 @@ DEFAULT_WEEK_PLAN = {   # weekday (Mon=0) of the day the video is due -> edition
     "0": ["india", "Stories That Touch the Heart", "EMOTION: a heart-touching family story (parents' sacrifice, kindness, gratitude) with a meaningful message"],
     "1": ["usa", "Laugh Every Day", "FUN: an everyday family / friends / animal comedy with a funny misunderstanding and an unexpected twist"],
     "2": ["india", "Karnataka Hidden Wonders", "TRAVEL: a cute character explores one REAL Karnataka place (Coorg, Hampi, Jog Falls, Gokarna, Chikkamagaluru, Mysuru, Badami, Udupi...) with 2-3 true, well-known facts"],
-    "3": ["usa", "The Mystery Files", "MYSTERY: a family-friendly curious mystery (a secret letter, a strange forest, a forgotten village) with a satisfying reveal"],
+    "3": ["india", "Nagu Nagu Mane", "FUN: a Kannada family comedy at home in Mysuru - natural spoken Kannada jokes, a funny misunderstanding and a sweet twist"],
     "4": ["india", "One Minute of Wisdom", "MORAL: a short story that explains one famous Bhagavad Gita verse (with chapter:verse) or a Panchatantra-style lesson"],
     "5": ["usa", "Did You Know?", "LEARN: a fun story that teaches one TRUE science / space / animal / human-body fact"],
     "6": ["india", "Life Lessons", "MOTIVATION: a character overcomes failure with discipline and patience - a practical lesson viewers can use"],
