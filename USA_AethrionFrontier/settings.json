@@ -194,7 +194,7 @@
   "flow_clips": 6,
   "flow_clip_seconds": 8,
   "veo_full_min_seconds": 30,
-  "flow_scripts_waiting_max": 2,
+  "flow_scripts_waiting_max": 4,
   "flow_clip_sound_volume": 0.35,
   "flow_share_channels": [
     "India_AethrionInfinity888",
@@ -327,5 +327,6 @@
   "flow_edition_lang": {
     "india": "kannada",
     "usa": "english"
-  }
+  },
+  "flow_scripts_per_run": 2
 }

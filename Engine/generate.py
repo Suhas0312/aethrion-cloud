@@ -4442,7 +4442,12 @@ def main():
     state["last_success"] = datetime.now().isoformat(timespec="seconds")
     if cfg.get("flow_daily_script", True):
         try:
-            made = make_flow_script(cfg, state, lang_key)
+            made = None
+            for _ in range(int(cfg.get("flow_scripts_per_run", 2))):   # fill up to the waiting limit, max 2 per run
+                m = make_flow_script(cfg, state, lang_key)
+                if not m:
+                    break
+                made = made or m
             base = veo_folder(cfg)
             waiting = [d for d in base.iterdir() if is_story_dir(d)
                        and not (d / "POSTED.txt").exists()
