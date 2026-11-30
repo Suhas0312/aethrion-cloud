@@ -2185,7 +2185,7 @@ FLOW_HOWTO = """HOW TO DO IT (about 15-20 minutes)
 ONEPASTE_MARK = "=== GEMINI ONE-PASTE"
 
 
-def gemini_onepaste(title, prompts, sec=8):
+def gemini_onepaste(title, prompts, sec=8, talk=True):
     """One block to paste into the Gemini app ONCE: it makes clip 1, then the next clip each time you type 'next'."""
     n = len(prompts)
     head = (f"{ONEPASTE_MARK} (copy from the next line to the END line, paste into Gemini once) ===\n"
@@ -2197,7 +2197,9 @@ def gemini_onepaste(title, prompts, sec=8):
             "   Each new clip must be a SEPARATE short video with ONLY the new scene - do not extend or repeat earlier clips.\n"
             "3. Use the clip text exactly as written. Keep the same characters with the same look, same art style and "
             "same colours in every clip, so the clips join into one smooth story.\n"
-            "4. No text, no subtitles, no logos and no talking in the videos (music and natural sounds are fine).\n"
+            + ("4. The characters MUST TALK: say the spoken line written in each clip, clearly and loudly, with lip sync.\n"
+               "   Keep the music soft under the voices. No text, no subtitles and no logos on screen.\n" if talk else
+               "4. No text, no subtitles, no logos and no talking in the videos (music and natural sounds are fine).\n") +
             "5. Do not ask me questions and do not change the story - just make the clip.\n\n")
     clips = "\n\n".join(f"CLIP {k}:\n{p.strip()}" for k, p in enumerate(prompts, 1))
     return head + clips + f"\n=== END (now make CLIP 1 only) ===\n"
@@ -2206,8 +2208,8 @@ def gemini_onepaste(title, prompts, sec=8):
 VOICE_MARK = "VOICE-OVER (added automatically"
 
 
-def flow_script_text(title, title_en, lang_label, prompts, sec=8, extra="", voices=None):
-    one = gemini_onepaste(title_en or title, prompts, sec)
+def flow_script_text(title, title_en, lang_label, prompts, sec=8, extra="", voices=None, talk=False):
+    one = gemini_onepaste(title_en or title, prompts, sec, talk)
     howto = (f"VIDEO: {title}   ({title_en})\nLanguage of the voice-over: {lang_label}\n{extra}\n"
              "EASIEST WAY - GEMINI APP (paste once):\n"
              "  1. Open gemini.google.com (or the Gemini app) -> new chat.\n"
@@ -2220,15 +2222,16 @@ def flow_script_text(title, title_en, lang_label, prompts, sec=8, extra="", voic
              "     If Gemini gave a longer video that already contains earlier clips, just upload everything -\n"
              "     the cloud notices the repeats and uses each scene only once.\n"
              "     4 clips (about 32 seconds) is a complete video, all 6 clips (about 48 seconds) is best.\n"
-             "  The cloud then joins them, adds the voice-over + captions and posts on both channels.\n\n"
+             + ("  The characters talk inside the clips - if a clip comes out with NO voice, make it again.\n"
+                "  The cloud then joins them and posts on both channels.\n\n" if talk else
+                "  The cloud then joins them, adds the voice-over and posts on both channels.\n\n") +
              "(Using Google Flow instead? Paste the single CLIP prompts from the bottom of this file one by one.)\n\n")
     single = "\n".join(f"--- CLIP {k} ({sec} seconds) ---  copy everything below this line\n{p.strip()}\n"
                        for k, p in enumerate(prompts, 1))
     vo = ""
     if voices:
-        vo = ("\n\n" + "=" * 70 + f"\n{VOICE_MARK} by the cloud - you do NOT need to record anything):\n"
-              "Each line is spoken over its own clip, with word-by-word captions. India gets the Indian-language line,\n"
-              "USA gets the English line.\n\n")
+        vo = ("\n\n" + "=" * 70 + (f"\nSPOKEN LINES (the characters say these inside the clips):\n\n" if talk else
+              f"\n{VOICE_MARK} by the cloud - you do NOT need to record anything):\nEach line is spoken over its own clip.\n\n"))
         names = {k: LANGS[k]["label"] for k in voices if k in LANGS}
         for k in range(len(prompts)):
             vo += f"CLIP {k + 1}:\n"
@@ -2298,11 +2301,13 @@ RULES:{part_rules}{one_rules}
   "{style}, vertical 9:16 portrait, subjects centered." then describe EVERY character with the exact same look words
   each time (species/age, colours, clothes, special marks), the setting, ONE continuous action that fills
   {sec} seconds, camera move, lighting, mood, and RICH AUDIO: a specific music style and instruments, sound
-  effects for every action (whoosh, splash, footsteps, wind...), and cute non-verbal character sounds (giggles,
-  gasps, purrs) - but NO spoken words, because a {L} narrator voice is added later.
-  End with "No text, no spoken words, no subtitles."
-- "voice" = what a narrator says over that clip, in natural simple spoken {L} (native script), max 14 words
-  (about {sec - 2} seconds when spoken).
+  effects for every action (whoosh, splash, footsteps, wind...), soft background music under the voices, and the
+  characters TALKING: write exactly who speaks and the exact line in quotes, e.g. 'Pari looks at the camera and
+  says in {L}, in a happy excited girl's voice: "<the clip's voice line>"'. The spoken line is the clip's "voice"
+  line (or a narrator says it in a warm {L} storyteller voice when no character can speak, e.g. animals).
+  Lips move in sync, voice clear and loud above the music. End with "No text on screen, no subtitles."
+- "voice" = the line spoken in that clip (character dialogue or narrator), in natural simple spoken {L}
+  (native script), max 12 words (about {sec - 2} seconds when spoken) - real conversation, not robotic.
 - "voice_en" = the same narrator line in natural spoken American English (the clips are also posted on a USA channel).
 - "voice_kn" = the same narrator line in natural, simple spoken Kannada (Kannada script) - always give it.
 Return JSON only:
@@ -2399,7 +2404,8 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
         (d / "SCRIPT - read me.txt").write_text(flow_script_text(
             p["title"], p.get("title_en", ""), lang["label"], [c.get("prompt", "") for c in p["clips"][:n]], sec, extra,
             voices={lang_key: [c.get("voice", "") for c in p["clips"][:n]],
-                    **({"english": [c.get("voice_en", "") for c in p["clips"][:n]]} if lang_key != "english" else {})}),
+                    **({"english": [c.get("voice_en", "") for c in p["clips"][:n]]} if lang_key != "english" else {})},
+            talk=bool(cfg.get("flow_clip_dialogue", True))),
             encoding="utf-8")
         (d / "TITLE.txt").write_text(p["title"], encoding="utf-8")
         cl = p["clips"][:n]
@@ -2413,7 +2419,7 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
             "comment_question_en": p.get("comment_question_en", ""),
             "description": p.get("description", ""), "hashtags": s.get("hashtags", []),
             "comment_question": p.get("comment_question", ""), "part": pn, "parts": len(s["parts"]),
-            "clip_seconds": sec, "show": cfg.get("_flow_show", ""), "ideas": s.get("ideas", [])})
+            "clip_seconds": sec, "dialogue": bool(cfg.get("flow_clip_dialogue", True)), "show": cfg.get("_flow_show", ""), "ideas": s.get("ideas", [])})
         try:
             tracker_row(cfg, {"Edition": "India" if lang_key != "english" else "USA", "Type": "Gemini story",
                               "Category": content_kind(raw)[0], "Show": cfg.get("_flow_show", ""), "Language": lang_key,
@@ -2685,8 +2691,13 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
             t0 += dd - xf
         ends = starts[1:] + [sum(durs)]
         stitched = final
+        nj0 = load_json(job_dir / "narration.json", {}) if job_dir and (job_dir / "narration.json").exists() else {}
+        talk_ok = nj0.get("dialogue") and (nj0.get("language") == lang_key or cfg.get("flow_voice_follow_script", True))
         try:
-            final = add_flow_voiceover(cfg, final, starts[:-1], ends[:-1], job_dir, tmp, media_duration(final), lang_key)
+            if talk_ok:                             # characters already talk inside the Gemini clips
+                log("   clips have their own spoken dialogue - keeping the clip voices (no extra narrator)")
+            else:
+                final = add_flow_voiceover(cfg, final, starts[:-1], ends[:-1], job_dir, tmp, media_duration(final), lang_key)
         except Exception as e:
             log(f"   voice-over skipped: {str(e)[:120]}")
         if final == stitched:                       # no voice-over -> still give it the normal upload size
