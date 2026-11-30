@@ -1,15 +1,21 @@
-# Gemini clip reminders on your phone (free ntfy app) - reads your RK Google Drive, never the Oivi account.
-# ~9:50 AM IST: which story to make now.  ~6:20 PM IST: not uploaded yet? / next story.
-name: Gemini clip reminders
+# Gemini clip watcher + reminders on your phone (free ntfy app) - reads your RK Google Drive only.
+#  - Every 2 hours (9 AM - 11 PM IST): if new clips arrived in a story folder, tells you what it got,
+#    the clip order, which clip to make next, and "READY" when all clips are there.
+#  - 09:50 IST and 18:20 IST: the normal reminder (which story / which clip to make now).
+name: Gemini clip watcher
 on:
   schedule:
-    - cron: "20 4 * * *"    # 09:50 IST
-    - cron: "50 12 * * *"   # 18:20 IST
+    - cron: "20 4 * * *"            # 09:50 IST reminder
+    - cron: "50 12 * * *"           # 18:20 IST reminder
+    - cron: "30 3-17/2 * * *"       # every 2 h, 09:00-23:00 IST: watch for new clips
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: clipwatch
+  cancel-in-progress: false
 jobs:
-  remind:
+  watch:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -24,35 +30,75 @@ jobs:
           T=$(printf '%s' "$KEYS" | python3 -c "import json,sys;print(json.load(sys.stdin).get('ntfy_topic',''))")
           [ -z "$T" ] && { echo "no ntfy topic"; exit 0; }
           python3 - "$T" "$WHEN" <<'PY'
-          import json, subprocess, sys, urllib.request
-          topic, when = sys.argv[1], sys.argv[2]
+          import json, re, subprocess, sys, urllib.request
+          topic, when = sys.argv[1], sys.argv[2] or "manual"
+          reminder = when.startswith("20 4") or when.startswith("50 12") or when == "manual"
           evening = when.startswith("50 12")
           base = "gdrive:AethrionVeoClips"
-          dirs = json.loads(subprocess.run(["rclone", "lsjson", "--dirs-only", base], capture_output=True, text=True).stdout or "[]")
-          stories = sorted([d for d in dirs if d["Name"][:1] == "G" and d["Name"][1:3].isdigit()], key=lambda d: d["Name"])
           VID = (".mp4", ".mov", ".m4v", ".webm", ".mkv")
-          def has_clips(d):
-              files = json.loads(subprocess.run(["rclone", "lsjson", "--files-only", f"{base}/{d['Name']}"],
-                                                capture_output=True, text=True).stdout or "[]")
-              return any(f["Name"].lower().endswith(VID) for f in files)
+          def rc(*a):
+              return subprocess.run(["rclone", *a], capture_output=True, text=True).stdout
+          def lj(path, kind):
+              return json.loads(rc("lsjson", kind, path) or "[]")
+          dirs = sorted([d for d in lj(base, "--dirs-only") if re.match(r"G\d+ ", d["Name"])], key=lambda d: d["Name"])
           link = lambda d: f"https://drive.google.com/drive/folders/{d['ID']}"
-          done = [d for d in stories if has_clips(d)]
-          todo = [d for d in stories if d not in done]
-          lines, click = [], "https://drive.google.com/drive/folders/180RSkPVop-uJ1uoZ7uUPr25SevEYP5co"
-          for d in done[:2]:
-              lines.append(f"✅ {d['Name'][:60]} - clips uploaded, posting at the next run")
-          if todo:
-              d = todo[0]; click = link(d)
-              lines.append(("⏰ Not done yet: " if evening else "🎬 Make now: ") + d["Name"][:70])
-              lines.append("Open SCRIPT - read me.txt -> paste the GEMINI ONE-PASTE block once -> type next -> upload clips 1, 2, 3...")
-          else:
-              lines.append("🎬 No Gemini script waiting - nothing to do.")
-          lines.append("⏭️ Busy? Ignore this - automatic videos still post on both channels.")
-          msg = "\n".join(lines)
-          print(msg)
-          title = "Gemini clips - evening check" if evening else "Gemini clips - time to make today's video"
-          req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=msg.encode(), headers={
-              "Title": title, "Tags": "movie_camera", "Click": click,
-              "Actions": f"view, Open folder, {click}"})
-          urllib.request.urlopen(req, timeout=30)
+          try:
+              seen = json.loads(rc("cat", f"{base}/_watch_state.json") or "{}")
+          except Exception:
+              seen = {}
+          news, info, click, first_todo = [], [], "https://drive.google.com/drive/folders/180RSkPVop-uJ1uoZ7uUPr25SevEYP5co", None
+          for d in dirs:
+              files = lj(f"{base}/{d['Name']}", "--files-only")
+              if any(f["Name"] == "POSTED.txt" for f in files):
+                  continue
+              clips = [f for f in files if f["Name"].lower().endswith(VID)]
+              def key(f):
+                  m = re.match(r"\s*(?:clip|part)?\s*0*(\d+)", f["Name"], re.I)
+                  return (0, int(m.group(1)), "") if m else (1, 0, f.get("ModTime", ""))
+              clips.sort(key=key)
+              need = 6
+              try:
+                  nj = json.loads(rc("cat", f"{base}/{d['Name']}/narration.json") or "{}")
+                  need = len(nj.get("lines") or []) or 6
+              except Exception:
+                  pass
+              n = len(clips)
+              short = re.sub(r"^G\d+ - make by [^-]+ - ", "", d["Name"]).replace(" [GEMINI]", "")[:50]
+              order = " → ".join(c["Name"] for c in clips)
+              if n and first_todo is None and n < need:
+                  first_todo = d
+              if n == 0 and first_todo is None:
+                  first_todo = d
+              if n != seen.get(d["ID"], 0):
+                  if n >= need:
+                      news.append(f"✅ READY: {short}\nAll {n}/{need} clips are in. Order: {order}\n"
+                                  f"It posts automatically in the next run (India ~6:05 PM, USA ~7:05 AM). "
+                                  f"You get a 🚀 message when it is released.")
+                  elif n:
+                      news.append(f"📥 {short}: got {n}/{need} clips. Order: {order}\n👉 Next make CLIP {n + 1}.")
+                  seen[d["ID"]] = n
+              if reminder:
+                  if n >= need:
+                      info.append(f"✅ {short}: {n}/{need} clips - waiting for the next run")
+                  elif n:
+                      info.append(f"⏳ {short}: {n}/{need} clips - next make CLIP {n + 1}")
+          if first_todo:
+              click = link(first_todo)
+          def send(title, msg, tag):
+              print(title, "\n", msg)
+              urllib.request.urlopen(urllib.request.Request(f"https://ntfy.sh/{topic}", data=msg.encode(), headers={
+                  "Title": title, "Tags": tag, "Click": click, "Actions": f"view, Open folder, {click}"}), timeout=30)
+          if news:
+              send("Gemini clips received", "\n\n".join(news), "inbox_tray")
+          if reminder:
+              lines = info[:]
+              if first_todo is not None and not any(first_todo["Name"][:20] in x for x in lines):
+                  lines.append(("⏰ Not done yet: " if evening else "🎬 Make now: ") + first_todo["Name"][:70])
+              if first_todo is not None:
+                  lines.append("Open SCRIPT - read me.txt -> paste the GEMINI ONE-PASTE block once -> type next -> upload each clip one by one, in order.")
+              elif not lines:
+                  lines.append("🎬 No Gemini script waiting - nothing to do.")
+              lines.append("⏭️ Busy? Ignore this - automatic videos still post on both channels.")
+              send("Gemini clips - evening check" if evening else "Gemini clips - today's video", "\n".join(lines), "movie_camera")
+          subprocess.run(["rclone", "rcat", f"{base}/_watch_state.json"], input=json.dumps(seen), text=True)
           PY
