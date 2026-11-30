@@ -337,7 +337,7 @@ TAKEAWAY_INTRO = {   # spoken before the closing sentence, by content type
 def content_kind(theme):
     """Themes start with FUN: / MORAL: / LEARN: / MOTIVATION: - returns (kind, topic)."""
     t = str(theme or "")
-    m = re.match(r"\s*(FUN|MORAL|LEARN|MOTIVATION|EXPLAIN|TRAVEL|SKIT|EMOTION|FAMILY|ENJOY)\s*:\s*(.*)", t, re.I | re.S)
+    m = re.match(r"\s*(FUN|MORAL|LEARN|MOTIVATION|EXPLAIN|TRAVEL|SKIT|EMOTION|FAMILY|ENJOY|NOSTALGIA|MYSTERY)\s*:\s*(.*)", t, re.I | re.S)
     if m:
         return m.group(1).lower(), m.group(2).strip()
     return "moral", t
@@ -2342,7 +2342,8 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
         ed, cfg["_flow_show"], theme = plan
         idea = (cfg.get("flow_calendar") or {}).get(due0.isoformat())
         if idea:                                      # the 30-day calendar's planned story for that date
-            theme = theme.split(":")[0] + ": " + idea
+            kind_, rest_ = (theme.split(":", 1) + [""])[:2]
+            theme = f"{kind_}: {idea}. (Show guidance: {rest_.strip()})"
         lang_key = cfg.get("flow_edition_lang", {"india": "kannada", "usa": "english"}).get(ed, lang_key)
         cfg["_flow_trends"] = google_trends("US" if ed == "usa" else "IN")
         log(f"   calendar: {due0:%a %d %b} = {ed.upper()} edition, show '{cfg['_flow_show']}', {lang_key}")
@@ -3412,6 +3413,8 @@ KIND_TAGS = {
     "emotion": ["#emotional", "#heartwarming", "#touching", "#feelgood"],
     "family": ["#family", "#familyvalues", "#familylove", "#parenting"],
     "enjoy": ["#fun", "#happy", "#goodvibes", "#enjoy"],
+    "nostalgia": ["#90skids", "#childhoodmemories", "#nostalgia", "#schooldays"],
+    "mystery": ["#mystery", "#curiosity", "#storytime"],
 }
 
 
