@@ -69,6 +69,36 @@ def ig_copy(video):
     return out
 
 
+def fb_source(vid, token, wait=420):
+    """Public file URL of a Facebook video we just posted (Instagram can fetch it from there)."""
+    for _ in range(wait // 15):
+        try:
+            d = call(f"{G}/{vid}?fields=source,status&access_token={urllib.parse.quote(token)}")
+            if d.get("source"):
+                return d["source"]
+        except Exception as e:
+            print(f"[meta]   waiting for Facebook copy: {str(e)[:120]}")
+        time.sleep(15)
+    return ""
+
+
+def ig_wait_publish(ig_id, token, cid):
+    for _ in range(60):                                   # Instagram processes the video (up to ~10 min)
+        st = call(f"{G}/{cid}?fields=status_code,status&access_token={urllib.parse.quote(token)}")
+        if st.get("status_code") == "FINISHED":
+            break
+        if st.get("status_code") == "ERROR":
+            raise RuntimeError(f"processing step: Instagram could not process the video: {st.get('status')}")
+        time.sleep(10)
+    return call(f"{G}/{ig_id}/media_publish", {"creation_id": cid, "access_token": token})["id"]
+
+
+def ig_reel_url(ig_id, token, url, caption):
+    c = call(f"{G}/{ig_id}/media", {"media_type": "REELS", "video_url": url, "caption": caption,
+                                    "share_to_feed": "true", "access_token": token})
+    return ig_wait_publish(ig_id, token, c["id"])
+
+
 def ig_reel(ig_id, token, video, caption):
     video = ig_copy(video)
     c = call(f"{G}/{ig_id}/media", {"media_type": "REELS", "upload_type": "resumable", "caption": caption,
@@ -81,14 +111,7 @@ def ig_reel(ig_id, token, video, caption):
                         "Content-Type": "application/octet-stream"})
     except Exception as e:
         raise RuntimeError(f"upload step: {e}")
-    for _ in range(60):                                   # Instagram processes the video (up to ~10 min)
-        st = call(f"{G}/{cid}?fields=status_code,status&access_token={urllib.parse.quote(token)}")
-        if st.get("status_code") == "FINISHED":
-            break
-        if st.get("status_code") == "ERROR":
-            raise RuntimeError(f"processing step: Instagram could not process the video: {st.get('status')}")
-        time.sleep(10)
-    return call(f"{G}/{ig_id}/media_publish", {"creation_id": cid, "access_token": token})["id"]
+    return ig_wait_publish(ig_id, token, cid)
 
 
 def main():
@@ -99,22 +122,42 @@ def main():
         print(f"[meta] {ch}: page not connected yet - skipping Facebook/Instagram (Zapier still posts there)")
         return
     vids = sorted(folder.glob("*.mp4"))
-    fails = 0
+    fails, errors = 0, []
+    if not page.get("ig_id"):
+        errors.append("Instagram account is not linked to the page in META_JSON - re-run META_SETUP.command")
     for v in vids:
         cap = caption_for(ch, v)
+        fb_vid = None
         for name, fn, target in (("Facebook", fb_reel, PAGES[ch]), ("Instagram", ig_reel, page.get("ig_id"))):
             if not target:
                 continue
-            for attempt in range(3):
+            ok = False
+            for attempt in range(2):
                 try:
                     pid = fn(target, page["token"], v, cap)
                     print(f"[meta] {name} reel posted: {v.name[:60]} (id {pid})")
+                    ok = True
+                    if name == "Facebook":
+                        fb_vid = pid
                     break
                 except Exception as e:
-                    print(f"[meta] {name} try {attempt + 1} failed: {str(e)[:300]}")
+                    print(f"[meta] {name} try {attempt + 1} failed: {str(e)[:400]}")
+                    errors.append(f"{name}: {str(e)[:200]}")
                     time.sleep(20)
-            else:
+            if not ok and name == "Instagram" and fb_vid:       # plan B: Instagram fetches the Facebook copy
+                try:
+                    url = fb_source(fb_vid, page["token"])
+                    if url:
+                        pid = ig_reel_url(target, page["token"], url, cap)
+                        print(f"[meta] Instagram reel posted (via the Facebook copy): {v.name[:60]} (id {pid})")
+                        ok = True
+                except Exception as e:
+                    print(f"[meta] Instagram plan B failed: {str(e)[:400]}")
+                    errors.append(f"Instagram plan B: {str(e)[:200]}")
+            if not ok:
                 fails += 1
+    if errors and fails:
+        Path(os.environ.get("RUNNER_TEMP", "/tmp"), "meta_errors.txt").write_text("\n".join(errors[-6:]), encoding="utf-8")
     sys.exit(1 if fails else 0)
 
 

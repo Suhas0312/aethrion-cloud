@@ -145,6 +145,13 @@ jobs:
           set -o pipefail
           python3 Engine/meta_post.py ${{ steps.ch.outputs.ch }} "$RUNNER_TEMP/out" 2>&1 | tee -a "$RUNNER_TEMP/run.log"
 
+      - name: Save the run log to Google Drive (so Claude can read it)
+        if: always() && steps.ch.outputs.skip != '1'
+        continue-on-error: true
+        run: |
+          [ -f "$RUNNER_TEMP/run.log" ] && rclone copyto "$RUNNER_TEMP/run.log" \
+            "gdrive:Aethrion_Archive/_run_logs/$(date +%Y-%m-%d_%H%M)_${{ steps.ch.outputs.ch }}.txt" || true
+
       - name: Finish Drive writes
         if: always()
         run: |
@@ -195,5 +202,6 @@ jobs:
           MSG="🚀 Posted on ${{ steps.ch.outputs.ch }}:
           $NAMES
           YouTube: via Zapier in a few minutes. Facebook: $FB posted. Instagram: $IG posted.
+          $( [ -f "$RUNNER_TEMP/meta_errors.txt" ] && echo "⚠️ Meta problem: $(head -c 300 "$RUNNER_TEMP/meta_errors.txt")" )
           $ORDER"
           [ -n "$T" ] && curl -s -H "Title: Video released - ${{ steps.ch.outputs.ch }}" -H "Tags: rocket" -d "$MSG" "https://ntfy.sh/$T" || true
