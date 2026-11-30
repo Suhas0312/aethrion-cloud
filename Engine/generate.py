@@ -24,6 +24,7 @@ Usage (from the Engine folder):
 """
 import argparse
 import base64
+import html
 import os
 import asyncio
 import json
@@ -368,7 +369,7 @@ It must NOT repeat these earlier ideas:
 4. 2-3 characters with clear names; quick back-and-forth dialogue; nothing confusing.
 5. ALL spoken words in {L} (native script): simple, natural, everyday spoken {L} with correct grammar,
    short sentences, the way families really joke.
-6. 9-11 SHORT lines, about 70-90 words (45-55 seconds spoken). Put the final punchline in "takeaway"
+6. 7-9 SHORT lines, about 55-70 words (30-40 seconds spoken). Put the final punchline in "takeaway"
    (NOT inside "lines"). No like/follow/subscribe line - it is added automatically.
 {_json_shape(L, style, "the final funny punchline line in " + L, "#funny")}"""
 
@@ -391,7 +392,7 @@ It must NOT repeat these earlier topics:
 3. End with a happy "wow" moment. Put one short thing to remember in "takeaway" (NOT inside "lines").
 4. ALL spoken words in {L} (native script): very simple, natural spoken {L}, correct grammar,
    short sentences; keep common science words people really use.
-5. 9-11 SHORT lines, about 70-90 words (45-55 seconds spoken). No like/follow/subscribe line.
+5. 7-9 SHORT lines, about 55-70 words (30-40 seconds spoken - short videos get re-watched). No like/follow/subscribe line.
 {_json_shape(L, style, "one short fact to remember, in " + L, "#learning")}"""
 
 
@@ -416,7 +417,7 @@ RULES:
 4. A Narrator explains; optionally one curious kid asks 1-2 short questions.
 5. ALL spoken words in {L} (native script): very simple, natural spoken {L}, correct grammar,
    short sentences; keep common science words people really use.
-6. 9-11 SHORT lines, about 75-95 words (45-55 seconds spoken). No like/follow/subscribe line.
+6. 7-9 SHORT lines, about 55-70 words (30-40 seconds spoken). No like/follow/subscribe line.
 7. For EVERY scene also write "draw_brief": an ENGLISH description of a simple animated 2D diagram
    for that moment (what objects/organs/characters are shown, what MOVES and how - e.g. "the gum ball
    slides down a pink tube into a round stomach that squeezes it; acid bubbles rise"). No words.
@@ -443,10 +444,11 @@ RULES:
 3. Add 1 useful tip: best time to visit or how to reach.
 4. Narrator only (warm, excited travel-vlog voice). Simple, natural spoken {L} (native script); keep place
    names as people normally say them.
-5. 9-11 SHORT lines, about 70-90 words (45-55 seconds spoken). Put one short line in "takeaway" (the place
+5. 7-9 SHORT lines, about 55-70 words (30-40 seconds spoken - short videos get re-watched). Put one short line in "takeaway" (the place
    to save, e.g. "Coorg, Karnataka - go in October!"). No like/follow/subscribe line.
-6. Each scene's "stock_query" must find REAL footage of that exact kind of view, e.g. "misty hills tea
-   plantation", "waterfall jungle aerial", "snow mountains switzerland village", "turquoise lake mountains".
+6. Each scene's "stock_query" must START WITH THE REAL PLACE NAME that line talks about, then the view,
+   e.g. "Zion National Park canyon", "Coorg tea plantation", "Jog Falls waterfall", "Lake Tahoe aerial" -
+   viewers complain when the footage does not show the place being named.
 {_json_shape(L, style, "the place to save in one short " + L + " line", "#travel")}"""
 
 
@@ -465,7 +467,7 @@ It must NOT repeat these earlier ideas:
 2. The hero struggles, almost gives up, someone encourages them, they try again and WIN.
 3. The message is SHOWN by the story. Put it as one short powerful sentence in "takeaway" (NOT in "lines").
 4. ALL spoken words in {L} (native script): simple, natural, heartfelt everyday {L}, correct grammar.
-5. 9-11 SHORT lines, about 70-90 words (45-55 seconds spoken). No like/follow/subscribe line.
+5. 7-9 SHORT lines, about 55-70 words (30-40 seconds spoken - short videos get re-watched). No like/follow/subscribe line.
 {_json_shape(L, style, "the message in ONE short " + L + " sentence", "#motivation")}"""
 
 
@@ -481,6 +483,16 @@ VIRAL RULES (the video must make people watch to the end, like, comment and FOLL
 - Give the viewer a reason to COMMENT (a question, "which one would you choose?") and to SHARE
   ("send this to someone who..."), and a reason to FOLLOW (more of this story / series feeling).
 - Family friendly, positive, universal: humour, wonder, kindness, family love, courage, travel dreams.
+- Every video has a PURPOSE: a comedy must really be funny, an emotional story must make people feel,
+  an educational line must be TRUE, a travel video must inspire, a moral must leave a clear lesson.
+- TRUTH: never invent facts, numbers, dates, records or quotes. Use only well-known, verifiable facts about
+  real places, science and history. Bhagavad Gita / shlokas: only quote a famous verse you are sure of, give
+  chapter:verse, and explain the meaning simply - never make up a verse. Fiction must feel like a story, not news.
+- Never use illness, death or tragedy as cheap clickbait. The hook must never lie about what the video shows.
+- Ask for engagement naturally ONCE at the end ("Would you have done the same?", "Which place next?",
+  "Share this with someone who needs it") - no begging for likes in every line.
+- Hashtags: 5-8 that really match THIS video's subject, country, language and category, plus the brand tag.
+  Do NOT use #viral #trending #fyp #explorepage.
 """
 
 
@@ -546,7 +558,7 @@ write a new original story. It must NOT be the same as these earlier stories:
 5. Language: ALL spoken words in {L} (native script). Use very simple, natural, everyday spoken {L}
    that families really speak - correct grammar, short sentences (max ~12 words each), no difficult
    or bookish words, no English words unless that is how people normally say it.
-6. 9-11 SHORT lines in total, about 70-90 words (45-55 seconds when spoken). A Narrator tells the story
+6. 7-9 SHORT lines in total, about 55-70 words (30-40 seconds when spoken). A Narrator tells the story
    and the characters speak short emotional lines.
 7. Do NOT put the moral inside "lines" - give it separately in "moral". Do NOT add any
    like/follow/subscribe line - both are added automatically at the end.
@@ -2269,8 +2281,15 @@ def flow_script_prompt(cfg, lang, topic, avoid, n, sec, parts=2):
   curious HOOK, clip 2 = problem or journey, clip 3 = twist, clip 4 = happy, satisfying or funny ending), and
   clips 5-{n} are a BONUS that makes it even better (an extra funny twist, a magical reveal, a heartwarming
   last moment). The voice line of clip 4 must work as an ending AND lead naturally into clip 5.""")
-    return f"""You plan a viral animated YouTube Short series made from AI video clips of {sec} seconds each
-(Google Veo / Flow / Gemini). Idea: {topic}
+    show = cfg.get("_flow_show") or ""
+    trends = cfg.get("_flow_trends") or ""
+    return f"""You are the creative director of a family media brand. You plan an animated YouTube Short made from
+AI video clips of {sec} seconds each (Google Veo / Flow / Gemini).
+{"Recurring show: " + show + " (keep its style so people recognise the show). " if show else ""}{("Recurring main characters of this show - use them with EXACTLY this look in every clip prompt: " + (cfg.get("flow_characters") or {}).get(show, "") + ". ") if (cfg.get("flow_characters") or {}).get(show) else ""}Today's category / idea: {topic}
+{("Today's real trending searches (Google Trends) - use one ONLY if it fits this category naturally and is family friendly; never invent facts about it: " + trends) if trends else ""}
+FIRST think of 10 different possible ideas for this category and score each 1-10 on originality, audience
+relevance, hook strength, emotion/entertainment, share potential, comment potential and how easy it is to make
+with AI clips (total out of 70). Then write ONLY the best one.
 Do NOT repeat these earlier videos: {avoid}
 {VIRAL_RULES}
 RULES:{part_rules}{one_rules}
@@ -2288,8 +2307,9 @@ RULES:{part_rules}{one_rules}
 - "voice_kn" = the same narrator line in natural, simple spoken Kannada (Kannada script) - always give it.
 Return JSON only:
 {{"topic_en": "English one-line summary",
- "hashtags": ["#shorts", ... 12-15 total: 4 big reach tags (#viral #trending #fyp #reels), 4 niche tags for this
-              story (e.g. #travelanimation #cutestory), 2-3 {L} / Indian tags, 2 emotion tags (#heartwarming #funny)],
+ "ideas": [["idea 1 in English", total score 1-70], ... exactly 10 ideas you considered, best first],
+ "hashtags": ["#shorts", ... 6-8 total, all really about THIS story: 2-3 subject tags, 1-2 category tags,
+              1 country/location tag, 1 {L} language tag. No #viral #trending #fyp],
  "parts": [{{"title": "{L} curiosity title with 1-2 emojis, max 50 chars (Part 2 title says Part 2)",
    "title_en": "same title in English", "description": "2 sentences in {L}", "description_en": "same in English",
    "comment_question": "short fun question in {L}", "comment_question_en": "same in English",
@@ -2308,7 +2328,18 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
     if not force and len(pending) >= int(cfg.get("flow_scripts_waiting_max", 2)):
         log(f"   ({len(pending)} Flow videos still waiting to be made/posted - no new script today)")
         return None
-    cycle = [l for l in cfg.get("flow_lang_cycle", []) if l in LANGS]
+    due0 = (datetime.utcnow() + timedelta(hours=5, minutes=30)).date() + timedelta(days=len(pending))
+    plan = (cfg.get("flow_week_plan") or DEFAULT_WEEK_PLAN).get(str(due0.weekday())) if cfg.get("flow_use_week_plan", True) else None
+    cfg["_flow_show"] = cfg["_flow_trends"] = ""
+    if plan and not theme:                            # weekly calendar: edition -> language, show, category
+        ed, cfg["_flow_show"], theme = plan
+        idea = (cfg.get("flow_calendar") or {}).get(due0.isoformat())
+        if idea:                                      # the 30-day calendar's planned story for that date
+            theme = theme.split(":")[0] + ": " + idea
+        lang_key = cfg.get("flow_edition_lang", {"india": "kannada", "usa": "english"}).get(ed, lang_key)
+        cfg["_flow_trends"] = google_trends("US" if ed == "usa" else "IN")
+        log(f"   calendar: {due0:%a %d %b} = {ed.upper()} edition, show '{cfg['_flow_show']}', {lang_key}")
+    cycle = [l for l in cfg.get("flow_lang_cycle", []) if l in LANGS] if not plan else []
     if cycle:                                         # e.g. one story fully Kannada, the next fully English
         lang_key = cycle[state.get("flow_lang_index", 0) % len(cycle)]
         state["flow_lang_index"] = state.get("flow_lang_index", 0) + 1
@@ -2382,7 +2413,13 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
             "comment_question_en": p.get("comment_question_en", ""),
             "description": p.get("description", ""), "hashtags": s.get("hashtags", []),
             "comment_question": p.get("comment_question", ""), "part": pn, "parts": len(s["parts"]),
-            "clip_seconds": sec})
+            "clip_seconds": sec, "show": cfg.get("_flow_show", ""), "ideas": s.get("ideas", [])})
+        try:
+            tracker_row(cfg, {"Edition": "India" if lang_key != "english" else "USA", "Type": "Gemini story",
+                              "Category": content_kind(raw)[0], "Show": cfg.get("_flow_show", ""), "Language": lang_key,
+                              "Title": p["title"], "File": d.name, "Status": "Script completed - video generation pending"})
+        except Exception as e:
+            log(f"   (tracker skipped: {str(e)[:80]})")
         log(f"New Flow script ready in Google Drive: {base.name}/{d.name}")
     state["next_flow_index"] = (i + 1) % len(themes)
     state.setdefault("flow_topics", []).append(s.get("topic_en") or s["parts"][0]["title"])
@@ -2659,6 +2696,7 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
                  "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(small)])
             final = small
         nj = load_json(job_dir / "narration.json", {}) if job_dir else {}
+        cfg["_flow_show_now"] = nj.get("show", "")
         tfile = (job_dir or veo_folder(cfg)) / "TITLE.txt"
         if lang_key == "english" and nj.get("title_en"):
             title = nj["title_en"].strip()
@@ -2670,8 +2708,8 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
             title = cfg.get("veo_default_title", "Wait for the end... 😱")
         loc = cfg.get("location_hashtags", {}).get(lang_key, []) or LANG_LOC_TAGS.get(lang_key, [])
         extra = [t if str(t).startswith("#") else "#" + str(t) for t in (nj.get("hashtags") or [])
-                 if str(t).lower().lstrip("#") not in ("shorts", "animation", "viral")]
-        tags = " ".join(["#shorts", "#animation", "#viral"] + loc[:1] + extra[:3])
+                 if str(t).lower().lstrip("#") not in ("shorts", "viral", "trending", "fyp", "explorepage")]
+        tags = " ".join(["#shorts"] + extra[:2] + loc[:1])
         name = safe_filename(f"{title} {tags}"[:95])
         outs = []
         for od in out_dirs:
@@ -3370,20 +3408,29 @@ def write_post_kit(out_dir, name, script, cfg, lang_key):
     kind = content_kind(cfg.get("_theme_now") or "")[0]
     loc = cfg.get("location_hashtags", {}).get(lang_key, []) or LANG_LOC_TAGS.get(lang_key, [])
     tags = []
-    for t in (["#shorts", "#reels", "#viral", "#trending"] + loc + KIND_TAGS.get(kind, [])
-              + (script.get("hashtags") or []) + cfg.get("always_hashtags", [])):
+    banned = {"#viral", "#trending", "#fyp", "#explorepage", "#foryou", "#foryoupage"}
+    for t in (["#shorts"] + (script.get("hashtags") or []) + KIND_TAGS.get(kind, [])[:2] + loc[:1]):
         t = "#" + re.sub(r"[^\w]", "", str(t).lstrip("#"))
-        if len(t) > 1 and t.lower() not in [x.lower() for x in tags]:
+        if len(t) > 1 and t.lower() not in banned and t.lower() not in [x.lower() for x in tags]:
             tags.append(t)
+    tags = tags[:8] + [cfg.get("brand_hashtag") or ("#AethrionFrontier" if "USA" in str(cfg.get("_ch") or "") else "#AethrionInfinity")]
     q = script.get("comment_question", "")
     cap = (f"{script.get('title', '')}\n\n{script.get('description', '')}\n\n"
-           + (f"💬 {q}\n" if q else "") + "👉 Follow for a new story every day!\n\n" + " ".join(tags[:20]))
+           + (f"💬 {q}\n" if q else "") + "👉 Follow for the next story.\n\n" + " ".join(tags))
     try:
         kit = (PROFILE_DIR if PROFILE_DIR else Path(out_dir).parent) / "post_captions"
         kit.mkdir(exist_ok=True)
         (kit / f"{name}.txt").write_text(cap, encoding="utf-8")
     except Exception:
         pass
+    try:
+        tracker_row(cfg, {"Edition": "USA" if "USA" in str(cfg.get("_ch") or PROFILE_DIR.name) else "India",
+                          "Type": "Gemini story" if script.get("_full_script") is not None else "Automatic",
+                          "Category": kind, "Show": cfg.get("_flow_show_now", ""), "Language": lang_key,
+                          "Title": script.get("title", ""), "File": f"{name}.mp4",
+                          "Status": "Ready to publish (posted by Zapier / Meta)"})
+    except Exception as e:
+        log(f"   (tracker skipped: {str(e)[:80]})")
     try:
         archive_script(cfg, name, cap, script)
     except Exception as e:
@@ -3397,6 +3444,52 @@ def posting_dirs(cfg):
         return [Path(os.environ["AETHRION_POSTING"])]
     return [Path(f).expanduser() for f in (cfg.get("_real_outputs") or cfg.get("output_folders")
                                            or [cfg.get("output_folder")]) if f]
+
+
+TRACKER_COLS = ["Date", "Edition", "Type", "Category", "Show", "Language", "Title", "File", "Status",
+                "Views", "Watch time (h)", "Avg % viewed", "Likes", "Comments", "Shares", "Followers gained", "Notes"]
+
+
+def tracker_row(cfg, row):
+    """Adds one line to 'Content tracker.csv' in the archive folder (opens in Google Sheets)."""
+    import csv, io
+    root = archive_root(cfg)
+    if not root:
+        return
+    f = root / "Content tracker.csv"
+    row = {"Date": (datetime.utcnow() + timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d"), **row}
+    old = f.read_text(encoding="utf-8-sig") if f.exists() else ""
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=TRACKER_COLS, extrasaction="ignore")
+    if not old.strip():
+        w.writeheader()
+    w.writerow(row)
+    f.write_text((old if old.endswith("\n") or not old else old + "\n") + buf.getvalue(), encoding="utf-8")
+
+
+def google_trends(geo, n=12):
+    """Today's real trending searches (free Google Trends RSS). Empty string if unavailable."""
+    try:
+        req = urllib.request.Request(f"https://trends.google.com/trending/rss?geo={geo}",
+                                     headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            xml = r.read().decode("utf-8", "ignore")
+        items = re.findall(r"<item>\s*<title>(.*?)</title>", xml, re.S)
+        return ", ".join(html.unescape(t.strip()) for t in items[:n])
+    except Exception as e:
+        log(f"   (Google Trends not reachable: {str(e)[:60]})")
+        return ""
+
+
+DEFAULT_WEEK_PLAN = {   # weekday (Mon=0) of the day the video is due -> edition, show, category idea
+    "0": ["india", "Stories That Touch the Heart", "EMOTION: a heart-touching family story (parents' sacrifice, kindness, gratitude) with a meaningful message"],
+    "1": ["usa", "Laugh Every Day", "FUN: an everyday family / friends / animal comedy with a funny misunderstanding and an unexpected twist"],
+    "2": ["india", "Karnataka Hidden Wonders", "TRAVEL: a cute character explores one REAL Karnataka place (Coorg, Hampi, Jog Falls, Gokarna, Chikkamagaluru, Mysuru, Badami, Udupi...) with 2-3 true, well-known facts"],
+    "3": ["usa", "The Mystery Files", "MYSTERY: a family-friendly curious mystery (a secret letter, a strange forest, a forgotten village) with a satisfying reveal"],
+    "4": ["india", "One Minute of Wisdom", "MORAL: a short story that explains one famous Bhagavad Gita verse (with chapter:verse) or a Panchatantra-style lesson"],
+    "5": ["usa", "Did You Know?", "LEARN: a fun story that teaches one TRUE science / space / animal / human-body fact"],
+    "6": ["india", "Life Lessons", "MOTIVATION: a character overcomes failure with discipline and patience - a practical lesson viewers can use"],
+}
 
 
 def archive_root(cfg):

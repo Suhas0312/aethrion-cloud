@@ -47,8 +47,7 @@
       "#cartoon",
       "#kidsvideos",
       "#animation",
-      "#usa",
-      "#viral"
+      "#usa"
     ]
   },
   "always_hashtags": [
@@ -74,7 +73,7 @@
     "multimodalart/FLUX.1-merged"
   ],
   "nasa_fallback": false,
-  "text_on_video": true,
+  "text_on_video": false,
   "fill_mode": "crop",
   "outro": true,
   "voices": {
@@ -87,8 +86,8 @@
   "local_video_max_minutes": 150,
   "local_video_quality": "best",
   "local_video_shots": 8,
-  "min_seconds": 45,
-  "max_seconds": 60,
+  "min_seconds": 30,
+  "max_seconds": 42,
   "veo_daily": true,
   "veo_clips_per_video": 3,
   "cast": [
@@ -240,5 +239,48 @@
     "kannada",
     "english"
   ],
-  "flow_voice_follow_script": true
+  "flow_voice_follow_script": true,
+  "flow_use_week_plan": true,
+  "brand_hashtag": "#AethrionFrontier",
+  "flow_calendar": {
+    "2026-12-01": "Dad tries to set up the new smart speaker - but it only obeys the family dog",
+    "2026-12-02": "Jog Falls in the winter mist - one of India's highest waterfalls, on the Sharavathi river",
+    "2026-12-03": "The secret letter hidden inside Grandpa's old book - a gentle family mystery with a warm reveal",
+    "2026-12-04": "Bhagavad Gita 2.47 - do your duty and don't worry about the result (a student before an exam)",
+    "2026-12-05": "Why do we see our breath on a cold winter morning?",
+    "2026-12-06": "The boy who failed three times and still finished the race",
+    "2026-12-07": "A father secretly skips lunch to buy his son's new school shoes",
+    "2026-12-08": "The kids hide the last cookie - Grandpa the 'detective' investigates",
+    "2026-12-09": "Hampi at sunrise - the Stone Chariot of the Vijayanagara empire",
+    "2026-12-10": "The old map in the attic - where does the dotted line lead?",
+    "2026-12-11": "Bhagavad Gita 6.5 - lift yourself up by your own mind",
+    "2026-12-12": "How do emperor penguins survive the Antarctic winter?",
+    "2026-12-13": "The ant and the rain - patience wins",
+    "2026-12-14": "Grandma's old radio and the song that brings the whole family together",
+    "2026-12-15": "Christmas lights tangle war - Dad vs one giant knot",
+    "2026-12-16": "Mysuru Palace glowing with tens of thousands of bulbs",
+    "2026-12-17": "The lighthouse that turns on by itself - who is the keeper?",
+    "2026-12-18": "Panchatantra: the clever rabbit and the proud lion",
+    "2026-12-19": "Why is the night sky dark if there are billions of stars?",
+    "2026-12-20": "One small daily habit that changed a village girl's future",
+    "2026-12-21": "A street-food seller feeds a hungry student every day - years later the student comes back",
+    "2026-12-22": "The cat who thinks the Christmas tree is its throne",
+    "2026-12-23": "Coorg coffee estates in the morning mist",
+    "2026-12-24": "Christmas Eve: who leaves the gift on the doorstep every year?",
+    "2026-12-25": "Bhagavad Gita 2.14 - joy and sorrow come and go like the seasons",
+    "2026-12-26": "Why does every snowflake have six sides?",
+    "2026-12-27": "The young potter who broke a hundred pots before the perfect one",
+    "2026-12-28": "A little girl saves her pocket money for her mother's birthday saree",
+    "2026-12-29": "New Year's resolution, day one - the whole family vs the morning walk",
+    "2026-12-30": "Gokarna - quiet beaches and an ancient temple town on Karnataka's coast"
+  },
+  "flow_characters": {
+    "Stories That Touch the Heart": "Appa Raghu (Indian father, about 40, slim, short black hair with grey at the sides, thin moustache, light-blue cotton shirt, brown trousers, old black watch, gentle tired smile) and his son Chintu (8 years old, round face, messy black hair, big brown eyes, red school sweater over a white shirt, navy shorts)",
+    "Laugh Every Day": "the Miller family: Dad Mike (about 40, tall, curly brown hair, thick-rimmed glasses, green flannel shirt), Mom Jen (about 38, red hair in a ponytail, yellow cardigan), Lily (9, blonde pigtails, purple hoodie) and Biscuit (a fluffy golden retriever with a red collar)",
+    "Karnataka Hidden Wonders": "Pari (a cheerful 10-year-old Indian girl explorer, two black braids with orange ribbons, round glasses, yellow kurta, blue jeans, small brown backpack, pocket notebook) and her pet parrot Gili (bright green, red beak, sits on her shoulder)",
+    "The Mystery Files": "Max (11, American boy, short brown hair with a cowlick, freckles, olive-green explorer jacket, flashlight) and his grandpa Joe (about 70, white beard, flat grey cap, brown cardigan, round reading glasses)",
+    "One Minute of Wisdom": "Ajji (a wise Kannada grandmother, about 70, silver hair in a bun, small red bindi, green silk saree with a gold border, warm smile) telling stories to her grandson Chintu (8, round face, messy black hair, red sweater)",
+    "Did You Know?": "Professor Pip (a small round friendly robot, white body, blue glowing eyes, little antenna with a yellow light, hovers) and Zoe (10, American girl, curly black hair in a puff, orange T-shirt, denim overalls)",
+    "Life Lessons": "Arjun (12, Indian boy, short black hair, determined eyes, white T-shirt, grey track pants, worn-out running shoes) and his coach Mr. Shetty (about 55, bald, grey moustache, navy tracksuit, whistle)"
+  }
 }

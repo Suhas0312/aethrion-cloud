@@ -109,7 +109,15 @@ jobs:
         if: steps.ch.outputs.skip != '1'
         run: |
           ls -la "$RUNNER_TEMP/out"
-          rclone copy "$RUNNER_TEMP/out" "gdrive:${{ steps.ch.outputs.out }}" --include "*.mp4" -v
+          # Each video goes up with a clean YouTube title (no ".mp4", max 3 hashtags) saved as the Drive file
+          # description - Zapier uses that description as the YouTube title.
+          for F in "$RUNNER_TEMP/out"/*.mp4; do
+            [ -f "$F" ] || continue
+            T=$(python3 Engine/yt_title.py "$F")
+            echo "title: $T"
+            rclone copyto "$F" "gdrive:${{ steps.ch.outputs.out }}/$(basename "$F")" -M --metadata-set "description=$T" -v \
+              || rclone copyto "$F" "gdrive:${{ steps.ch.outputs.out }}/$(basename "$F")" -v
+          done
           rclone copy Engine/post_captions "gdrive:Aethrion_post_captions" 2>/dev/null || true
           for D in India_AethrionInfinity888 USA_AethrionFrontier; do
             [ -d "$D/post_captions" ] && rclone copy "$D/post_captions" "gdrive:Aethrion_post_captions" || true
