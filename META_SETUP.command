@@ -20,12 +20,19 @@ try:
 except Exception:
     ctx = ssl.create_default_context()
 tok = os.environ["TOKEN"]
-url = "https://graph.facebook.com/v23.0/me/accounts?fields=id,name,access_token,instagram_business_account{id,username}&limit=50&access_token=" + tok
+url = "https://graph.facebook.com/v23.0/me/accounts?fields=id,name,access_token,instagram_business_account{id,username},connected_instagram_account{id,username}&limit=50&access_token=" + tok
 pages = {}
 while url:
     d = json.load(urllib.request.urlopen(url, context=ctx, timeout=60))
     for p in d.get("data", []):
-        ig = p.get("instagram_business_account") or {}
+        ig = p.get("instagram_business_account") or p.get("connected_instagram_account") or {}
+        if not ig.get("id"):                     # ask the page itself (with its own page token)
+            try:
+                q = json.load(urllib.request.urlopen("https://graph.facebook.com/v23.0/" + p["id"] +
+                    "?fields=instagram_business_account{id,username}&access_token=" + p["access_token"], context=ctx, timeout=60))
+                ig = q.get("instagram_business_account") or {}
+            except Exception:
+                pass
         pages[p["id"]] = {"name": p["name"], "token": p["access_token"], "ig_id": ig.get("id", ""),
                           "ig_user": ig.get("username", "")}
     url = d.get("paging", {}).get("next")

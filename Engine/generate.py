@@ -2304,7 +2304,9 @@ RULES:{part_rules}{one_rules}
   effects for every action (whoosh, splash, footsteps, wind...), soft background music under the voices, and the
   characters TALKING: write exactly who speaks and the exact line in quotes, e.g. 'Pari looks at the camera and
   says in {L}, in a happy excited girl's voice: "<the clip's voice line>"'. The spoken line is the clip's "voice"
-  line (or a narrator says it in a warm {L} storyteller voice when no character can speak, e.g. animals).
+  line. In animation EVERY character can talk - animals, birds, toys too - always give the line to the character
+  on screen (a narrator only for a short hook or ending). Prefer relatable HUMAN characters (family, kids,
+  grandparents, friends) as the heroes, with animals as funny sidekicks who also talk.
   Lips move in sync, voice clear and loud above the music. End with "No text on screen, no subtitles."
 - "voice" = the line spoken in that clip (character dialogue or narrator), in natural simple spoken {L}
   (native script), max 12 words (about {sec - 2} seconds when spoken) - real conversation, not robotic.
