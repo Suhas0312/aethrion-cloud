@@ -2907,6 +2907,21 @@ def mouth_track(audio, seconds, fps=15):
     return [2 if r > 0.45 * top else 1 if r > 0.15 * top else 0 for r in rms]
 
 
+def make_auto_video(cfg, state, lang_key):
+    """Today's automatic video. auto_style 'quote' = text quote post with soft music (default now)."""
+    if cfg.get("auto_style", "quote") == "quote":
+        import quote_video
+        try:
+            return quote_video.make_quote_video(sys.modules[__name__], cfg, state, lang_key)
+        except Exception as e:
+            log(f"   quote video failed ({str(e)[:150]})")
+            if not cfg.get("auto_fallback_stock", False):
+                raise
+    if content_kind(cfg.get("_theme_now") or "")[0] == "skit":
+        return make_skit_video(cfg, state, lang_key)
+    return make_video(cfg, state, lang_key)
+
+
 def make_skit_video(cfg, state, lang_key):
     """Comic skit: Gemini writes the dialogue, each character speaks with its own voice, cartoon
     characters are drawn with mouths that move with the voice, word-by-word captions on top."""
@@ -4457,15 +4472,14 @@ def main():
         if cfg.get("flow_plus_auto", True) and cfg.get("make_own_videos", True):   # post BOTH every day
             try:
                 log(f"[{label}] Also making today's automatic video (both are posted)")
-                if content_kind(cfg.get("_theme_now") or "")[0] == "skit":
-                    make_skit_video(cfg, state, lang_key)
-                else:
-                    make_video(cfg, state, lang_key)
+                make_auto_video(cfg, state, lang_key)
             except Exception as e:
                 log(f"[{label}] automatic video skipped today: {str(e)[:150]}")
     elif not cfg.get("make_own_videos", True):
         log(f"[{label}] No Flow/Gemini video waiting in your clips folder - nothing to post today (by your setting).")
         return
+    elif cfg.get("auto_style", "quote") == "quote":
+        final, secs = make_auto_video(cfg, state, lang_key)
     elif content_kind(cfg.get("_theme_now") or "")[0] == "skit":
         try:
             final, secs = make_skit_video(cfg, state, lang_key)

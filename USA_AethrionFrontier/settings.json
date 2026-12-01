@@ -332,5 +332,22 @@
     "USA_AethrionFrontier": [
       "english"
     ]
-  }
+  },
+  "auto_style": "quote",
+  "auto_fallback_stock": false,
+  "quote_moods": [
+    "love",
+    "life",
+    "motivation",
+    "funny",
+    "friendship",
+    "emotional",
+    "family",
+    "hope",
+    "self-respect",
+    "childhood memories"
+  ],
+  "quote_langs": [
+    "english"
+  ]
 }
