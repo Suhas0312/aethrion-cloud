@@ -74,17 +74,27 @@ Return JSON only:
  "hashtags": ["5-7 hashtags that fit this mood and language, plus #quotes"]}}"""
 
 
-def render_text_png(g, lines, lang_key, W, H, out, brand):
+ACCENT = {"love": ((255, 107, 154), "0x3a0f2e", "0xff6b9a"), "life": ((255, 200, 87), "0x1b2433", "0xc9873a"),
+          "motivation": ((255, 140, 66), "0x1a1030", "0xff8c42"), "funny": ((255, 224, 102), "0x123a5c", "0xffb347"),
+          "friendship": ((78, 205, 196), "0x0f2b3a", "0x4ecdc4"), "emotional": ((184, 169, 255), "0x1a1636", "0x6a5acd"),
+          "family": ((255, 182, 119), "0x2b1a10", "0xff9a5a"), "hope": ((127, 216, 255), "0x0c1f3a", "0x3a8fd6"),
+          "self-respect": ((255, 196, 0), "0x161616", "0x8a6d1c"),
+          "childhood memories": ((155, 225, 93), "0x1f2a12", "0xd9a441")}
+
+
+def render_text_png(g, lines, lang_key, W, H, out, brand, mood="life"):
+    """Attractive quote card: glass panel, big quote marks, accent colour on the last line, thin ornaments."""
     g._preload_text_libs()
-    from PIL import Image, ImageDraw, ImageFont, features
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
     font_file = g.find_font_file(lang_key) or g.find_font_file("english")
+    latin = g.find_font_file("english") or font_file
     layout = ImageFont.Layout.RAQM if features.check_feature("raqm") else ImageFont.Layout.BASIC
     if layout == ImageFont.Layout.BASIC and lang_key != "english":
         raise RuntimeError("text shaping (raqm) missing - cannot draw this script nicely")
+    acc = ACCENT.get(mood, ACCENT["life"])[0]
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    size = int(W * 0.075)
-    maxw = int(W * 0.84)
+    maxw = int(W * 0.74)
 
     def wrap(f, text):
         words, rows, cur = text.split(), [], ""
@@ -97,24 +107,58 @@ def render_text_png(g, lines, lang_key, W, H, out, brand):
                 cur = w
         return rows + ([cur] if cur else [])
 
+    size = int(W * 0.078)
     while True:
         f = ImageFont.truetype(str(font_file), size, layout_engine=layout)
-        rows = [r for line in lines for r in wrap(f, line)]
-        lh = int(size * 1.45)
-        if lh * len(rows) < H * 0.55 or size < 40:
+        rows = []
+        for li, line in enumerate(lines):
+            rows += [(r, li == len(lines) - 1) for r in wrap(f, line)]
+        lh = int(size * 1.5)
+        if lh * len(rows) < H * 0.42 or size < 40:
             break
         size -= 4
-    y = (H - lh * len(rows)) // 2 - int(H * 0.04)
-    for r in rows:
-        w = d.textlength(r, font=f)
-        x = (W - w) // 2
-        for dx, dy in ((3, 3), (2, 2)):
-            d.text((x + dx, y + dy), r, font=f, fill=(0, 0, 0, 170))
-        d.text((x, y), r, font=f, fill=(255, 255, 255, 255))
+    block = lh * len(rows)
+    top = (H - block) // 2 - int(H * 0.03)
+    # glass panel
+    pad_x, pad_y = int(W * 0.08), int(H * 0.075)
+    panel = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(panel)
+    box = (pad_x, top - pad_y, W - pad_x, top + block + pad_y)
+    pd.rounded_rectangle(box, radius=int(W * 0.05), fill=(10, 10, 20, 120), outline=acc + (200,), width=4)
+    img = Image.alpha_composite(img, panel)
+    d = ImageDraw.Draw(img)
+    # big quote marks
+    qf = ImageFont.truetype(str(latin), int(W * 0.2), layout_engine=layout)
+    d.text((pad_x + int(W * 0.03), box[1] - int(W * 0.12)), "\u201c", font=qf, fill=acc + (235,))
+    d.text((W - pad_x - int(W * 0.13), box[3] - int(W * 0.09)), "\u201d", font=qf, fill=acc + (235,))
+    # ornament lines
+    mid = W // 2
+    for yy in (box[1] + int(pad_y * 0.45), box[3] - int(pad_y * 0.45)):
+        d.line((mid - int(W * 0.12), yy, mid - int(W * 0.03), yy), fill=acc + (220,), width=3)
+        d.ellipse((mid - 7, yy - 7, mid + 7, yy + 7), fill=acc + (230,))
+        d.line((mid + int(W * 0.03), yy, mid + int(W * 0.12), yy), fill=acc + (220,), width=3)
+    # text with soft shadow
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow)
+    y = top
+    for r, last in rows:
+        x = (W - d.textlength(r, font=f)) // 2
+        sd.text((x + 4, y + 5), r, font=f, fill=(0, 0, 0, 200))
         y += lh
-    bf = ImageFont.truetype(str(g.find_font_file("english") or font_file), int(W * 0.032), layout_engine=layout)
+    img = Image.alpha_composite(img, shadow.filter(ImageFilter.GaussianBlur(6)))
+    d = ImageDraw.Draw(img)
+    y = top
+    for r, last in rows:
+        x = (W - d.textlength(r, font=f)) // 2
+        d.text((x, y), r, font=f, fill=(acc + (255,)) if last else (255, 255, 255, 255))
+        y += lh
+    # brand pill
+    bf = ImageFont.truetype(str(latin), int(W * 0.034), layout_engine=layout)
     bw = d.textlength(brand, font=bf)
-    d.text(((W - bw) // 2, H - int(H * 0.16)), brand, font=bf, fill=(255, 255, 255, 190))
+    by = H - int(H * 0.17)
+    d.rounded_rectangle(((W - bw) // 2 - 28, by - 14, (W + bw) // 2 + 28, by + int(W * 0.034) + 22),
+                        radius=40, fill=(0, 0, 0, 120), outline=acc + (180,), width=2)
+    d.text(((W - bw) // 2, by), brand, font=bf, fill=(255, 255, 255, 230))
     img.save(out)
     return out
 
@@ -176,14 +220,16 @@ def make_quote_video(g, cfg, state, lang_key):
             bg = g.pexels_clip(cfg, q.get("bg_query") or mood, tmp / "bg.mp4")
         except Exception as e:
             g.log(f"   background search failed: {str(e)[:80]}")
-        render_text_png(g, q["lines"], lang_key, W, H, tmp / "text.png", f"@{brand}")
-        if bg:
+        render_text_png(g, q["lines"], lang_key, W, H, tmp / "text.png", f"@{brand}", mood)
+        c1, c2 = ACCENT.get(mood, ACCENT["life"])[1:]
+        if bg:      # real moving background: slow drift-zoom, cinematic grade, vignette
             vin = ["-stream_loop", "-1", "-i", str(bg)]
-            vbg = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
-                   f"eq=brightness=-0.18:saturation=0.9,boxblur=2:1,fps={g.FPS},setsar=1[bg]")
-        else:
-            vin = ["-f", "lavfi", "-i", f"color=c=0x1d2340:s={W}x{H}:r={g.FPS}"]
-            vbg = "[0:v]format=yuv420p[bg]"
+            vbg = (f"[0:v]scale={int(W * 1.12)}:{int(H * 1.12)}:force_original_aspect_ratio=increase,"
+                   f"crop={W}:{H}:x='(iw-{W})/2+(iw-{W})/2*sin(t/6)':y='(ih-{H})/2',"
+                   f"eq=brightness=-0.12:saturation=1.08:contrast=1.05,vignette=PI/4.5,fps={g.FPS},setsar=1[bg]")
+        else:       # no stock video found: slowly moving colour gradient in the mood's colours
+            vin = ["-f", "lavfi", "-i", f"gradients=s={W}x{H}:c0={c1}:c1={c2}:x0=0:y0=0:x1={W}:y1={H}:speed=0.008:r={g.FPS}"]
+            vbg = "[0:v]vignette=PI/4,format=yuv420p[bg]"
         graph = (f"{vbg};[1:v]format=rgba,fade=t=in:st=0.3:d=1.2:alpha=1[tx];[bg][tx]overlay=0:0[v];"
                  f"[3:a]adelay={int(read * 1000)}|{int(read * 1000)},volume=1.5,apad[c];"
                  f"[2:a]volume='if(lt(t,{read:.2f}),1.0,0.45)':eval=frame[m];[m][c]amix=inputs=2:duration=first:normalize=0,"
