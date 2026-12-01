@@ -9,5 +9,11 @@ if [ "$SRC" != "$ROOT" ]; then
         --exclude "localai/" --exclude "_Old_Backup/" "$SRC/" "$ROOT/"
 fi
 printf 'n\n' | zsh "$ROOT/CLOUD_SETUP.command"
+# keep a copy of the engine (no keys) in Google Drive > Aethrion_Backup as well
+( T="$(mktemp -d)"; tar -czf "$T/Aethrion_engine.tgz" -C "$HOME" --exclude "Aethrion_Channels/Engine/api_keys.json" \
+    --exclude "Aethrion_Channels/Engine/localai" --exclude "*/__pycache__" Aethrion_Channels \
+  && rclone copy "$T/Aethrion_engine.tgz" "gdrive:Aethrion_Backup" -q \
+  && rclone copy "$ROOT/RESTORE_NEW_MAC.command" "gdrive:Aethrion_Backup" -q; rm -rf "$T" ) 2>/dev/null \
+  && echo "Engine copy saved in Google Drive > Aethrion_Backup." || true
 echo ""
 echo "UPDATED. The cloud uses the new engine from the next run."
