@@ -2912,7 +2912,16 @@ def make_auto_video(cfg, state, lang_key):
     if cfg.get("auto_style", "quote") == "quote":
         import quote_video
         try:
-            return quote_video.make_quote_video(sys.modules[__name__], cfg, state, lang_key)
+            first = None
+            for k in range(max(1, int(cfg.get("quotes_per_run", 2)))):   # separate posts, each its own mood/language
+                try:
+                    r = quote_video.make_quote_video(sys.modules[__name__], cfg, state, lang_key)
+                    first = first or r
+                except Exception as e:
+                    log(f"   quote post {k + 1} skipped: {str(e)[:120]}")
+            if first:
+                return first
+            raise RuntimeError("no quote post could be made")
         except Exception as e:
             log(f"   quote video failed ({str(e)[:150]})")
             if not cfg.get("auto_fallback_stock", False):

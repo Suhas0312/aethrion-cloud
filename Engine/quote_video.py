@@ -67,7 +67,8 @@ Rules: ORIGINAL words (never copy a famous quote, never name or attribute it to 
 partner and SAVE. Funny ones must be gently funny and relatable. No hashtags inside the quote.
 Do not repeat these earlier quotes: {avoid}
 Return JSON only:
-{{"lines": ["line 1", "line 2", "..."], "title": "{lang_label} title, max 45 chars, 1 emoji",
+{{"hook": "very short scroll-stopping top line in {lang_label}, max 6 words, NO emoji (e.g. 'Send this to your best friend', 'Read this twice', 'Only real friends will understand')",
+ "lines": ["line 1", "line 2", "..."], "title": "{lang_label} title, max 45 chars, 1 emoji",
  "title_en": "English title", "bg_query": "2-4 English words for a calm, beautiful vertical stock video background
  that matches the mood (e.g. 'sunset ocean waves', 'rain window night', 'friends walking beach')",
  "comment_question": "short question in {lang_label} that makes people comment",
@@ -82,7 +83,7 @@ ACCENT = {"love": ((255, 107, 154), "0x3a0f2e", "0xff6b9a"), "life": ((255, 200,
           "childhood memories": ((155, 225, 93), "0x1f2a12", "0xd9a441")}
 
 
-def render_text_png(g, lines, lang_key, W, H, out, brand, mood="life"):
+def render_text_png(g, lines, lang_key, W, H, out, brand, mood="life", hook=""):
     """Attractive quote card: glass panel, big quote marks, accent colour on the last line, thin ornaments."""
     g._preload_text_libs()
     from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
@@ -137,20 +138,35 @@ def render_text_png(g, lines, lang_key, W, H, out, brand, mood="life"):
         d.line((mid - int(W * 0.12), yy, mid - int(W * 0.03), yy), fill=acc + (220,), width=3)
         d.ellipse((mid - 7, yy - 7, mid + 7, yy + 7), fill=acc + (230,))
         d.line((mid + int(W * 0.03), yy, mid + int(W * 0.12), yy), fill=acc + (220,), width=3)
-    # text with soft shadow
-    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(shadow)
+    # hook line above the card (scroll stopper)
+    hook = re.sub(r"[^\w\s.,!?'\-\u0C80-\u0CFF\u0900-\u097F]", "", str(hook or "")).strip()
+    if hook:
+        hfont_file = font_file if re.search(r"[\u0C80-\u0CFF\u0900-\u097F]", hook) else latin
+        hs = int(W * 0.05)
+        while hs > 30:
+            hf = ImageFont.truetype(str(hfont_file), hs, layout_engine=layout)
+            if d.textlength(hook, font=hf) <= W * 0.86:
+                break
+            hs -= 3
+        hw = d.textlength(hook, font=hf)
+        hy = box[1] - int(H * 0.11)
+        d.rounded_rectangle(((W - hw) // 2 - 34, hy - 18, (W + hw) // 2 + 34, hy + hs + 26), radius=60,
+                            fill=acc + (235,))
+        d.text(((W - hw) // 2, hy), hook, font=hf, fill=(20, 20, 30, 255))
+    # each text row is its own transparent layer, so the lines can appear one by one
+    row_files = []
     y = top
-    for r, last in rows:
-        x = (W - d.textlength(r, font=f)) // 2
-        sd.text((x + 4, y + 5), r, font=f, fill=(0, 0, 0, 200))
-        y += lh
-    img = Image.alpha_composite(img, shadow.filter(ImageFilter.GaussianBlur(6)))
-    d = ImageDraw.Draw(img)
-    y = top
-    for r, last in rows:
-        x = (W - d.textlength(r, font=f)) // 2
-        d.text((x, y), r, font=f, fill=(acc + (255,)) if last else (255, 255, 255, 255))
+    for k, (r, last) in enumerate(rows):
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ld = ImageDraw.Draw(layer)
+        x = (W - ld.textlength(r, font=f)) // 2
+        ld.text((x + 4, y + 5), r, font=f, fill=(0, 0, 0, 210))
+        layer = layer.filter(ImageFilter.GaussianBlur(5))
+        ld = ImageDraw.Draw(layer)
+        ld.text((x, y), r, font=f, fill=(acc + (255,)) if last else (255, 255, 255, 255))
+        rf = Path(out).with_name(f"row{k}.png")
+        layer.save(rf)
+        row_files.append(rf)
         y += lh
     # brand pill
     bf = ImageFont.truetype(str(latin), int(W * 0.034), layout_engine=layout)
@@ -160,7 +176,7 @@ def render_text_png(g, lines, lang_key, W, H, out, brand, mood="life"):
                         radius=40, fill=(0, 0, 0, 120), outline=acc + (180,), width=2)
     d.text(((W - bw) // 2, by), brand, font=bf, fill=(255, 255, 255, 230))
     img.save(out)
-    return out
+    return out, row_files
 
 
 def make_quote_video(g, cfg, state, lang_key):
@@ -202,7 +218,7 @@ def make_quote_video(g, cfg, state, lang_key):
     with tempfile.TemporaryDirectory(prefix="quote_") as tmp:
         tmp = Path(tmp)
         words = sum(len(x.split()) for x in q["lines"])
-        read = max(8.0, min(14.0, 3.5 + words * 0.5))
+        read = max(9.0, min(15.0, 4.5 + words * 0.5))
         # spoken follow line at the end (voice only)
         cta = tmp / "cta.mp3"
         o_text = g.OUTRO.get(lang_key, g.OUTRO["english"])
@@ -220,7 +236,7 @@ def make_quote_video(g, cfg, state, lang_key):
             bg = g.pexels_clip(cfg, q.get("bg_query") or mood, tmp / "bg.mp4")
         except Exception as e:
             g.log(f"   background search failed: {str(e)[:80]}")
-        render_text_png(g, q["lines"], lang_key, W, H, tmp / "text.png", f"@{brand}", mood)
+        _, rows = render_text_png(g, q["lines"], lang_key, W, H, tmp / "text.png", f"@{brand}", mood, q.get("hook", ""))
         c1, c2 = ACCENT.get(mood, ACCENT["life"])[1:]
         if bg:      # real moving background: slow drift-zoom, cinematic grade, vignette
             vin = ["-stream_loop", "-1", "-i", str(bg)]
@@ -230,12 +246,19 @@ def make_quote_video(g, cfg, state, lang_key):
         else:       # no stock video found: slowly moving colour gradient in the mood's colours
             vin = ["-f", "lavfi", "-i", f"gradients=s={W}x{H}:c0={c1}:c1={c2}:x0=0:y0=0:x1={W}:y1={H}:speed=0.008:r={g.FPS}"]
             vbg = "[0:v]vignette=PI/4,format=yuv420p[bg]"
-        graph = (f"{vbg};[1:v]format=rgba,fade=t=in:st=0.3:d=1.2:alpha=1[tx];[bg][tx]overlay=0:0[v];"
+        gap = min(1.1, max(0.5, (read - 3.0) / max(1, len(rows))))
+        chain, last = f"{vbg};[1:v]format=rgba,fade=t=in:st=0.1:d=0.6:alpha=1[card];[bg][card]overlay=0:0[b0]", "b0"
+        for k in range(len(rows)):              # lines appear one by one (keeps people watching)
+            chain += (f";[{4 + k}:v]format=rgba,fade=t=in:st={0.7 + k * gap:.2f}:d=0.5:alpha=1[r{k}];"
+                      f"[{last}][r{k}]overlay=0:0[b{k + 1}]")
+            last = f"b{k + 1}"
+        graph = (f"{chain};[{last}]null[v];"
                  f"[3:a]adelay={int(read * 1000)}|{int(read * 1000)},volume=1.5,apad[c];"
                  f"[2:a]volume='if(lt(t,{read:.2f}),1.0,0.45)':eval=frame[m];[m][c]amix=inputs=2:duration=first:normalize=0,"
                  f"loudnorm=I=-14:TP=-1.5[a]")
         g.run(["ffmpeg", "-y", "-v", "error"] + vin + ["-loop", "1", "-i", str(tmp / "text.png"),
-              "-i", str(tmp / "music.mp3"), "-i", str(cta), "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
+              "-i", str(tmp / "music.mp3"), "-i", str(cta)] + sum([["-loop", "1", "-i", str(r)] for r in rows], []) + [
+              "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
               "-t", f"{total:.2f}", "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-maxrate", "12M",
               "-bufsize", "24M", "-pix_fmt", "yuv420p", "-r", str(g.FPS), "-c:a", "aac", "-b:a", "192k",
               "-movflags", "+faststart", str(tmp / "final.mp4")])

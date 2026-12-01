@@ -369,5 +369,6 @@
   "quote_langs": [
     "kannada",
     "english"
-  ]
+  ],
+  "quotes_per_run": 2
 }
