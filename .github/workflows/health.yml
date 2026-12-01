@@ -41,7 +41,11 @@ jobs:
             elif [ "$CH" = india ] && [ "$HOUR" -lt 20 ] && [ "$HOUR" -ge 12 ]; then MSG="$MSG⏳ india not posted yet (its run is coming)\n"
             else MSG="$MSG❌ $CH video MISSING - re-running it now\n"; ACT="1"; gh workflow run daily.yml -f channel=$CH || true; fi
           done
-          WAIT=$(rclone lsf gdrive:AethrionVeoClips --dirs-only 2>/dev/null | grep -E '^G[0-9]+ ' | sort | head -1 | sed 's#/$##')
+          WAIT=""
+          while IFS= read -r D; do
+            D="${D%/}"
+            if ! rclone lsf "gdrive:AethrionVeoClips/$D" --files-only 2>/dev/null | grep -qiE '\.(mp4|mov|m4v|webm)$'; then WAIT="$D"; break; fi
+          done < <(rclone lsf gdrive:AethrionVeoClips --dirs-only 2>/dev/null | grep -E '^G[0-9]+ ' | sort)
           [ -n "$WAIT" ] && MSG="$MSG🎬 Make next in Gemini: $WAIT\n" || MSG="$MSG🎬 No Gemini script waiting\n"
           USED=$(rclone about gdrive: --json 2>/dev/null | python3 -c "import json,sys;d=json.load(sys.stdin);t=d.get('total',1);print(round(100*(t-d.get('free',t))/t))" 2>/dev/null || echo "?")
           MSG="$MSG💾 Google Drive $USED% full\n"
