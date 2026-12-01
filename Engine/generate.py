@@ -1016,9 +1016,9 @@ def teaser_line(cfg, next_topic, lang_key, lang):
 
 
 OUTRO = {
-    "english": "If you enjoyed this, please like, follow and subscribe for more!",
-    "kannada": "ಈ ವಿಡಿಯೋ ಇಷ್ಟವಾದರೆ ದಯವಿಟ್ಟು ಲೈಕ್ ಮಾಡಿ, ಫಾಲೋ ಮಾಡಿ ಮತ್ತು ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಿ!",
-    "hindi": "अगर वीडियो पसंद आया तो प्लीज़ लाइक, फॉलो और सब्सक्राइब ज़रूर करें!",
+    "english": "Did you enjoy it? Like, comment, share with a friend, and follow and subscribe for a new story every day!",
+    "kannada": "ಈ ವಿಡಿಯೋ ಇಷ್ಟ ಆಯ್ತಾ? ಲೈಕ್ ಮಾಡಿ, ಕಮೆಂಟ್ ಮಾಡಿ, ಫ್ರೆಂಡ್ಸ್‌ಗೆ ಶೇರ್ ಮಾಡಿ, ಹಾಗೂ ಪ್ರತಿದಿನ ಹೊಸ ಕಥೆಗಾಗಿ ಫಾಲೋ ಮತ್ತು ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಿ!",
+    "hindi": "वीडियो पसंद आया? लाइक, कमेंट और शेयर करें, और रोज़ नई कहानी के लिए फॉलो और सब्सक्राइब करें!",
     "tamil": "இந்த வீடியோ பிடிச்சிருந்தா லைக், ஃபாலோ, சப்ஸ்கிரைப் பண்ணுங்க!",
     "telugu": "ఈ వీడియో నచ్చితే దయచేసి లైక్, ఫాలో, సబ్‌స్క్రైబ్ చేయండి!",
 }
@@ -2581,7 +2581,8 @@ def add_flow_voiceover(cfg, final, starts, ends, job_dir, tmp, total, lang_key=N
         ms = int(st * 1000)
         fl.append(f"[{j}:a]atempo={tempo:.3f},aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms}[n{j}]")
     vol = float(cfg.get("flow_clip_sound_volume", 0.35))
-    fl.append(f"[0:a]volume={vol}[bg0]")
+    tail = float(ends[-1]) if ends else total               # after the last clip comes the spoken ending: keep it loud
+    fl.append(f"[0:a]volume='if(lt(t,{tail:.2f}),{vol},1.0)':eval=frame[bg0]")
     fl.append("".join(f"[n{j}]" for j in range(1, len(parts) + 1)) +
               f"amix=inputs={len(parts)}:duration=longest:normalize=0,volume=1.6,asplit=2[vo][sc]")
     fl.append("[bg0][sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[bg]")
@@ -2698,12 +2699,19 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
         last = tmp / "last.png"
         run(["ffmpeg", "-y", "-v", "error", "-sseof", "-0.1", "-i", str(norm[-1]), "-frames:v", "1", str(last)])
         voice = tmp / "outro.mp3"
-        make_voice(OUTRO.get(lang_key, OUTRO["english"]), cfg.get("voices", {}).get(lang_key, lang["voice"]), voice)
+        o_text = OUTRO.get(lang_key, OUTRO["english"])
+        try:
+            ok = gemini_tts(cfg, o_text, lang_key, voice)        # same warm storyteller voice as the story
+        except Exception:
+            ok = False
+        if not ok:
+            make_voice(o_text, cfg.get("voices", {}).get(lang_key, lang["voice"]), voice)
+        log("   ending: spoken like / comment / share / follow / subscribe line added")
         vd = media_duration(voice) + 0.8
         endc = tmp / "end.mp4"
         animate(last, tmp / "end_v.mp4", vd, 1)
         run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp / "end_v.mp4"), "-i", str(voice), "-filter_complex",
-             "[1:a]adelay=300|300,apad,aresample=44100,aformat=channel_layouts=stereo[a]", "-map", "0:v", "-map", "[a]",
+             "[1:a]adelay=300|300,volume=1.6,apad,aresample=44100,aformat=channel_layouts=stereo[a]", "-map", "0:v", "-map", "[a]",
              "-t", f"{vd:.2f}", "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-c:a", "aac", str(endc)])
         norm.append(endc)
         durs.append(vd)
