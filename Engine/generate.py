@@ -2257,9 +2257,12 @@ def refresh_flow_scripts(base):
         if not d.is_dir() or not f.exists() or any(c.suffix.lower() in VIDEO_EXT for c in d.iterdir()):
             continue
         t = f.read_text(encoding="utf-8")
-        if ONEPASTE_MARK in t and VOICE_MARK in t and "SEPARATE short video" in t:
+        nj = load_json(d / "narration.json", {}) or {}
+        talk = bool(nj.get("dialogue"))
+        if ONEPASTE_MARK in t and "SEPARATE short video" in t and (
+                ("characters MUST TALK" in t) if talk else (VOICE_MARK in t)):
             continue
-        voices = (load_json(d / "narration.json", {}) or {}).get("voices") or None
+        voices = nj.get("voices") or None
         part = t.split("SINGLE CLIP PROMPTS", 1)[-1]
         prompts = [m.group(2).strip() for m in re.finditer(
             r"--- CLIP (\d+)[^\n]*\n(.*?)(?=\n--- CLIP |\Z)", part, re.S)]
@@ -2268,7 +2271,7 @@ def refresh_flow_scripts(base):
         m = re.match(r"VIDEO:\s*(.*?)\s{2,}\((.*?)\)", t)
         title, title_en = (m.group(1), m.group(2)) if m else (d.name, d.name)
         lm = re.search(r"Language of the voice-over:\s*(\w+)", t)
-        f.write_text(flow_script_text(title, title_en, lm.group(1) if lm else "English", prompts, voices=voices),
+        f.write_text(flow_script_text(title, title_en, lm.group(1) if lm else "English", prompts, voices=voices, talk=talk),
                      encoding="utf-8")
         log(f"   script updated to the one-paste format: {d.name}")
         done += 1
@@ -2332,6 +2335,18 @@ Return JSON only:
 Give exactly {parts} part(s) with exactly {n} clips each."""
 
 
+SCRIPT_RANGES = {"kannada": (0x0C80, 0x0CFF), "hindi": (0x0900, 0x097F), "tamil": (0x0B80, 0x0BFF),
+                 "telugu": (0x0C00, 0x0C7F)}
+
+
+def wrong_script(text, lang_key):
+    """True if an Indian-language line contains letters from another Indian/Asian script (AI typo like Sinhala)."""
+    rng = SCRIPT_RANGES.get(lang_key)
+    if not rng:
+        return False
+    return any(0x0900 <= ord(ch) <= 0x0DFF and not (rng[0] <= ord(ch) <= rng[1]) for ch in str(text))
+
+
 def make_flow_script(cfg, state, lang_key, theme=None, force=False):
     """Writes the next Google Flow story (default: 2 parts x 4 clips x 10 s) as folders in your Flow clips folder.
     A new story is written only when the previous one is used up (one Flow video is posted per day)."""
@@ -2393,6 +2408,15 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
             sc = polish_language(cfg, sc, lang_key, lang)
             for c, l in zip(p.get("clips", []), sc.get("lines", [])):
                 c["voice"] = l.get("text", c.get("voice", ""))
+            for c in p.get("clips", []):                # fix AI typos with letters from another script
+                if wrong_script(c.get("voice", ""), lang_key):
+                    alt = c.get("voice_kn") if lang_key == "kannada" else ""
+                    c["voice"] = alt if alt and not wrong_script(alt, lang_key) else re.sub(
+                        r"[\u0900-\u0DFF]+", lambda m: m.group(0) if not wrong_script(m.group(0), lang_key) else "", c["voice"])
+                if wrong_script(c.get("prompt", ""), lang_key) or (c.get("voice") and c.get("prompt") and
+                                                                   "says in" in c["prompt"]):
+                    c["prompt"] = re.sub(r'(says in [^:]*:\s*)"[^"]*"', lambda m: m.group(1) + '"' + c.get("voice", "") + '"',
+                                         c["prompt"])
             p["title"] = sc.get("title") or p.get("title")
     first = None
     day = datetime.now().strftime("%Y-%m-%d")
