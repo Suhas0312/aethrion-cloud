@@ -4,8 +4,7 @@
   "brand_text": "Aethrion Frontier",
   "every_days": 1,
   "languages": [
-    "english",
-    "kannada"
+    "english"
   ],
   "themes": [
     "FUN: a toddler becomes the town's firefighter chief for one day",
@@ -234,7 +233,7 @@
   ],
   "flow_visual_style": "Pixar-style 3D animated film, cinematic golden-hour lighting, magical floating sparkles and glowing particles, rich detailed environments, adorable big-eyed expressive characters, 4K quality",
   "language_rotation": "weekly",
-  "language_note": "Weekly: one week English, next week Kannada",
+  "language_note": "USA: English only (American audience)",
   "flow_lang_cycle": [
     "kannada",
     "english"
@@ -328,5 +327,10 @@
     "india": "kannada",
     "usa": "english"
   },
-  "flow_scripts_per_run": 2
+  "flow_scripts_per_run": 2,
+  "flow_story_langs": {
+    "USA_AethrionFrontier": [
+      "english"
+    ]
+  }
 }

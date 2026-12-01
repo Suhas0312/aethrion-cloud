@@ -2156,6 +2156,14 @@ def find_veo_job(cfg):
         except Exception:
             total = 0
         nj = load_json(d / "narration.json", {}) if (d / "narration.json").exists() else {}
+        allowed = (cfg.get("flow_story_langs") or {}).get(cfg.get("_ch") or "")
+        if allowed and nj.get("language") and nj["language"] not in allowed:   # e.g. USA posts only English stories
+            try:
+                (d / f"DONE_{cfg.get('_ch')}.txt").write_text("skipped: story language not for this channel", encoding="utf-8")
+            except Exception:
+                pass
+            log(f"   {d.name[:50]}: {nj['language']} story - not posted on this channel")
+            continue
         want = len(nj.get("lines") or []) * float(nj.get("clip_seconds") or 8) * 0.9   # e.g. 6 clips x 8 s -> 43 s
         need = max(float(cfg.get("veo_full_min_seconds", 20)), want)
         idle_h = (time.time() - max(c.stat().st_mtime for c in clips)) / 3600 if clips else 0

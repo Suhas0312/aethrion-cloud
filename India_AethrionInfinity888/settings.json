@@ -346,5 +346,10 @@
     "india": "kannada",
     "usa": "english"
   },
-  "flow_scripts_per_run": 2
+  "flow_scripts_per_run": 2,
+  "flow_story_langs": {
+    "USA_AethrionFrontier": [
+      "english"
+    ]
+  }
 }
