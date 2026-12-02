@@ -57,15 +57,30 @@ def fb_reel(page_id, token, video, caption):
     return vid
 
 
-def ig_copy(video):
-    """Instagram-safe copy: 1080x1920, 30 fps, H.264 high, AAC 48 kHz, <= 8 Mbit/s."""
+def ig_copy(video, safe=False):
+    """Instagram-safe copy: 1080x1920 (or 720x1280 'safe'), constant 30 fps, H.264, AAC 48 kHz stereo,
+    capped bitrate, clean timestamps, no edit lists / extra tracks (big stitched Gemini videos failed before)."""
     import subprocess
-    out = video.with_name(video.stem + "_ig.mp4.tmp")
+    W, H, rate, buf = (720, 1280, "3500k", "7M") if safe else (1080, 1920, "6M", "12M")
+    out = video.with_name(video.stem + ("_igsafe" if safe else "_ig") + ".mp4.tmp")
     if not out.exists():
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(video), "-vf", "scale=1080:1920:flags=lanczos,fps=30",
-                        "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-preset", "medium",
-                        "-crf", "18", "-maxrate", "10M", "-bufsize", "20M", "-tune", "film", "-c:a", "aac", "-ar", "48000", "-ac", "2",
-                        "-b:a", "128k", "-movflags", "+faststart", "-f", "mp4", str(out)], check=True)
+        vf = (f"scale={W}:{H}:force_original_aspect_ratio=decrease:flags=lanczos,"
+              f"pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps=30,format=yuv420p")
+        has_audio = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries",
+                                         "stream=index", "-of", "csv=p=0", str(video)],
+                                        capture_output=True, text=True).stdout.strip())
+        cmd = ["ffmpeg", "-y", "-v", "error", "-fflags", "+genpts", "-i", str(video)]
+        if not has_audio:
+            cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
+        cmd += ["-map", "0:v:0", "-map", "0:a:0" if has_audio else "1:a:0", "-dn", "-sn", "-map_metadata", "-1",
+                "-vf", vf, "-c:v", "libx264", "-profile:v", "high", "-level", "4.1", "-preset", "medium",
+                "-crf", "21", "-maxrate", rate, "-bufsize", buf, "-g", "60", "-keyint_min", "30", "-sc_threshold", "0",
+                "-r", "30", "-vsync", "cfr", "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k",
+                "-af", "aresample=async=1:first_pts=0", "-shortest", "-avoid_negative_ts", "make_zero",
+                "-use_editlist", "0", "-movflags", "+faststart", "-f", "mp4", str(out)]
+        subprocess.run(cmd, check=True)
+        mb = out.stat().st_size / 1e6
+        print(f"[meta]   Instagram copy {'(safe 720p)' if safe else '(1080p)'}: {mb:.1f} MB")
     return out
 
 
@@ -99,8 +114,8 @@ def ig_reel_url(ig_id, token, url, caption):
     return ig_wait_publish(ig_id, token, c["id"])
 
 
-def ig_reel(ig_id, token, video, caption):
-    video = ig_copy(video)
+def ig_reel(ig_id, token, video, caption, safe=False):
+    video = ig_copy(video, safe)
     c = call(f"{G}/{ig_id}/media", {"media_type": "REELS", "upload_type": "resumable", "caption": caption,
                                     "share_to_feed": "true", "access_token": token})
     cid = c["id"]
@@ -134,7 +149,10 @@ def main():
             ok = False
             for attempt in range(2):
                 try:
-                    pid = fn(target, page["token"], v, cap)
+                    if name == "Instagram":               # 2nd try: smaller 720p copy (fixes ProcessingFailedError)
+                        pid = fn(target, page["token"], v, cap, safe=attempt == 1)
+                    else:
+                        pid = fn(target, page["token"], v, cap)
                     print(f"[meta] {name} reel posted: {v.name[:60]} (id {pid})")
                     ok = True
                     if name == "Facebook":
