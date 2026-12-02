@@ -1,5 +1,5 @@
 {
-  "next_flow_index": 7,
+  "next_flow_index": 9,
   "flow_topics": [
     "A cute golden puppy chases a giant shadow monster into a mystery room, only to find a heartwarming surprise.",
     "A brave tiny puppy confronts a terrifying giant shadow monster, discovering a tiny kitten and an unexpected family moment.",
@@ -7,21 +7,25 @@
     "A tiny turtle's epic climb to sunrise",
     "A loving grandpa teaches his grandson to fly a magical kite, leading to a touching generational tradition years later.",
     "Pari and Gili explore the winter mist hiding Jog Falls on Sharavathi river",
-    "Chintu, Amma, and Ajji try to hide a giant birthday cake surprise for Appa with funny flour chaos and a sweet ending."
+    "Chintu, Amma, and Ajji try to hide a giant birthday cake surprise for Appa with funny flour chaos and a sweet ending.",
+    "Ajji teaches Chintu Bhagavad Gita 2.47 to overcome exam stress by focusing on effort rather than marks.",
+    "Professor Pip and Zoe explore the science of condensation and why we see our breath on cold winter mornings."
   ],
   "flow_lang_index": 2,
-  "flow_seq": 4,
+  "flow_seq": 7,
   "lang_week_anchor": "2026-11-23",
   "topics": [
     "The incredible depth and hidden world of the ocean.",
     "Hidden waterfalls of Karnataka",
     "Grandma holds court to find who ate the last ladoo, but judge Grandpa turns out to be the thief."
   ],
-  "next_theme_index": 4,
-  "last_success": "2026-12-01T18:39:30",
+  "next_theme_index": 5,
+  "last_success": "2026-12-02T17:12:41",
   "next_quote_lang": 2,
-  "next_quote_mood": 2,
+  "next_quote_mood": 4,
   "quotes": [
-    "ನಮ್ಮ ಎಲ್ಲಾ ಹುಚ್ಚಾಟಗಳನ್ನ ಸಹಿಸಿಕೊಂಡು, ಕೊನೆಗೆ 'ನೀನೇ ನನ್ನ ಪ್ರಪಂಚ' ಅನ್ನೋ ಒಬ್ಬರು ಸಿಕ್ಕರೆ, ಬದುಕು ಎಷ್ಟು ಚಂದ ಅಲ್ವಾ!"
+    "ನಮ್ಮ ಎಲ್ಲಾ ಹುಚ್ಚಾಟಗಳನ್ನ ಸಹಿಸಿಕೊಂಡು, ಕೊನೆಗೆ 'ನೀನೇ ನನ್ನ ಪ್ರಪಂಚ' ಅನ್ನೋ ಒಬ್ಬರು ಸಿಕ್ಕರೆ, ಬದುಕು ಎಷ್ಟು ಚಂದ ಅಲ್ವಾ!",
+    "ಫಲ ಸಿಗಲು ಸ್ವಲ್ಪ ತಡವಾಗಬಹುದು, ಆದ್ರೆ ನಿನ್ನ ಪ್ರಾಮಾಣಿಕ ಪ್ರಯತ್ನ ಯಾವತ್ತೂ ವೇಸ್ಟ್ ಆಗಲ್ಲ, ನೆನಪಿರಲಿ!",
+    "Saying 'I am not hungry' to Mom, and then eating two full plates is my daily life story!"
   ]
 }
