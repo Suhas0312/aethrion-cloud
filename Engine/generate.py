@@ -2668,6 +2668,68 @@ def drop_extended_copies(clips):
     return keep
 
 
+def find_overlaps(clips):
+    """Any mix of uploads (6 x 8 s, 40 s + 20 s, one long video...): if the start of the next file repeats the
+    END of the previous file, cut that repeated tail from the previous file. Returns {clip: seconds to keep}.
+    Matches 3 moments (not 1) and only trusts a clear, unique match, so similar-looking scenes are never cut."""
+    keep = {}
+    for a, b in zip(clips, clips[1:]):
+        try:
+            da, db = media_duration(a), media_duration(b)
+            offs = [o for o in (0.4, 1.4, 2.4) if o < db - 0.2]
+            fb = [_frame_at(b, o) for o in offs]
+            if da < 3 or not fb or not all(fb):
+                continue
+            fa_cache = {}
+
+            def fa(t):
+                k = round(t, 1)
+                if k not in fa_cache:
+                    fa_cache[k] = _frame_at(a, t)
+                return fa_cache[k]
+            scores = []
+            t = max(0.5, da - 25)
+            while t < da - 0.3:
+                vals = []
+                for o, f2 in zip(offs, fb):
+                    tt = t + (o - offs[0])
+                    if tt >= da - 0.05:
+                        break
+                    f1 = fa(tt)
+                    if f1 and len(f1) == len(f2):
+                        vals.append(_sim(f1, f2))
+                if vals:
+                    scores.append((min(vals), t, len(vals)))
+                t += 0.2
+            if len(scores) < 3:
+                continue
+            scores.sort(reverse=True)
+
+            def score_at(t0):
+                vals = []
+                for o, f2 in zip(offs, fb):
+                    tt = t0 + (o - offs[0])
+                    if tt >= da - 0.05:
+                        break
+                    f1 = _frame_at(a, tt)
+                    if f1 and len(f1) == len(f2):
+                        vals.append(_sim(f1, f2))
+                return min(vals) if vals else 0.0
+            for _, t0, _n in scores[:3]:                 # fine search around the 3 best coarse spots
+                for dt in (-0.15, -0.1, -0.05, 0.05, 0.1, 0.15):
+                    if 0 < t0 + dt < da - 0.3:
+                        scores.append((score_at(t0 + dt), t0 + dt, 0))
+            scores.sort(reverse=True)
+            best, t_best, n = scores[0]
+            median = sorted(x[0] for x in scores)[len(scores) // 2]
+            if best > 0.95 and best - median > 0.04 and t_best < da - 1.0:
+                keep[a] = round(max(0.5, t_best - 0.4), 2)
+                log(f"   {b.name} starts with the last {da - t_best:.1f}s of {a.name} - that repeat is cut out")
+        except Exception as e:
+            log(f"   (overlap check skipped: {str(e)[:80]})")
+    return keep
+
+
 def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
     """Your own Gemini/Veo clips (3 or more in the Veo folder) -> one finished Short:
     clips joined in name order with smooth cuts, their own sound kept, then a 'like, follow,
@@ -2680,6 +2742,11 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
     clips = sorted(clips, key=order)
     log("   clip order: " + " -> ".join(c.name for c in clips))
     clips = drop_extended_copies(clips)
+    keep_until = find_overlaps(clips) if cfg.get("flow_trim_overlaps", True) else {}
+    try:
+        log("   clip lengths: " + ", ".join(f"{c.name} {media_duration(c):.0f}s" for c in clips))
+    except Exception:
+        pass
     out_dirs = []
     for f in (cfg.get("output_folders") or [cfg.get("output_folder")]):
         d = Path(f).expanduser() if f else None
@@ -2714,7 +2781,8 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
                     log(f"   sharpening skipped ({str(e)[:80]}) - using normal resize")
             has_audio = bool(run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
                                   "-of", "csv=p=0", str(c)]).strip())
-            src_a = ["-i", str(c)] if has_audio else ["-i", str(c), "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+            cut = ["-t", f"{keep_until[clips[i]]:.2f}"] if clips[i] in keep_until else []
+            src_a = (cut + ["-i", str(c)]) if has_audio else (cut + ["-i", str(c), "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"])
             amap = "0:a" if has_audio else "1:a"
             if wide:
                 log(f"   clip {i + 1} is wide ({cw}x{ch}) - fitting it into the tall frame with a blurred background")

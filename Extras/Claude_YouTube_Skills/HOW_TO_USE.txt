@@ -1,0 +1,15 @@
+CLAUDE YOUTUBE SKILLS - kept here so you have them on your Mac / Drive backup
+=====================================================================================
+1) "youtube-agent-skill" (11 skills: yt-script, yt-viral, yt-edit, yt-package, yt-shorts, yt-seo,
+   yt-plan, yt-audit, yt-retention, yt-chapters, yt-comment) - free, MIT license (Jake Schincariol).
+   Source: https://github.com/Jakeschincariol/youtube-agent-skill
+   They do NOT connect to YouTube and do NOT post anything. They help write/plan in Claude Code.
+   Install in Claude Code (Terminal):
+       mkdir -p ~/.claude/skills && cp -r ~/Aethrion_Channels/Extras/Claude_YouTube_Skills/youtube-agent-skill_skills/yt-* ~/.claude/skills/
+   Then in Claude Code type e.g.:  /yt-script   or ask "score 5 hooks for my next Short".
+
+2) Your own Aethrion skills (aethrion-viral-research, aethrion-channel-audit, aethrion-hook-writer):
+   saved in your Claude account from the cards in the chat (tap Save on each card) - no install needed.
+
+3) The automatic version of all this already runs in your cloud every week:
+   "Weekly growth loop" (GitHub Actions, Sundays) -> report in Google Drive > Aethrion_Archive.
