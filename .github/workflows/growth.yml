@@ -1,0 +1,50 @@
+# AETHRION weekly growth loop: measure (Instagram numbers) -> learn (Gemini) -> adjust next week's posts.
+# Sunday ~9:30 AM IST. Report goes to Google Drive > Aethrion_Archive and to your phone.
+name: Weekly growth loop
+on:
+  schedule:
+    - cron: "0 4 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aethrion
+  cancel-in-progress: false
+env:
+  PYTHONUNBUFFERED: "1"
+  TZ: "Asia/Kolkata"
+jobs:
+  grow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools and Drive
+        env:
+          KEYS: ${{ secrets.AETHRION_KEYS_JSON }}
+          RCONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fuse3 >/dev/null
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+          pip install --quiet certifi pillow edge-tts
+          printf '%s' "$KEYS" > Engine/api_keys.json
+          mkdir -p ~/.config/rclone && printf '%s' "$RCONF" > ~/.config/rclone/rclone.conf
+          mkdir -p ~/gdrive && rclone mount gdrive: ~/gdrive --daemon --vfs-cache-mode full --vfs-write-back 1s
+          sleep 5
+      - name: Measure, learn, adjust
+        env:
+          META_JSON: ${{ secrets.META_JSON }}
+          AETHRION_CLOUD: "1"
+          AETHRION_ARCHIVE: /home/runner/gdrive/Aethrion_Archive
+        run: cd Engine && python3 growth_loop.py
+      - name: Save what was learned
+        if: always()
+        run: |
+          sleep 15; fusermount -u ~/gdrive 2>/dev/null || true
+          rm -f Engine/api_keys.json
+          git config user.name "aethrion-bot"
+          git config user.email "aethrion-bot@users.noreply.github.com"
+          git add -f India_AethrionInfinity888/state.json USA_AethrionFrontier/state.json 2>/dev/null || true
+          git commit -m "weekly growth $(date +%F)" || echo "nothing to save"
+          git pull --rebase -q || true
+          git push || true

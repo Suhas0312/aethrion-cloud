@@ -491,6 +491,13 @@ VIRAL RULES (the video must make people watch to the end, like, comment and FOLL
 - Never use illness, death or tragedy as cheap clickbait. The hook must never lie about what the video shows.
 - Ask for engagement naturally ONCE at the end ("Would you have done the same?", "Which place next?",
   "Share this with someone who needs it") - no begging for likes in every line.
+- HOOK (first 1-2 seconds) - use one of these proven formulas, adapted to the story, never a lie:
+  1) curiosity gap ("Nobody tells you why ...") 2) shocking fact/number 3) bold statement 4) "Wait for the end"
+  promise that IS paid off 5) relatable pain ("Every kid who ever ...") 6) direct question to the viewer
+  7) "POV: you are ..." 8) mid-action start (something already happening) 9) contrast ("Then vs now")
+  10) secret / "only 1% know" (only if true) 11) countdown / "3 things" 12) emotional first line
+  13) mistake ("Don't make this mistake") 14) challenge ("Try not to smile") 15) story start at the climax.
+- Structure: hook (0-2s) -> quick setup (2-8s) -> a new surprise every 5-8s -> payoff -> loop back to the hook.
 - Hashtags: 5-8 that really match THIS video's subject, country, language and category, plus the brand tag.
   Do NOT use #viral #trending #fyp #explorepage.
 """
@@ -2237,7 +2244,7 @@ def flow_script_text(title, title_en, lang_label, prompts, sec=8, extra="", voic
     single = "\n".join(f"--- CLIP {k} ({sec} seconds) ---  copy everything below this line\n{p.strip()}\n"
                        for k, p in enumerate(prompts, 1))
     vo = ""
-    if voices:
+    if voices and any(str(x).strip() for v in voices.values() for x in v):
         vo = ("\n\n" + "=" * 70 + (f"\nSPOKEN LINES (the characters say these inside the clips):\n\n" if talk else
               f"\n{VOICE_MARK} by the cloud - you do NOT need to record anything):\nEach line is spoken over its own clip.\n\n"))
         names = {k: LANGS[k]["label"] for k in voices if k in LANGS}
@@ -2297,10 +2304,11 @@ def flow_script_prompt(cfg, lang, topic, avoid, n, sec, parts=2):
   last moment). The voice line of clip 4 must work as an ending AND lead naturally into clip 5.""")
     show = cfg.get("_flow_show") or ""
     trends = cfg.get("_flow_trends") or ""
-    return f"""You are the creative director of a family media brand. You plan an animated YouTube Short made from
+    txt = f"""You are the creative director of a family media brand. You plan an animated YouTube Short made from
 AI video clips of {sec} seconds each (Google Veo / Flow / Gemini).
 {"Recurring show: " + show + " (keep its style so people recognise the show). " if show else ""}{("Recurring main characters of this show - use them with EXACTLY this look in every clip prompt: " + (cfg.get("flow_characters") or {}).get(show, "") + ". ") if (cfg.get("flow_characters") or {}).get(show) else ""}Today's category / idea: {topic}
 {("Today's real trending searches (Google Trends) - use one ONLY if it fits this category naturally and is family friendly; never invent facts about it: " + trends) if trends else ""}
+{("Hooks that worked for this channel recently (reuse their STYLE, not their words): " + "; ".join((cfg.get("_best_hooks") or [])[:5]) + chr(10)) if cfg.get("_best_hooks") else ""}Clip 1's spoken line is the HOOK: think of 5 hook lines from different formulas, score them, and use the best one.
 FIRST think of 10 different possible ideas for this category and score each 1-10 on originality, audience
 relevance, hook strength, emotion/entertainment, share potential, comment potential and how easy it is to make
 with AI clips (total out of 70). Then write ONLY the best one.
@@ -2333,6 +2341,21 @@ Return JSON only:
    "comment_question": "short fun question in {L}", "comment_question_en": "same in English",
    "clips": [{{"prompt": "...", "voice": "...", "voice_en": "...", "voice_kn": "..."}}]}}]}}
 Give exactly {parts} part(s) with exactly {n} clips each."""
+    if cfg.get("_flow_wordless"):                 # Wild Hearts: no words at all -> works in every country
+        a = txt.index("soft background music under the voices")
+        b = txt.index('- "voice_en"')
+        txt = txt[:a] + """emotional cinematic film music, and expressive NON-VERBAL character sounds only (whimpers,
+  sniffles, gasps, happy squeaks, growls, roars, giggles). NOBODY SPEAKS - no words, no narrator. Tell the story
+  with big expressive eyes, tears, close-ups, body language and music, like a Pixar short without dialogue.
+  Use cute baby animals and a clear danger (a predator, a storm, getting lost) and a brave parent / friend / hero
+  rescue, then a warm, happy ending. Extreme close-ups of faces, fast cuts, dramatic camera moves.
+  End with "No speech, no narration, no text on screen, no subtitles."
+- "voice" = an EMPTY string "" (there is no speech in this film).
+""" + txt[b:]
+        txt = txt.replace('- "voice_en" = the same narrator line in natural spoken American English (the clips are also posted on a USA channel).',
+                          '- "voice_en" = ""').replace('- "voice_kn" = the same narrator line in natural, simple spoken Kannada (Kannada script) - always give it.',
+                          '- "voice_kn" = ""')
+    return txt
 
 
 SCRIPT_RANGES = {"kannada": (0x0C80, 0x0CFF), "hindi": (0x0900, 0x097F), "tamil": (0x0B80, 0x0BFF),
@@ -2361,13 +2384,24 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
     due0 = (datetime.utcnow() + timedelta(hours=5, minutes=30)).date() + timedelta(days=len(pending))
     plan = (cfg.get("flow_week_plan") or DEFAULT_WEEK_PLAN).get(str(due0.weekday())) if cfg.get("flow_use_week_plan", True) else None
     cfg["_flow_show"] = cfg["_flow_trends"] = ""
+    cfg["_best_hooks"] = state.get("best_hooks") or []
+    cfg["_flow_wordless"] = False
     if plan and not theme:                            # weekly calendar: edition -> language, show, category
         ed, cfg["_flow_show"], theme = plan
+        cfg["_flow_wordless"] = ed == "both" or "wordless" in str(theme).lower()
         idea = (cfg.get("flow_calendar") or {}).get(due0.isoformat())
         if idea:                                      # the 30-day calendar's planned story for that date
             kind_, rest_ = (theme.split(":", 1) + [""])[:2]
             theme = f"{kind_}: {idea}. (Show guidance: {rest_.strip()})"
-        lang_key = cfg.get("flow_edition_lang", {"india": "kannada", "usa": "english"}).get(ed, lang_key)
+        else:                                         # open day: use an idea the weekly growth loop queued
+            q = [x for x in (state.get("idea_queue") or []) if isinstance(x, dict) and x.get("ed") == ed]
+            if q:
+                state["idea_queue"] = [x for x in state.get("idea_queue", []) if x is not q[0]]
+                pick = q[0]["idea"]
+                kind_, rest_ = (theme.split(":", 1) + [""])[:2]
+                theme = f"{pick}. (Show guidance: {rest_.strip()})"
+                log(f"   using this week's learned idea: {pick[:80]}")
+        lang_key = cfg.get("flow_edition_lang", {"india": "kannada", "usa": "english"}).get(ed, "english")
         cfg["_flow_trends"] = google_trends("US" if ed == "usa" else "IN")
         log(f"   calendar: {due0:%a %d %b} = {ed.upper()} edition, show '{cfg['_flow_show']}', {lang_key}")
     cycle = [l for l in cfg.get("flow_lang_cycle", []) if l in LANGS] if not plan else []
@@ -2440,7 +2474,7 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
             p["title"], p.get("title_en", ""), lang["label"], [c.get("prompt", "") for c in p["clips"][:n]], sec, extra,
             voices={lang_key: [c.get("voice", "") for c in p["clips"][:n]],
                     **({"english": [c.get("voice_en", "") for c in p["clips"][:n]]} if lang_key != "english" else {})},
-            talk=bool(cfg.get("flow_clip_dialogue", True))),
+            talk=bool(cfg.get("flow_clip_dialogue", True)) and not cfg.get("_flow_wordless")),
             encoding="utf-8")
         (d / "TITLE.txt").write_text(p["title"], encoding="utf-8")
         cl = p["clips"][:n]
@@ -2454,7 +2488,8 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
             "comment_question_en": p.get("comment_question_en", ""),
             "description": p.get("description", ""), "hashtags": s.get("hashtags", []),
             "comment_question": p.get("comment_question", ""), "part": pn, "parts": len(s["parts"]),
-            "clip_seconds": sec, "dialogue": bool(cfg.get("flow_clip_dialogue", True)), "show": cfg.get("_flow_show", ""), "ideas": s.get("ideas", [])})
+            "clip_seconds": sec, "dialogue": bool(cfg.get("flow_clip_dialogue", True)) or cfg.get("_flow_wordless", False),
+            "wordless": bool(cfg.get("_flow_wordless")), "show": cfg.get("_flow_show", ""), "ideas": s.get("ideas", [])})
         try:
             tracker_row(cfg, {"Edition": "India" if lang_key != "english" else "USA", "Type": "Gemini story",
                               "Category": content_kind(raw)[0], "Show": cfg.get("_flow_show", ""), "Language": lang_key,

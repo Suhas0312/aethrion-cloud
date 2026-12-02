@@ -67,7 +67,7 @@ Rules: ORIGINAL words (never copy a famous quote, never name or attribute it to 
 partner and SAVE. Funny ones must be gently funny and relatable. No hashtags inside the quote.
 Do not repeat these earlier quotes: {avoid}
 Return JSON only:
-{{"hook": "very short scroll-stopping top line in {lang_label}, max 6 words, NO emoji (e.g. 'Send this to your best friend', 'Read this twice', 'Only real friends will understand')",
+{{"hook": "very short scroll-stopping top line in {lang_label}, max 6 words, NO emoji, using a proven hook formula: tag someone ('Send this to your best friend'), relatable ('Only 90s kids will understand'), challenge ('Read this twice'), question ('Who is your person?'), POV ('POV: your best friend at 2 AM')",
  "lines": ["line 1", "line 2", "..."], "title": "{lang_label} title, max 45 chars, 1 emoji",
  "title_en": "English title", "bg_query": "2-4 English words for a calm, beautiful vertical stock video background
  that matches the mood (e.g. 'sunset ocean waves', 'rain window night', 'friends walking beach')",
@@ -192,6 +192,10 @@ def make_quote_video(g, cfg, state, lang_key):
     i = state.get("next_quote_mood", 0) % len(moods)
     mood = moods[i]
     state["next_quote_mood"] = i + 1
+    w = state.get("quote_mood_weights") or {}          # learned every Sunday by the growth loop
+    if w and random.random() < 0.6:                    # 60%: favour what worked, 40%: keep the rotation
+        pool = [(m, float(w.get(m, w.get(m.split()[0], 1.0)))) for m in moods]
+        mood = random.choices([m for m, _ in pool], weights=[x for _, x in pool])[0]
     india = "India" in str(cfg.get("_ch") or "")
     audience = ("Indian (Kannada-speaking) families and young people" if india else
                 "American young adults and families")

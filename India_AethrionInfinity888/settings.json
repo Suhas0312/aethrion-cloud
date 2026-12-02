@@ -265,28 +265,28 @@
     "2026-12-02": "Jog Falls in the winter mist - one of India's highest waterfalls, on the Sharavathi river",
     "2026-12-03": "Chintu, Amma and Ajji plan a secret birthday surprise for Appa - but every plan goes funnily wrong, and the ending is warm and happy",
     "2026-12-04": "Bhagavad Gita 2.47 - do your duty and don't worry about the result (a student before an exam)",
-    "2026-12-05": "Why do we see our breath on a cold winter morning?",
+    "2026-12-05": "a baby porcupine is cornered by a hungry wolf - its mother puffs her quills and saves it",
     "2026-12-06": "Aa Dinagalu: power cut in the evening - the whole street comes outside, homework by lantern light, Ajji's ghost stories",
     "2026-12-07": "Aa Dinagalu: school days - the ink pen that leaked, sharing one lunch box with the whole bench, and the teacher's surprise kindness",
     "2026-12-08": "Back in the 90s: the family computer's dial-up internet - nobody can use the phone while it screeches",
     "2026-12-09": "Hampi at sunrise - the Stone Chariot of the Vijayanagara empire",
     "2026-12-10": "Appa tries to learn the new mobile phone from Chintu - and calls the whole family group by mistake",
     "2026-12-11": "Bhagavad Gita 6.5 - lift yourself up by your own mind",
-    "2026-12-12": "How do emperor penguins survive the Antarctic winter?",
+    "2026-12-12": "a tiny lost penguin chick in a snowstorm - a big grumpy walrus keeps it warm until mom returns",
     "2026-12-13": "Aa Dinagalu: summer holidays at Ajji's village - mango trees, well water, marbles and no TV at all",
     "2026-12-14": "Aa Dinagalu: the day the report card came home - hiding it, the signature drama, and Appa's unexpected reaction",
     "2026-12-15": "Back in the 90s: making a mixtape on a cassette and rewinding it with a pencil to save the batteries",
     "2026-12-16": "Mysuru Palace glowing with tens of thousands of bulbs",
     "2026-12-17": "Ajji vs the new robot vacuum cleaner - who cleans the house better?",
     "2026-12-18": "Panchatantra: the clever rabbit and the proud lion",
-    "2026-12-19": "Why is the night sky dark if there are billions of stars?",
+    "2026-12-19": "a baby elephant stuck in a mud pit - the whole herd, and a little bird, work together to pull it out",
     "2026-12-20": "Aa Dinagalu: Sunday morning - the whole family around one TV, someone on the roof turning the antenna",
     "2026-12-21": "Aa Dinagalu: rainy school day - paper boats in the street, wet uniform, and Amma's hot coffee waiting at home",
     "2026-12-22": "Back in the 90s: snow day! Listening to the radio for the school-closed announcement",
     "2026-12-23": "Coorg coffee estates in the morning mist",
     "2026-12-24": "The whole family tries to take one perfect group photo at Mysuru Palace",
     "2026-12-25": "Bhagavad Gita 2.14 - joy and sorrow come and go like the seasons",
-    "2026-12-26": "Why does every snowflake have six sides?",
+    "2026-12-26": "a kitten scared of the first snow - an old dog teaches it to play and they become best friends",
     "2026-12-27": "Aa Dinagalu: the 50-paise shop near school - orange candy, a long queue and the shopkeeper who knew every kid's name",
     "2026-12-28": "Aa Dinagalu: calling a relative from the STD booth - counting the seconds on the meter",
     "2026-12-29": "Back in the 90s: the one family photo roll - 24 shots for the whole trip, and waiting a week to see them",
@@ -302,7 +302,8 @@
     "Life Lessons": "Arjun (12, Indian boy, short black hair, determined eyes, white T-shirt, grey track pants, worn-out running shoes) and his coach Mr. Shetty (about 55, bald, grey moustache, navy tracksuit, whistle)",
     "Nagu Nagu Mane": "the Raghu family of Mysuru: Appa Raghu (about 40, slim, short black hair greying at the sides, thin moustache, light-blue shirt), Amma Latha (about 38, long black braid with jasmine flowers, green cotton saree, small red bindi), Chintu (8, round face, messy black hair, red sweater, navy shorts) and Ajji (about 70, silver bun, green silk saree with gold border)",
     "Aa Dinagalu (90s Kids)": "Appa Raghu today (about 40, slim, short black hair greying at the sides, thin moustache, light-blue shirt) and young Raghu in the 1990s (10 years old, oiled side-parted black hair, white school shirt with a navy tie and navy half-pants, steel lunch box, cloth school bag), with Ajji younger (about 45, long black braid, cotton saree) when needed",
-    "Back in the 90s": "Dad Mike today (about 40, curly brown hair, thick-rimmed glasses, green flannel shirt) and young Mike in the 1990s (10 years old, curly brown hair, big round glasses, oversized striped T-shirt, denim jacket, sneakers, a yellow Walkman with headphones)"
+    "Back in the 90s": "Dad Mike today (about 40, curly brown hair, thick-rimmed glasses, green flannel shirt) and young Mike in the 1990s (10 years old, curly brown hair, big round glasses, oversized striped T-shirt, denim jacket, sneakers, a yellow Walkman with headphones)",
+    "Wild Hearts": "any cute baby animal hero with huge expressive eyes and soft fur, plus its parent or an unlikely big friend; Pixar-quality 3D, realistic fur, cinematic golden light"
   },
   "flow_clip_dialogue": true,
   "flow_week_plan": {
@@ -332,9 +333,9 @@
       "MORAL: a short story that explains one famous Bhagavad Gita verse (with chapter:verse) or a Panchatantra-style lesson"
     ],
     "5": [
-      "usa",
-      "Did You Know?",
-      "LEARN: a fun story that teaches one TRUE science / space / animal / human-body fact"
+      "both",
+      "Wild Hearts",
+      "EMOTION: WORDLESS animal film (no speech at all) - a cute baby animal in danger, a brave parent or unlikely friend saves it, tears to joy - emotional music and animal sounds only, works in every country"
     ],
     "6": [
       "india",
