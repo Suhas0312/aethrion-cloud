@@ -2519,13 +2519,14 @@ GEMINI_TTS_VOICE = {"kannada": "Kore", "hindi": "Kore", "tamil": "Kore", "telugu
 _TTS_OFF = [False]
 
 
-def gemini_tts(cfg, text, lang_key, out_mp3):
-    """Natural, expressive storyteller voice from Gemini (free tier). Returns True if it worked."""
+def gemini_tts(cfg, text, lang_key, out_mp3, voice=None, style=None):
+    """Natural, expressive storyteller voice from Gemini (free tier). Returns True if it worked.
+    voice / style: optional character voice (e.g. 'Gacrux', 'Say this as a loving grandmother: ')."""
     if _TTS_OFF[0] or not cfg.get("gemini_tts", True):
         return False
     lab = LANGS.get(lang_key, {}).get("label", "English")
-    style = (f"Read this in {lab} like a warm, lively storyteller for a kids' cartoon - clear, expressive, "
-             f"natural speed, a little excited: ")
+    style = style or (f"Read this in {lab} like a warm, lively storyteller for a kids' cartoon - clear, expressive, "
+                      f"natural speed, a little excited: ")
     for key in key_list(cfg, "gemini_api_key"):
         models = []
         try:
@@ -2537,7 +2538,7 @@ def gemini_tts(cfg, text, lang_key, out_mp3):
         for model in (models or ["gemini-2.5-flash-preview-tts"])[:3]:
             body = {"contents": [{"parts": [{"text": style + text}]}],
                     "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {
-                        "prebuiltVoiceConfig": {"voiceName": cfg.get("gemini_tts_voice", {}).get(lang_key)
+                        "prebuiltVoiceConfig": {"voiceName": voice or cfg.get("gemini_tts_voice", {}).get(lang_key)
                                                 or GEMINI_TTS_VOICE.get(lang_key, "Kore")}}}}}
             try:
                 d = http_json(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",

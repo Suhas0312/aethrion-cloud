@@ -33,7 +33,9 @@ def make_music(mood, seconds, out):
     while t < seconds:
         chord = chords[int(t // (step * 6)) % len(chords)]
         n = chord[pattern[k % len(pattern)]]
-        ins += ["-f", "lavfi", "-i", f"sine=f={NOTE[n]}:d={length:.2f}"]
+        f0 = NOTE[n]                                   # soft piano-like tone: harmonics + natural decay
+        ins += ["-f", "lavfi", "-i", f"aevalsrc='(sin(2*PI*{f0}*t)+0.45*sin(4*PI*{f0}*t)+0.18*sin(6*PI*{f0}*t)"
+                                      f"+0.08*sin(8*PI*{f0}*t))*exp(-2.6*t)*0.6':s=44100:d={length + 0.6:.2f}"]
         parts.append((len(parts), t))
         t += step
         k += 1
@@ -50,7 +52,7 @@ def make_music(mood, seconds, out):
         if len(p) == 3:
             fl.append(f"[{i}:a]afade=t=in:d=0.8,afade=t=out:st={step * 6 - 0.2:.2f}:d=1.2,volume=0.5,adelay={d}|{d}[a{i}]")
         else:
-            fl.append(f"[{i}:a]afade=t=in:d=0.01,afade=t=out:st=0.05:d={length - 0.05:.2f},adelay={d}|{d}[a{i}]")
+            fl.append(f"[{i}:a]afade=t=in:d=0.005,adelay={d}|{d}[a{i}]")
     fl.append("".join(f"[a{p[0]}]" for p in parts) + f"amix=inputs={len(parts)}:normalize=0,volume={vol},"
               f"aecho=0.8:0.7:60|180:0.35|0.2,lowpass=f=4500,afade=t=out:st={max(1, seconds - 2):.2f}:d=2,"
               f"atrim=0:{seconds:.2f},aformat=channel_layouts=stereo:sample_rates=44100[m]")
@@ -59,8 +61,30 @@ def make_music(mood, seconds, out):
     return out
 
 
-def quote_prompt(lang_label, mood, avoid, audience):
+CHARACTERS = {   # who says the quote -> fits the mood (the voice matches the character)
+    "love": ["a young man to his love", "a young woman to her love", "a husband after 30 years of marriage"],
+    "life": ["a wise grandfather", "a grandmother", "an old teacher"],
+    "motivation": ["a strict but loving father", "a coach", "an older brother"],
+    "funny": ["a naughty little boy", "a cheeky little girl", "a funny grandmother", "a lazy best friend"],
+    "friendship": ["a best friend (boy)", "a best friend (girl)"],
+    "emotional": ["a mother", "a father", "a daughter who moved to the city"],
+    "family": ["a mother", "a grandmother", "a father"],
+    "hope": ["a little girl", "a grandmother", "a young man"],
+    "self-respect": ["a strong young woman", "a calm father"],
+    "childhood memories": ["a 90s kid now grown up", "a little boy", "a grandfather"]}
+
+# Gemini voices: (female?, age) -> voice name
+VOICES = {("f", "child"): "Leda", ("m", "child"): "Fenrir", ("f", "young"): "Aoede", ("m", "young"): "Achird",
+          ("f", "adult"): "Sulafat", ("m", "adult"): "Orus", ("f", "old"): "Gacrux", ("m", "old"): "Algenib"}
+EDGE = {"kannada": {"f": "kn-IN-SapnaNeural", "m": "kn-IN-GaganNeural"},
+        "english": {"f": "en-US-AvaNeural", "m": "en-US-AndrewNeural"},
+        "hindi": {"f": "hi-IN-SwaraNeural", "m": "hi-IN-MadhurNeural"}}
+
+
+def quote_prompt(lang_label, mood, avoid, audience, who=""):
     return f"""Write ONE original short quote post for Instagram/YouTube Shorts about: {mood}.
+It is SPOKEN by a character: {who or 'a character that fits the mood'} - write it in that character's own voice
+(first person, natural, how that person really talks; it will be read aloud by a matching voice actor).
 Audience: {audience}. Language: {lang_label} only (natural, simple, how people really talk - native script).
 Rules: ORIGINAL words (never copy a famous quote, never name or attribute it to a real person), 8-22 words,
 2-4 short lines that hit the heart or make people smile, something people want to SHARE with a friend or
@@ -68,7 +92,11 @@ partner and SAVE. Funny ones must be gently funny and relatable. No hashtags ins
 Do not repeat these earlier quotes: {avoid}
 Return JSON only:
 {{"hook": "very short scroll-stopping top line in {lang_label}, max 6 words, NO emoji, using a proven hook formula: tag someone ('Send this to your best friend'), relatable ('Only 90s kids will understand'), challenge ('Read this twice'), question ('Who is your person?'), POV ('POV: your best friend at 2 AM')",
- "lines": ["line 1", "line 2", "..."], "title": "{lang_label} title, max 45 chars, 1 emoji",
+ "lines": ["line 1", "line 2", "..."],
+ "speaker": {{"name": "short label shown on screen in {lang_label}, e.g. the relation like grandmother / best friend",
+             "gender": "f or m", "age": "child, young, adult or old",
+             "tone": "how to say it in English, e.g. 'softly, with a smile, like remembering old days'"}},
+ "title": "{lang_label} title, max 45 chars, 1 emoji",
  "title_en": "English title", "bg_query": "2-4 English words for a calm, beautiful vertical stock video background
  that matches the mood (e.g. 'sunset ocean waves', 'rain window night', 'friends walking beach')",
  "comment_question": "short question in {lang_label} that makes people comment",
@@ -83,7 +111,21 @@ ACCENT = {"love": ((255, 107, 154), "0x3a0f2e", "0xff6b9a"), "life": ((255, 200,
           "childhood memories": ((155, 225, 93), "0x1f2a12", "0xd9a441")}
 
 
-def render_text_png(g, lines, lang_key, W, H, out, brand, mood="life", hook=""):
+def make_particles(W, H, acc, out, n=70):
+    """Soft glowing bokeh dots (transparent) that float upward over the video."""
+    from PIL import Image, ImageDraw, ImageFilter
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    rnd = random.Random(7)
+    for _ in range(n):
+        x, y, r = rnd.randint(0, W), rnd.randint(0, H), rnd.choice([3, 4, 5, 7, 10, 14])
+        col = acc if rnd.random() < 0.6 else (255, 255, 255)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=col + (rnd.randint(90, 200),))
+    img.filter(ImageFilter.GaussianBlur(2.2)).save(out)
+    return out
+
+
+def render_text_png(g, lines, lang_key, W, H, out, brand, mood="life", hook="", speaker=""):
     """Attractive quote card: glass panel, big quote marks, accent colour on the last line, thin ornaments."""
     g._preload_text_libs()
     from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
@@ -153,6 +195,17 @@ def render_text_png(g, lines, lang_key, W, H, out, brand, mood="life", hook=""):
         d.rounded_rectangle(((W - hw) // 2 - 34, hy - 18, (W + hw) // 2 + 34, hy + hs + 26), radius=60,
                             fill=acc + (235,))
         d.text(((W - hw) // 2, hy), hook, font=hf, fill=(20, 20, 30, 255))
+    # who is speaking (small name tag under the card, e.g. "- Ajji")
+    speaker = re.sub(r"[^\w\s.'\-\u0C80-\u0CFF\u0900-\u097F]", "", speaker).strip()[:28]
+    if speaker:
+        sfont = font_file if re.search(r"[\u0C80-\u0CFF\u0900-\u097F]", speaker) else latin
+        sf = ImageFont.truetype(str(sfont), int(W * 0.042), layout_engine=layout)
+        label = "\u2014 " + speaker
+        sw = d.textlength(label, font=sf)
+        sy = box[3] + int(H * 0.025)
+        d.rounded_rectangle(((W - sw) // 2 - 30, sy - 12, (W + sw) // 2 + 30, sy + int(W * 0.042) + 24),
+                            radius=50, fill=(0, 0, 0, 150), outline=acc + (230,), width=3)
+        d.text(((W - sw) // 2, sy), label, font=sf, fill=acc + (255,))
     # each text row is its own transparent layer, so the lines can appear one by one
     row_files = []
     y = top
@@ -200,10 +253,11 @@ def make_quote_video(g, cfg, state, lang_key):
     audience = ("Indian (Kannada-speaking) families and young people" if india else
                 "American young adults and families")
     avoid = "; ".join((state.get("quotes") or [])[-30:]) or "(none)"
+    who = random.choice(CHARACTERS.get(mood, CHARACTERS["life"]))
     q = None
     for _ in range(3):
         try:
-            t = g.gemini_text(cfg, quote_prompt(lang["label"], mood, avoid, audience))
+            t = g.gemini_text(cfg, quote_prompt(lang["label"], mood, avoid, audience, who))
             t = re.sub(r"^```(?:json)?|```$", "", (t or "").strip()).strip()
             q = json.loads(re.search(r"\{.*\}", t, re.S).group(0))
             if q.get("lines") and not any(g.wrong_script(x, lang_key) for x in q["lines"]):
@@ -221,9 +275,28 @@ def make_quote_video(g, cfg, state, lang_key):
         d.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="quote_") as tmp:
         tmp = Path(tmp)
-        words = sum(len(x.split()) for x in q["lines"])
-        read = max(9.0, min(15.0, 4.5 + words * 0.5))
-        # spoken follow line at the end (voice only)
+        sp = q.get("speaker") or {}
+        sex = "f" if str(sp.get("gender", "")).lower().startswith("f") else "m"
+        age = str(sp.get("age", "adult")).lower()
+        age = next((a for a in ("child", "young", "old") if a in age), "adult")
+        # 1) the character SAYS the quote (Gemini voice that matches the character, else a free neural voice)
+        said = tmp / "said.mp3"
+        spoken = " ... ".join(x.strip() for x in q["lines"])
+        style = (f"Say this in {lang['label']} as {who}, {sp.get('tone') or 'with real feeling'}. "
+                 f"Natural, emotional, unhurried, small pauses between lines: ")
+        ok = False
+        try:
+            ok = g.gemini_tts(cfg, spoken, lang_key, said, voice=VOICES[(sex, age)], style=style)
+        except Exception:
+            ok = False
+        if not ok:
+            ev = EDGE.get(lang_key, EDGE["english"])[sex]
+            g.make_voice(spoken, ev, said)
+        g.log(f"[quote] voice: {who} ({'Gemini ' + VOICES[(sex, age)] if ok else 'neural'})")
+        say_s = g.media_duration(said)
+        lead = 1.2                                   # music + card first, then the character speaks
+        read = max(8.0, lead + say_s + 1.6)
+        # 2) spoken follow line at the end (voice only)
         cta = tmp / "cta.mp3"
         o_text = g.OUTRO.get(lang_key, g.OUTRO["english"])
         try:
@@ -235,12 +308,14 @@ def make_quote_video(g, cfg, state, lang_key):
         cta_s = g.media_duration(cta)
         total = read + cta_s + 0.6
         make_music(mood, total, tmp / "music.mp3")
+        make_particles(W, H, ACCENT.get(mood, ACCENT["life"])[0], tmp / "sparkle.png")
         bg = None
         try:
             bg = g.pexels_clip(cfg, q.get("bg_query") or mood, tmp / "bg.mp4")
         except Exception as e:
             g.log(f"   background search failed: {str(e)[:80]}")
-        _, rows = render_text_png(g, q["lines"], lang_key, W, H, tmp / "text.png", f"@{brand}", mood, q.get("hook", ""))
+        _, rows = render_text_png(g, q["lines"], lang_key, W, H, tmp / "text.png", f"@{brand}", mood, q.get("hook", ""),
+                                  speaker=str(sp.get("name") or "").strip())
         c1, c2 = ACCENT.get(mood, ACCENT["life"])[1:]
         if bg:      # real moving background: slow drift-zoom, cinematic grade, vignette
             vin = ["-stream_loop", "-1", "-i", str(bg)]
@@ -250,18 +325,35 @@ def make_quote_video(g, cfg, state, lang_key):
         else:       # no stock video found: slowly moving colour gradient in the mood's colours
             vin = ["-f", "lavfi", "-i", f"gradients=s={W}x{H}:c0={c1}:c1={c2}:x0=0:y0=0:x1={W}:y1={H}:speed=0.008:r={g.FPS}"]
             vbg = "[0:v]vignette=PI/4,format=yuv420p[bg]"
-        gap = min(1.1, max(0.5, (read - 3.0) / max(1, len(rows))))
-        chain, last = f"{vbg};[1:v]format=rgba,fade=t=in:st=0.1:d=0.6:alpha=1[card];[bg][card]overlay=0:0[b0]", "b0"
-        for k in range(len(rows)):              # lines appear one by one (keeps people watching)
-            chain += (f";[{4 + k}:v]format=rgba,fade=t=in:st={0.7 + k * gap:.2f}:d=0.5:alpha=1[r{k}];"
+        # lines appear in step with the voice; sparkles float up; a voice wave pulses while the character talks
+        gap = say_s / max(1, len(rows))
+        n0 = 6 + len(rows)
+        acc_hex = "0x%02x%02x%02x" % ACCENT.get(mood, ACCENT["life"])[0]
+        chain = (f"{vbg};[1:v]format=rgba,fade=t=in:st=0.1:d=0.6:alpha=1"
+                 f"[card];[bg][card]overlay=0:0[b0]")
+        last = "b0"
+        for k in range(len(rows)):
+            chain += (f";[{6 + k}:v]format=rgba,fade=t=in:st={lead + k * gap:.2f}:d=0.45:alpha=1[r{k}];"
                       f"[{last}][r{k}]overlay=0:0[b{k + 1}]")
             last = f"b{k + 1}"
-        graph = (f"{chain};[{last}]null[v];"
+        chain += (f";[{n0}:v]format=rgba,colorchannelmixer=aa=0.55[sp];"
+                  f"[{last}][sp]overlay=x=0:y='-mod(t*38\\,{H})'[bs0];"
+                  f"[{n0 + 1}:v]format=rgba,colorchannelmixer=aa=0.55[sp2];"
+                  f"[bs0][sp2]overlay=x=0:y='{H}-mod(t*38\\,{H})'[bs]")
+        chain += (f";[4:a]adelay={int(lead * 1000)}|{int(lead * 1000)},apad,atrim=0:{total:.2f},asplit=2[sayA][sayW];"
+                  f"[sayW]showwaves=s={int(W * 0.42)}x{int(H * 0.035)}:mode=cline:colors={acc_hex}:rate={g.FPS},"
+                  f"format=rgba,colorkey=black:0.1:0.1[wave];"
+                  f"[bs][wave]overlay=x=(W-w)/2:y={int(H * 0.785)}:shortest=1[v0]")
+        graph = (f"{chain};[v0]fade=t=out:st={total - 0.5:.2f}:d=0.5[v];"
                  f"[3:a]adelay={int(read * 1000)}|{int(read * 1000)},volume=1.5,apad[c];"
-                 f"[2:a]volume='if(lt(t,{read:.2f}),1.0,0.45)':eval=frame[m];[m][c]amix=inputs=2:duration=first:normalize=0,"
-                 f"loudnorm=I=-14:TP=-1.5[a]")
+                 f"[sayA]volume=1.35[s];"
+                 f"[2:a]volume='if(between(t,{lead - 0.2:.2f},{lead + say_s + 0.3:.2f})+gte(t,{read:.2f}),0.32,1.0)'"
+                 f":eval=frame[m];[m][s][c]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]")
         g.run(["ffmpeg", "-y", "-v", "error"] + vin + ["-loop", "1", "-i", str(tmp / "text.png"),
-              "-i", str(tmp / "music.mp3"), "-i", str(cta)] + sum([["-loop", "1", "-i", str(r)] for r in rows], []) + [
+              "-i", str(tmp / "music.mp3"), "-i", str(cta), "-i", str(said),
+              "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+              + sum([["-loop", "1", "-i", str(r)] for r in rows], [])
+              + ["-loop", "1", "-i", str(tmp / "sparkle.png"), "-loop", "1", "-i", str(tmp / "sparkle.png")] + [
               "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
               "-t", f"{total:.2f}", "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-maxrate", "12M",
               "-bufsize", "24M", "-pix_fmt", "yuv420p", "-r", str(g.FPS), "-c:a", "aac", "-b:a", "192k",
