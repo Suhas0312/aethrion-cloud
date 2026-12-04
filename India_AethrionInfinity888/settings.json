@@ -365,5 +365,11 @@
   "quote_langs": [
     "kannada"
   ],
-  "quotes_per_run": 2
+  "quotes_per_run": 2,
+  "documentary": true,
+  "documentary_days": [
+    "Wed",
+    "Sun"
+  ],
+  "doc_voice": "Charon"
 }

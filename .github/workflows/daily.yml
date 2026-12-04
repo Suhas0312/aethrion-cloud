@@ -141,6 +141,8 @@ jobs:
         continue-on-error: true
         env:
           META_JSON: ${{ secrets.META_JSON }}
+          AETHRION_VEO: /home/runner/gdrive/AethrionVeoClips
+          AETHRION_POSTING: /home/runner/gdrive/${{ steps.ch.outputs.out }}
         run: |
           set -o pipefail
           python3 Engine/meta_post.py ${{ steps.ch.outputs.ch }} "$RUNNER_TEMP/out" 2>&1 | tee -a "$RUNNER_TEMP/run.log"
@@ -151,6 +153,9 @@ jobs:
         run: |
           [ -f "$RUNNER_TEMP/run.log" ] && rclone copyto "$RUNNER_TEMP/run.log" \
             "gdrive:Aethrion_Archive/_run_logs/$(date +%Y-%m-%d_%H%M)_${{ steps.ch.outputs.ch }}.txt" || true
+          # second copy where Claude's Drive connector can read it
+          [ -f "$RUNNER_TEMP/run.log" ] && rclone copyto "$RUNNER_TEMP/run.log" \
+            "gdrive:AethrionVeoClips/_run_logs/$(date +%Y-%m-%d_%H%M)_${{ steps.ch.outputs.ch }}.txt" || true
 
       - name: Finish Drive writes
         if: always()

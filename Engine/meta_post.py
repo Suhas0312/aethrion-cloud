@@ -62,7 +62,10 @@ def ig_copy(video, safe=False):
     capped bitrate, clean timestamps, no edit lists / extra tracks (big stitched Gemini videos failed before)."""
     import subprocess
     W, H, rate, buf = (720, 1280, "3500k", "7M") if safe else (1080, 1920, "6M", "12M")
-    out = video.with_name(video.stem + ("_igsafe" if safe else "_ig") + ".mp4.tmp")
+    import hashlib
+    import tempfile
+    tag = hashlib.md5(str(video).encode()).hexdigest()[:10]   # never write next to the source (Drive folders!)
+    out = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / f"ig_{tag}{'_safe' if safe else ''}.mp4"
     if not out.exists():
         vf = (f"scale={W}:{H}:force_original_aspect_ratio=decrease:flags=lanczos,"
               f"pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps=30,format=yuv420p")
@@ -129,6 +132,92 @@ def ig_reel(ig_id, token, video, caption, safe=False):
     return ig_wait_publish(ig_id, token, cid)
 
 
+def retry_dir(ch):
+    """Drive folder where Instagram posts that failed wait for the next run (AethrionVeoClips/_ig_retry/<ch>)."""
+    base = os.environ.get("AETHRION_VEO") or str(Path.home() / "gdrive" / "AethrionVeoClips")
+    d = Path(base) / "_ig_retry" / ch
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+    except Exception:
+        return None
+
+
+def park_for_retry(ch, video, caption):
+    import shutil
+    d = retry_dir(ch)
+    if not d:
+        return
+    try:
+        src = ig_copy(video, safe=True)
+        shutil.copyfile(src, d / f"{video.stem}.mp4")
+        (d / f"{video.stem}.txt").write_text(caption, encoding="utf-8")
+        print(f"[meta] Instagram: saved '{video.stem[:50]}' to retry in the next run")
+    except Exception as e:
+        print(f"[meta] could not save for retry: {str(e)[:150]}")
+
+
+def retry_parked(ch, ig_id, token):
+    """Earlier Instagram failures get another chance (up to 2 per run, max 3 runs each)."""
+    d = retry_dir(ch)
+    if not d or not ig_id:
+        return
+    for v in sorted(d.glob("*.mp4"))[:2]:
+        cap_f, cnt_f = v.with_suffix(".txt"), v.with_suffix(".tries")
+        tries = int(cnt_f.read_text()) if cnt_f.exists() else 0
+        cap = cap_f.read_text(encoding="utf-8") if cap_f.exists() else v.stem
+        try:
+            pid = ig_reel(ig_id, token, v, cap, safe=True)
+            print(f"[meta] Instagram reel posted (retry from earlier run): {v.stem[:60]} (id {pid})")
+            for f in (v, cap_f, cnt_f):
+                f.unlink(missing_ok=True)
+        except Exception as e:
+            print(f"[meta] Instagram retry {tries + 1}/3 failed for {v.stem[:40]}: {str(e)[:300]}")
+            if tries + 1 >= 3:
+                for f in (v, cap_f, cnt_f):
+                    f.unlink(missing_ok=True)
+            else:
+                cnt_f.write_text(str(tries + 1))
+
+
+def backfill(ch, ig_id, token):
+    """Posts to Instagram older story videos that only reached YouTube/Facebook (list in ig_backfill.json)."""
+    d, posting = retry_dir(ch), os.environ.get("AETHRION_POSTING")
+    if not d or not ig_id or not posting:
+        return
+    try:
+        wanted = json.loads((HERE / "ig_backfill.json").read_text(encoding="utf-8")).get(ch) or []
+    except Exception:
+        return
+    done_f = d / "backfilled.txt"
+    done = set(done_f.read_text(encoding="utf-8").splitlines()) if done_f.exists() else set()
+    for w in wanted:
+        if w in done:
+            continue
+        hits = sorted(Path(posting).glob(f"{w}*.mp4"))
+        if not hits:
+            print(f"[meta] backfill: '{w}' not found in the posting folder")
+            continue
+        v = hits[0]
+        cap = v.stem
+        for cf in (Path(posting).parent / "Aethrion_post_captions" / f"{v.stem}.txt",):
+            if cf.exists():
+                cap = cf.read_text(encoding="utf-8")[:2100]
+        try:
+            pid = ig_reel(ig_id, token, v, cap, safe=False)
+        except Exception as e:
+            print(f"[meta] backfill 1080p failed ({str(e)[:200]}) - trying 720p")
+            try:
+                pid = ig_reel(ig_id, token, v, cap, safe=True)
+            except Exception as e2:
+                print(f"[meta] backfill failed for {w}: {str(e2)[:300]}")
+                return
+        print(f"[meta] Instagram reel posted (older story): {v.stem[:60]} (id {pid})")
+        with open(done_f, "a", encoding="utf-8") as f:
+            f.write(w + "\n")
+        return                                     # one older story per run
+
+
 def main():
     ch, folder = sys.argv[1], Path(sys.argv[2])
     cfg = json.loads(os.environ.get("META_JSON") or "{}").get("pages", {})
@@ -138,6 +227,11 @@ def main():
         return
     vids = sorted(folder.glob("*.mp4"))
     fails, errors = 0, []
+    try:
+        retry_parked(ch, page.get("ig_id"), page["token"])
+        backfill(ch, page.get("ig_id"), page["token"])
+    except Exception as e:
+        print(f"[meta] retry queue: {str(e)[:150]}")
     if not page.get("ig_id"):
         errors.append("Instagram account is not linked to the page in META_JSON - re-run META_SETUP.command")
     for v in vids:
@@ -172,6 +266,8 @@ def main():
                 except Exception as e:
                     print(f"[meta] Instagram plan B failed: {str(e)[:400]}")
                     errors.append(f"Instagram plan B: {str(e)[:200]}")
+            if not ok and name == "Instagram":
+                park_for_retry(ch, v, cap)
             if not ok:
                 fails += 1
     if errors and fails:

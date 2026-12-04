@@ -2146,7 +2146,7 @@ def find_veo_job(cfg):
     if not base:
         return None, []
     need = int(cfg.get("veo_full_min_clips", 3))
-    for d in sorted([d for d in base.iterdir() if d.is_dir() and d.name != "used"
+    for d in sorted([d for d in base.iterdir() if d.is_dir() and d.name != "used" and not d.name.startswith("_")
                      and not (d / "POSTED.txt").exists() and not (d / f"DONE_{cfg.get('_ch')}.txt").exists()],
                     key=lambda d: d.name.lower()):
         m = re.search(r" - Part (\d+)", d.name)
@@ -3023,6 +3023,17 @@ def make_auto_video(cfg, state, lang_key):
                     first = first or r
                 except Exception as e:
                     log(f"   quote post {k + 1} skipped: {str(e)[:120]}")
+            # cinematic documentary Short on the chosen weekdays (default Wed + Sun), Kannada India / English USA
+            days = cfg.get("documentary_days", ["Wed", "Sun"])
+            today = (datetime.utcnow() + timedelta(hours=5, minutes=30))
+            if (today.strftime("%a") in days and state.get("last_documentary") != today.strftime("%Y-%m-%d")
+                    and cfg.get("documentary", True)):
+                try:
+                    import documentary
+                    r = documentary.make_documentary(sys.modules[__name__], cfg, state, lang_key)
+                    first = first or r
+                except Exception as e:
+                    log(f"   documentary skipped: {str(e)[:150]}")
             if first:
                 return first
             raise RuntimeError("no quote post could be made")
