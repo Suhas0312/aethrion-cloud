@@ -1,5 +1,5 @@
 {
-  "next_flow_index": 10,
+  "next_flow_index": 11,
   "flow_topics": [
     "A cute golden puppy chases a giant shadow monster into a mystery room, only to find a heartwarming surprise.",
     "A brave tiny puppy confronts a terrifying giant shadow monster, discovering a tiny kitten and an unexpected family moment.",
@@ -10,25 +10,28 @@
     "Chintu, Amma, and Ajji try to hide a giant birthday cake surprise for Appa with funny flour chaos and a sweet ending.",
     "Ajji teaches Chintu Bhagavad Gita 2.47 to overcome exam stress by focusing on effort rather than marks.",
     "Professor Pip and Zoe explore the science of condensation and why we see our breath on cold winter mornings.",
-    "Evening power cut leads to lantern homework and grandma's ghost stories"
+    "Evening power cut leads to lantern homework and grandma's ghost stories",
+    "Appa Raghu remembers a leaking ink pen disaster in 1990s Mysuru, shared lunch boxes on the school bench, and his teacher's heartwarming surprise."
   ],
   "flow_lang_index": 2,
-  "flow_seq": 8,
+  "flow_seq": 9,
   "lang_week_anchor": "2026-11-23",
   "topics": [
     "The incredible depth and hidden world of the ocean.",
     "Hidden waterfalls of Karnataka",
     "Grandma holds court to find who ate the last ladoo, but judge Grandpa turns out to be the thief."
   ],
-  "next_theme_index": 6,
-  "last_success": "2026-12-03T18:48:09",
+  "next_theme_index": 7,
+  "last_success": "2026-12-04T18:34:41",
   "next_quote_lang": 1,
-  "next_quote_mood": 6,
+  "next_quote_mood": 8,
   "quotes": [
     "ನಮ್ಮ ಎಲ್ಲಾ ಹುಚ್ಚಾಟಗಳನ್ನ ಸಹಿಸಿಕೊಂಡು, ಕೊನೆಗೆ 'ನೀನೇ ನನ್ನ ಪ್ರಪಂಚ' ಅನ್ನೋ ಒಬ್ಬರು ಸಿಕ್ಕರೆ, ಬದುಕು ಎಷ್ಟು ಚಂದ ಅಲ್ವಾ!",
     "ಫಲ ಸಿಗಲು ಸ್ವಲ್ಪ ತಡವಾಗಬಹುದು, ಆದ್ರೆ ನಿನ್ನ ಪ್ರಾಮಾಣಿಕ ಪ್ರಯತ್ನ ಯಾವತ್ತೂ ವೇಸ್ಟ್ ಆಗಲ್ಲ, ನೆನಪಿರಲಿ!",
     "Saying 'I am not hungry' to Mom, and then eating two full plates is my daily life story!",
-    "ಲೋ ಮಚ್ಚಾ, ನಿಂಗೆ ಏನೇ ಕಷ್ಟ ಬಂದ್ರೂ ಒಂದ್ ಫೋನ್ ಮಾಡು. ಪ್ರಪಂಚನೇ ಎದುರಾದ್ರೂ, ನಿನ್ನ ಜೊತೆ ನಿಲ್ಲೋಕೆ ನಾನು ಇರ್ತೀನಿ!"
+    "ಲೋ ಮಚ್ಚಾ, ನಿಂಗೆ ಏನೇ ಕಷ್ಟ ಬಂದ್ರೂ ಒಂದ್ ಫೋನ್ ಮಾಡು. ಪ್ರಪಂಚನೇ ಎದುರಾದ್ರೂ, ನಿನ್ನ ಜೊತೆ ನಿಲ್ಲೋಕೆ ನಾನು ಇರ್ತೀನಿ!",
+    "ಎಷ್ಟೇ ದೊಡ್ಡವ್ರಾದ್ರೂ ನಂಗೆ ನೀವು ಚಿಕ್ಕ ಮಕ್ಕಳೇ, ನೀವ್ ಎಲ್ಲಿದ್ರೂ ಖುಷಿಯಾಗಿರಿ, ನಿಮ್ಮ ನಗುವೇ ಈ ಅಜ್ಜಿಗೆ ದೊಡ್ಡ ಆಸ್ತಿ ಕಣ್ರೋ!",
+    "ಕತ್ತಲಾಯ್ತು ಅಂತ ಬೇಜಾರ್ ಮಾಡ್ಕೋಬೇಡಿ... ಆಕಾಶದಲ್ಲಿ ನಕ್ಷತ್ರಗಳು ಕಾಣೋದೆ ಕತ್ತಲಲ್ಲಿ ಅಲ್ವಾ? ನಾಳೆ ಖಂಡಿತ ಬೆಳಕಾಗುತ್ತೆ!"
   ],
   "next_lang_index": 0
 }
