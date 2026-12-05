@@ -2200,9 +2200,20 @@ FLOW_HOWTO = """HOW TO DO IT (about 15-20 minutes)
 ONEPASTE_MARK = "=== GEMINI ONE-PASTE"
 
 
-def gemini_onepaste(title, prompts, sec=8, talk=True):
-    """One block to paste into the Gemini app ONCE: it makes clip 1, then the next clip each time you type 'next'."""
+def gemini_onepaste(title, prompts, sec=8, talk=True, lines=None, lang_label="Kannada"):
+    """One block to paste into the Gemini app ONCE: it makes clip 1, then the next clip each time you type 'next'.
+    Every clip carries its own spoken line in quotes (Veo only says what is written inside the clip text)."""
     n = len(prompts)
+    if talk and lines:
+        fixed = []
+        for k, p in enumerate(prompts):
+            line = str(lines[k]).strip() if k < len(lines) else ""
+            if line and line not in p:
+                p = re.sub(r"\s*No text on screen,? no subtitles\.?\s*$", "", p.strip())
+                p += (f' The character on screen says this line in {lang_label}, clearly and loudly with lip sync: '
+                      f'"{line}". No text on screen, no subtitles.')
+            fixed.append(p)
+        prompts = fixed
     head = (f"{ONEPASTE_MARK} (copy from the next line to the END line, paste into Gemini once) ===\n"
             f"You are my video maker for a {n}-clip animated story called \"{title}\".\n"
             f"Make the clips ONE AT A TIME with your video generator (Veo): vertical 9:16 portrait, about {sec} seconds each.\n"
@@ -2224,7 +2235,15 @@ VOICE_MARK = "VOICE-OVER (added automatically"
 
 
 def flow_script_text(title, title_en, lang_label, prompts, sec=8, extra="", voices=None, talk=False):
-    one = gemini_onepaste(title_en or title, prompts, sec, talk)
+    main = None
+    if voices:
+        main = voices.get(str(lang_label).lower()) or next((v for v in voices.values() if any(str(x).strip() for x in v)), None)
+    one = gemini_onepaste(title_en or title, prompts, sec, talk, lines=main, lang_label=lang_label)
+    if talk and main:                      # Flow single prompts get the same spoken lines
+        prompts = [p if (k >= len(main) or not str(main[k]).strip() or str(main[k]) in p) else
+                   re.sub(r"\s*No text on screen,? no subtitles\.?\s*$", "", p.strip()) +
+                   f' The character on screen says in {lang_label}, with lip sync: "{main[k]}". No text on screen, no subtitles.'
+                   for k, p in enumerate(prompts)]
     howto = (f"VIDEO: {title}   ({title_en})\nLanguage of the voice-over: {lang_label}\n{extra}\n"
              "EASIEST WAY - GEMINI APP (paste once):\n"
              "  1. Open gemini.google.com (or the Gemini app) -> new chat.\n"
@@ -2316,6 +2335,16 @@ Do NOT repeat these earlier videos: {avoid}
 {VIRAL_RULES}
 RULES:{part_rules}{one_rules}
 - Family friendly. The main character must be on screen from the very first second (no empty landscapes).
+- STORY LOGIC: one clear story a child can follow - who wants what, what goes wrong, how it is solved, how it
+  feels at the end. Every clip's ACTION must match its spoken line, said by a NAMED character on screen.
+  Each line moves the story forward; never repeat a line (one short callback at the end is fine only if it
+  adds meaning). The ending is an emotional payoff (laugh, warm tears or a smile), not a random new object.
+- CONSISTENCY: the same place and time of day in every clip unless the story moves on purpose. Lighting words
+  must match the time (night = moonlight, lantern / oil-lamp glow, soft blue shadows - NEVER "golden hour" at
+  night). Characters wear clothes that fit the scene (no school uniform at night at home).
+- ERA: 1990s / old-days stories use only things from that time (kerosene lantern, chimney lamp, transistor radio,
+  black-and-white TV, ink pen, slate, cycle) - no mobile phones, no LED or battery gadgets. Use simple
+  character names: "young Raghu", "Amma", "Ajji", "Appa" - never words like "younger" or "today" in a name.
 - Each clip prompt is in ENGLISH and FULLY self-contained (Veo does not remember other clips): start with
   "{style}, vertical 9:16 portrait, subjects centered." then describe EVERY character with the exact same look words
   each time (species/age, colours, clothes, special marks), the setting, ONE continuous action that fills
