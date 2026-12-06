@@ -1,5 +1,5 @@
 {
-  "next_flow_index": 12,
+  "next_flow_index": 13,
   "flow_topics": [
     "A cute golden puppy chases a giant shadow monster into a mystery room, only to find a heartwarming surprise.",
     "A brave tiny puppy confronts a terrifying giant shadow monster, discovering a tiny kitten and an unexpected family moment.",
@@ -12,20 +12,21 @@
     "Professor Pip and Zoe explore the science of condensation and why we see our breath on cold winter mornings.",
     "Evening power cut leads to lantern homework and grandma's ghost stories",
     "Appa Raghu remembers a leaking ink pen disaster in 1990s Mysuru, shared lunch boxes on the school bench, and his teacher's heartwarming surprise.",
-    "Back in the 90s dial-up internet chaos when picking up the landline phone ruined your download"
+    "Back in the 90s dial-up internet chaos when picking up the landline phone ruined your download",
+    "Pari and Gili explore the mysterious Stone Chariot of Hampi at sunrise"
   ],
   "flow_lang_index": 2,
-  "flow_seq": 10,
+  "flow_seq": 11,
   "lang_week_anchor": "2026-11-23",
   "topics": [
     "The incredible depth and hidden world of the ocean.",
     "Hidden waterfalls of Karnataka",
     "Grandma holds court to find who ate the last ladoo, but judge Grandpa turns out to be the thief."
   ],
-  "next_theme_index": 8,
-  "last_success": "2026-12-05T18:50:17",
+  "next_theme_index": 9,
+  "last_success": "2026-12-06T19:29:22",
   "next_quote_lang": 1,
-  "next_quote_mood": 10,
+  "next_quote_mood": 2,
   "quotes": [
     "ನಮ್ಮ ಎಲ್ಲಾ ಹುಚ್ಚಾಟಗಳನ್ನ ಸಹಿಸಿಕೊಂಡು, ಕೊನೆಗೆ 'ನೀನೇ ನನ್ನ ಪ್ರಪಂಚ' ಅನ್ನೋ ಒಬ್ಬರು ಸಿಕ್ಕರೆ, ಬದುಕು ಎಷ್ಟು ಚಂದ ಅಲ್ವಾ!",
     "ಫಲ ಸಿಗಲು ಸ್ವಲ್ಪ ತಡವಾಗಬಹುದು, ಆದ್ರೆ ನಿನ್ನ ಪ್ರಾಮಾಣಿಕ ಪ್ರಯತ್ನ ಯಾವತ್ತೂ ವೇಸ್ಟ್ ಆಗಲ್ಲ, ನೆನಪಿರಲಿ!",
@@ -34,7 +35,13 @@
     "ಎಷ್ಟೇ ದೊಡ್ಡವ್ರಾದ್ರೂ ನಂಗೆ ನೀವು ಚಿಕ್ಕ ಮಕ್ಕಳೇ, ನೀವ್ ಎಲ್ಲಿದ್ರೂ ಖುಷಿಯಾಗಿರಿ, ನಿಮ್ಮ ನಗುವೇ ಈ ಅಜ್ಜಿಗೆ ದೊಡ್ಡ ಆಸ್ತಿ ಕಣ್ರೋ!",
     "ಕತ್ತಲಾಯ್ತು ಅಂತ ಬೇಜಾರ್ ಮಾಡ್ಕೋಬೇಡಿ... ಆಕಾಶದಲ್ಲಿ ನಕ್ಷತ್ರಗಳು ಕಾಣೋದೆ ಕತ್ತಲಲ್ಲಿ ಅಲ್ವಾ? ನಾಳೆ ಖಂಡಿತ ಬೆಳಕಾಗುತ್ತೆ!",
     "ನಾನು ಪ್ರೀತಿಸೋಕು ರೆಡಿ, ಬಿಟ್ಟು ನಡೆಯೋಕು ರೆಡಿ. ನನ್ನ ಸ್ವಾಭಿಮಾನಕ್ಕಿಂತ ಹೆಚ್ಚಾಗಿ ನಂಗೆ ಈ ಜಗತ್ತಲ್ಲಿ ಯಾರೂ ದೊಡ್ಡವರಲ್ಲ!",
-    "ಜೇಬಲ್ಲಿ ಒಂದ್ ರೂಪಾಯಿ ಇಲ್ದೆ ಇದ್ರೂ, ನಾವ್ ರಾಜರ ತರ ಬಾಳ್ತಿದ್ವಿ ಕಣ್ರೋ. ಆ ಬಾಲ್ಯದ ದಿನಗಳೇ ಎಷ್ಟೊಂದು ಚಂದ ಅಲ್ವಾ!"
+    "ಜೇಬಲ್ಲಿ ಒಂದ್ ರೂಪಾಯಿ ಇಲ್ದೆ ಇದ್ರೂ, ನಾವ್ ರಾಜರ ತರ ಬಾಳ್ತಿದ್ವಿ ಕಣ್ರೋ. ಆ ಬಾಲ್ಯದ ದಿನಗಳೇ ಎಷ್ಟೊಂದು ಚಂದ ಅಲ್ವಾ!",
+    "ನಿನ್ನ ಜೊತೆ ಎಷ್ಟೇ ಜಗಳ ಆಡಿದ್ರೂ, ಒಂದ್ ನಿಮಿಷ ನಿನ್ನ ಮಾತು ಕೇಳಿಲ್ಲ ಅಂದ್ರೆ, ನಂಗೆ ಎಲ್ಲೂ ನೆಮ್ಮದಿನೇ ಸಿಗಲ್ಲ ಕಣೋ!",
+    "ನೋಡೋ ಮಗೂ, ಎಷ್ಟೇ ಓಟ ಓಡಿದ್ರೂ ಕೊನೆಗೆ ಜೊತೆ ಬರೋದು ನಾವ್ ಹಂಚಿದ ನಗು ಒಂದೇ... ಸ್ವಲ್ಪ ಸಮಾಧಾನದಿಂದ ಬಾಳು, ಬದುಕು ತುಂಬಾ ಚಂದ ಇದೆ!"
   ],
-  "next_lang_index": 0
+  "next_lang_index": 0,
+  "doc_done": [
+    "Hampi - the richest city of its time that fell in one day"
+  ],
+  "last_documentary": "2026-12-06"
 }
