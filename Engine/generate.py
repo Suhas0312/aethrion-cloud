@@ -2164,7 +2164,9 @@ def find_veo_job(cfg):
             total = 0
         nj = load_json(d / "narration.json", {}) if (d / "narration.json").exists() else {}
         allowed = (cfg.get("flow_story_langs") or {}).get(cfg.get("_ch") or "")
-        if allowed and nj.get("language") and nj["language"] not in allowed:   # e.g. USA posts only English stories
+        if not nj.get("language") and re.search(r"KANNADA|ಕನ್ನಡ", d.name, re.I):   # hand-made Kannada folder
+            nj["language"] = "kannada"
+        if allowed and nj.get("language") and nj["language"] not in allowed and not nj.get("wordless"):   # e.g. USA posts only English stories
             try:
                 (d / f"DONE_{cfg.get('_ch')}.txt").write_text("skipped: story language not for this channel", encoding="utf-8")
             except Exception:
@@ -2174,10 +2176,25 @@ def find_veo_job(cfg):
         want = len(nj.get("lines") or []) * float(nj.get("clip_seconds") or 8) * 0.9   # e.g. 6 clips x 8 s -> 43 s
         need = max(float(cfg.get("veo_full_min_seconds", 20)), want)
         idle_h = (time.time() - max(c.stat().st_mtime for c in clips)) / 3600 if clips else 0
-        if clips and (total >= need or (total >= float(cfg.get("veo_full_min_seconds", 20)) and idle_h > 36)):
+        n_lines = len(nj.get("lines") or [])
+        cs = float(nj.get("clip_seconds") or 8)
+        try:
+            merged = any(media_duration(c) > cs * 1.7 for c in clips)    # e.g. 40 s + 20 s uploads
+        except Exception:
+            merged = False
+        # separate 8 s clips: wait for ALL of them (5 longer clips can add up to "enough seconds" while clip 6
+        # is still being made -> a clip went missing in a posted video). Also wait 20 min after the last upload.
+        enough = total >= need and (merged or not n_lines or len(clips) >= n_lines)
+        settled = idle_h > 0.33
+        if clips and settled and (enough or (len(clips) >= 4 and total >= float(cfg.get("veo_full_min_seconds", 20))
+                                             and idle_h > 48)):
             return d, clips
+        if clips and not settled:
+            log(f"   {d.name[:50]}: clips were uploaded just now - waiting 20 minutes so none is missed")
+            continue
         if clips:
-            log(f"   {d.name[:50]}: {total:.0f}s of clips so far - waiting for the rest (about {need:.0f}s)")
+            log(f"   {d.name[:50]}: {len(clips)} clip(s), {total:.0f}s so far - waiting for the rest "
+                f"({n_lines or '?'} clips, about {need:.0f}s)")
     return None, take_veo_clips(cfg)
 
 
@@ -2226,7 +2243,9 @@ def gemini_onepaste(title, prompts, sec=8, talk=True, lines=None, lang_label="Ka
             + ("4. The characters MUST TALK: say the spoken line written in each clip, clearly and loudly, with lip sync.\n"
                "   Keep the music soft under the voices. No text, no subtitles and no logos on screen.\n" if talk else
                "4. No text, no subtitles, no logos and no talking in the videos (music and natural sounds are fine).\n") +
-            "5. Do not ask me questions and do not change the story - just make the clip.\n\n")
+            "5. Do not ask me questions and do not change the story - just make the clip.\n"
+            "6. This is a gentle, happy, family-friendly cartoon: every character is safe and cheerful, "
+            "children are always with caring family members.\n\n")
     clips = "\n\n".join(f"CLIP {k}:\n{p.strip()}" for k, p in enumerate(prompts, 1))
     return head + clips + f"\n=== END (now make CLIP 1 only) ===\n"
 
@@ -2339,6 +2358,11 @@ RULES:{part_rules}{one_rules}
   feels at the end. Every clip's ACTION must match its spoken line, said by a NAMED character on screen.
   Each line moves the story forward; never repeat a line (one short callback at the end is fine only if it
   adds meaning). The ending is an emotional payoff (laugh, warm tears or a smile), not a random new object.
+- GEMINI SAFETY (or Gemini refuses the clip): children are ALWAYS safe, happy and close to a caring adult.
+  Never: ghosts, horror, "spooky", "scary", fear, crying alone, darkness around a child, fire / matches /
+  candles / stoves near a child, water, heights (terraces, roofs, trees), roads, animals attacking, fights,
+  getting lost or hurt. Do not write a child's exact age - say "a cheerful little boy / girl". Mystery and
+  surprise are fine when they are funny or magical (a sparkle, a shadow puppet, a talking parrot).
 - CONSISTENCY: the same place and time of day in every clip unless the story moves on purpose. Lighting words
   must match the time (night = moonlight, lantern / oil-lamp glow, soft blue shadows - NEVER "golden hour" at
   night). Characters wear clothes that fit the scene (no school uniform at night at home).
@@ -2526,6 +2550,11 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
         except Exception as e:
             log(f"   (tracker skipped: {str(e)[:80]})")
         log(f"New Flow script ready in Google Drive: {base.name}/{d.name}")
+        if lang_key == "english" and cfg.get("flow_kannada_twin", True) and not cfg.get("_flow_wordless"):
+            try:                                      # same story, Kannada voices -> posts on the India channel
+                write_kannada_twin(cfg, base, state, p, s, n, sec, len(pending) + pn, tag)
+            except Exception as e:
+                log(f"   (Kannada version skipped: {str(e)[:120]})")
     state["next_flow_index"] = (i + 1) % len(themes)
     state.setdefault("flow_topics", []).append(s.get("topic_en") or s["parts"][0]["title"])
     total = len(s["parts"]) * n
@@ -2542,6 +2571,52 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
                                       f"{len(s['parts'])} folder(s), {total} clips ({total * sec} s). Make the clips "
                                       f"and drop each part's clips in its folder.", click=link)
     return first
+
+
+def write_kannada_twin(cfg, base, state, p, s, n, sec, due_offset, tag=""):
+    """Every English (USA) Gemini story also gets a Kannada copy folder: same scenes, Kannada spoken lines.
+    Make it in Gemini the same way - it posts on the India channel (Kannada only there)."""
+    cl = p["clips"][:n]
+    kn = [str(c.get("voice_kn") or "").strip() for c in cl]
+    if not all(kn) or any(wrong_script(x, "kannada") for x in kn):
+        raise RuntimeError("no clean Kannada lines in this script")
+    meta = {"title": p.get("title_en") or p["title"], "description": p.get("description_en") or "",
+            "comment_question": p.get("comment_question_en") or ""}
+    try:
+        t = gemini_text(cfg, "Translate these values into natural, simple spoken Kannada (Kannada script). Keep emojis. "
+                             "Return the same JSON keys only:\n" + json.dumps(meta, ensure_ascii=False))
+        km = json.loads(re.search(r"\{.*\}", t, re.S).group(0))
+        meta.update({k: v for k, v in km.items() if v and not wrong_script(v, "kannada")})
+    except Exception:
+        pass
+    prompts = []
+    for c, line in zip(cl, kn):
+        pr = re.sub(r'says in (?:American )?English([^:"]*):\s*"[^"]*"', lambda m: f'says in Kannada{m.group(1)}: "{line}"',
+                    c.get("prompt", ""))
+        prompts.append(pr)
+    nums = [int(m.group(1)) for x in base.iterdir() for m in [re.match(r"G(\d+) ", x.name)] if m]
+    seq = max([int(state.get("flow_seq", 0))] + nums) + 1
+    state["flow_seq"] = seq
+    due = (datetime.utcnow() + timedelta(hours=5, minutes=30)).date() + timedelta(days=due_offset)
+    title_en = re.sub(r"\s*\(?part\s*\d\)?", "", str(p.get("title_en") or p["title"]), flags=re.I).strip()
+    name = safe_filename(f"G{seq:02d} - make by {due.strftime('%d %b')} - {title_en} KANNADA")[:100] + tag + " [GEMINI]"
+    d = base / name
+    d.mkdir(exist_ok=True)
+    (d / "SCRIPT - read me.txt").write_text(flow_script_text(
+        meta["title"], title_en, "Kannada", prompts, sec,
+        "KANNADA VERSION of an English story - same scenes, the characters speak Kannada. Posts on the India channel.\n",
+        voices={"kannada": kn, "english": [c.get("voice_en") or c.get("voice", "") for c in cl]}, talk=True),
+        encoding="utf-8")
+    (d / "TITLE.txt").write_text(meta["title"], encoding="utf-8")
+    tags = [h for h in (s.get("hashtags") or []) if not re.search(r"usa|america", h, re.I)][:6] + ["#Kannada"]
+    save_json(d / "narration.json", {
+        "language": "kannada", "lines": kn, "voices": {"kannada": kn},
+        "title_en": p.get("title_en", ""), "description_en": p.get("description_en", ""),
+        "description": meta["description"], "hashtags": tags, "comment_question": meta["comment_question"],
+        "part": 1, "parts": 1, "clip_seconds": sec, "dialogue": True, "wordless": False,
+        "show": cfg.get("_flow_show", ""), "twin_of": title_en})
+    log(f"Kannada version ready in Google Drive: {base.name}/{d.name}")
+    return d
 
 
 GEMINI_TTS_VOICE = {"kannada": "Kore", "hindi": "Kore", "tamil": "Kore", "telugu": "Kore", "english": "Puck"}
@@ -2683,11 +2758,22 @@ def drop_extended_copies(clips):
         return clips
     keep = list(clips)
     try:
-        info = [(c, media_duration(c), _frame_at(c, 1.0)) for c in clips]
+        info = [(c, media_duration(c)) for c in clips]
         drop = set()
         for i in range(1, len(info)):
-            (pc, pd, pf), (cc, cd, cf) = info[i - 1], info[i], 
-            if pf and cf and len(pf) == len(cf) and cd > pd + 2 and _sim(pf, cf) > 0.92:
+            (pc, pd), (cc, cd) = info[i - 1], info[i]
+            if cd < pd + 2:
+                continue
+            # the WHOLE earlier clip must be repeated at the start of this one (3 moments: start, middle, end) -
+            # one similar first frame is not enough (same room / same characters look alike in every clip)
+            times = [min(1.0, pd / 4), pd / 2, max(0.5, pd - 0.6)]
+            ok = True
+            for t in times:
+                pf, cf = _frame_at(pc, t), _frame_at(cc, t)
+                if not (pf and cf and len(pf) == len(cf) and _sim(pf, cf) > 0.95):
+                    ok = False
+                    break
+            if ok:
                 drop.add(pc)
         if drop:
             log(f"   {len(drop)} clip(s) are already inside a longer clip (Gemini 'extend') - not repeated: "

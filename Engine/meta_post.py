@@ -9,6 +9,7 @@ Needs env META_JSON = {"pages": {"<page_id>": {"name": "...", "token": "<page to
 (written by META_SETUP.command on your Mac into a private GitHub secret).
 """
 import json
+import re
 import os
 import sys
 import time
@@ -226,6 +227,11 @@ def main():
         print(f"[meta] {ch}: page not connected yet - skipping Facebook/Instagram (Zapier still posts there)")
         return
     vids = sorted(folder.glob("*.mp4"))
+    if ch == "usa":                                       # never post Kannada/Hindi videos on the USA pages
+        bad = [v for v in vids if re.search(r"[\u0900-\u0DFF]", v.name)]
+        for v in bad:
+            print(f"[meta] USA: skipped non-English video {v.name[:50]}")
+        vids = [v for v in vids if v not in bad]
     fails, errors = 0, []
     try:
         retry_parked(ch, page.get("ig_id"), page["token"])

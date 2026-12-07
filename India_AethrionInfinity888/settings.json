@@ -267,11 +267,11 @@
     "2026-12-09": "Hampi at sunrise - the Stone Chariot of the Vijayanagara empire",
     "2026-12-10": "Appa tries to learn the new mobile phone from Chintu - and calls the whole family group by mistake",
     "2026-12-11": "Bhagavad Gita 6.5 - lift yourself up by your own mind",
-    "2026-12-12": "a tiny lost penguin chick in a snowstorm - a big grumpy walrus keeps it warm until mom returns",
+    "2026-12-12": "a tiny orange goldfish leaps out of its cracked bowl onto the kitchen floor - a brave little sparrow and the family's lazy cat team up to carry it in a cup of water to the garden pond, where it finds goldfish friends (funny, heart-warming, no danger lasts)",
     "2026-12-13": "Aa Dinagalu: summer holidays at Ajji's village - mango trees, well water, marbles and no TV at all",
     "2026-12-14": "Aa Dinagalu: the day the report card came home - hiding it, the signature drama, and Appa's unexpected reaction",
     "2026-12-15": "Back in the 90s: making a mixtape on a cassette and rewinding it with a pencil to save the batteries",
-    "2026-12-16": "Mysuru Palace glowing with tens of thousands of bulbs",
+    "2026-12-16": "Nagu Nagu Mane: Ajji vs Amma Mysore Pak contest - Chintu and Appa are the judges, the pak comes out rock hard and Appa needs a hammer; true fact at the end: Mysore Pak was first made in the Mysuru palace kitchen by Kakasura Madappa",
     "2026-12-17": "Ajji vs the new robot vacuum cleaner - who cleans the house better?",
     "2026-12-18": "Panchatantra: the clever rabbit and the proud lion",
     "2026-12-19": "a baby elephant stuck in a mud pit - the whole herd, and a little bird, work together to pull it out",
@@ -346,6 +346,9 @@
   "flow_story_langs": {
     "USA_AethrionFrontier": [
       "english"
+    ],
+    "India_AethrionInfinity888": [
+      "kannada"
     ]
   },
   "auto_style": "quote",
@@ -365,11 +368,30 @@
   "quote_langs": [
     "kannada"
   ],
-  "quotes_per_run": 2,
+  "quotes_per_run": 3,
   "documentary": true,
   "documentary_days": [
     "Wed",
     "Sun"
   ],
-  "doc_voice": "Charon"
+  "doc_voice": "Charon",
+  "flow_kannada_twin": true,
+  "quote_title_keyword": "Kannada Quotes",
+  "documentary_topics": [
+    "Karnataka's famous snacks - Mysore Pak, Dharwad Peda, Davangere Benne Dosa and their true stories",
+    "Hampi - the richest city of its time that fell in one day",
+    "Kittur Rani Chennamma - the queen who fought first",
+    "Sir M. Visvesvaraya and the KRS dam",
+    "The Mysore Palace fire of 1897 and the new palace",
+    "Belur and Halebidu - stone that looks like lace",
+    "Shravanabelagola - the giant statue on the hill",
+    "Tipu Sultan's rockets",
+    "Jog Falls and the Linganamakki dam",
+    "Badami cave temples",
+    "The story of Mysore Pak",
+    "Hoysala architecture",
+    "Kannada script - 1500 years old",
+    "Gol Gumbaz - the whispering dome",
+    "Onake Obavva - the woman with a pestle at Chitradurga fort"
+  ]
 }

@@ -164,11 +164,11 @@ def beat_clip(g, src, is_video, dur, k, look, lab, out):
         else:             # pull back
             z = f"zoompan=z='1.2-0.16*on/{n}':x='iw/2-(iw/zoom/2)':y='(ih-ih/zoom)*0.4'"
         v = f"[0:v]{big},{z}:d={n}:s={W}x{H}:fps={FPS},setsar=1"
-    v += (f",{grade},vignette=PI/4.2,noise=alls=7:allf=t,format=yuv420p[bg];"
+    v += (f",{grade},vignette=PI/4.2,noise=alls=3:allf=t,format=yuv420p[bg];"
           f"[1:v]format=rgba,fade=t=in:st=0.25:d=0.35:alpha=1[lb];[bg][lb]overlay=0:0,"
           f"fade=t=in:st=0:d=0.18[v]")
     g.run(["ffmpeg", "-y", "-v", "error"] + vin + ["-loop", "1", "-i", str(lab), "-filter_complex", v,
-          "-map", "[v]", "-t", f"{dur:.3f}", "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+          "-map", "[v]", "-t", f"{dur:.3f}", "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "8M", "-bufsize", "16M",
           "-pix_fmt", "yuv420p", "-an", str(out)])
     return out
 

@@ -126,6 +126,9 @@ jobs:
           # description - Zapier uses that description as the YouTube title.
           for F in "$RUNNER_TEMP/out"/*.mp4; do
             [ -f "$F" ] || continue
+            if [ "${{ steps.ch.outputs.ch }}" = "usa" ] && python3 -c "import re,sys; sys.exit(0 if re.search('[\u0900-\u0DFF]', sys.argv[1]) else 1)" "$(basename "$F")"; then
+              echo "USA: skipped non-English video $(basename "$F")"; rm -f "$F"; continue
+            fi
             T=$(python3 Engine/yt_title.py "$F")
             echo "title: $T"
             rclone copyto "$F" "gdrive:${{ steps.ch.outputs.out }}/$(basename "$F")" -M --metadata-set "description=$T" -v \

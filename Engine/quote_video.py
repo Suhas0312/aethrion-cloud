@@ -81,7 +81,7 @@ EDGE = {"kannada": {"f": "kn-IN-SapnaNeural", "m": "kn-IN-GaganNeural"},
         "hindi": {"f": "hi-IN-SwaraNeural", "m": "hi-IN-MadhurNeural"}}
 
 
-def quote_prompt(lang_label, mood, avoid, audience, who=""):
+def quote_prompt(lang_label, mood, avoid, audience, who="", avoid_bg="(none)"):
     return f"""Write ONE original short quote post for Instagram/YouTube Shorts about: {mood}.
 It is SPOKEN by a character: {who or 'a character that fits the mood'} - write it in that character's own voice
 (first person, natural, how that person really talks; it will be read aloud by a matching voice actor).
@@ -97,10 +97,15 @@ Return JSON only:
              "gender": "f or m", "age": "child, young, adult or old",
              "tone": "how to say it in English, e.g. 'softly, with a smile, like remembering old days'"}},
  "title": "{lang_label} title, max 45 chars, 1 emoji",
- "title_en": "English title", "bg_query": "2-4 English words for a calm, beautiful vertical stock video background
- that matches the mood (e.g. 'sunset ocean waves', 'rain window night', 'friends walking beach')",
+ "title_en": "English title", "bg_query": "3-5 English words for a beautiful AESTHETIC real photo/video background that
+ matches THIS quote, like viral Instagram quote posts: e.g. 'person silhouette sunset sea', 'golden wheat field wind',
+ 'rain on window night', 'couple shadows beach', 'misty mountains morning', 'city lights night bokeh',
+ 'flowers in sunlight', 'girl sitting by the sea'. Different from: {avoid_bg}",
  "comment_question": "short question in {lang_label} that makes people comment",
- "hashtags": ["5-7 hashtags that fit this mood and language, plus #quotes"]}}"""
+ "hashtags": ["8 hashtags chosen for REACH and matched to THIS quote: 3 small niche tags about its exact topic
+              (e.g. #motherslove #bestfriendgoals #90skids), 3 medium community tags (e.g. #lifequotes
+              #lovequotes #friendshipquotes), 1 broad (#quotes), 1 {lang_label}/region tag (e.g. #kannadaquotes
+              or #quotesdaily). Never #fyp #viral #trending."]}}"""
 
 
 ACCENT = {"love": ((255, 107, 154), "0x3a0f2e", "0xff6b9a"), "life": ((255, 200, 87), "0x1b2433", "0xc9873a"),
@@ -109,6 +114,103 @@ ACCENT = {"love": ((255, 107, 154), "0x3a0f2e", "0xff6b9a"), "life": ((255, 200,
           "family": ((255, 182, 119), "0x2b1a10", "0xff9a5a"), "hope": ((127, 216, 255), "0x0c1f3a", "0x3a8fd6"),
           "self-respect": ((255, 196, 0), "0x161616", "0x8a6d1c"),
           "childhood memories": ((155, 225, 93), "0x1f2a12", "0xd9a441")}
+
+
+STYLES = {"minimal": 35, "cream": 18, "bold": 15, "goldframe": 15, "glass": 17}   # % of posts
+PAPER = {"cream": [(245, 239, 224), (238, 232, 216), (234, 240, 236), (243, 230, 230), (231, 236, 245)],
+         "goldframe": [(250, 249, 246)], "bold": [(10, 10, 12), (18, 14, 26), (12, 20, 24)]}
+
+
+def _font(g, lang_key, kind):
+    """kind: serif / italic / bold. Kannada/Hindi always use their own script font."""
+    if lang_key != "english":
+        return g.find_font_file(lang_key) or g.find_font_file("english")
+    want = {"serif": ["NotoSerif-Regular", "Georgia", "Times New Roman", "DejaVuSerif"],
+            "italic": ["NotoSerif-Italic", "Georgia Italic", "Times New Roman Italic", "DejaVuSerif-Italic"],
+            "bold": ["NotoSans-Black", "NotoSans-ExtraBold", "Impact", "NotoSans-Bold", "DejaVuSans-Bold"]}[kind]
+    files = []
+    for d in ("/usr/share/fonts", "/System/Library/Fonts", "/System/Library/Fonts/Supplemental", "/Library/Fonts"):
+        if Path(d).is_dir():
+            files += [f for f in Path(d).rglob("*") if f.suffix.lower() in (".ttf", ".otf", ".ttc")]
+    for w in want:
+        for f in files:
+            if f.stem.replace(" ", "").lower() == w.replace(" ", "").lower():
+                return f
+    return g.find_font_file("english")
+
+
+def render_style_png(g, lines, lang_key, W, H, out, brand, mood, style, speaker="", paper=None):
+    """Aesthetic quote looks like popular Instagram quote posts (no heavy card):
+    minimal = small elegant italic text on a real photo; cream = dark serif on a soft paper colour;
+    bold = big white uppercase on black; goldframe = serif on white between two gold lines."""
+    g._preload_text_libs()
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
+    layout = ImageFont.Layout.RAQM if features.check_feature("raqm") else ImageFont.Layout.BASIC
+    acc = ACCENT.get(mood, ACCENT["life"])[0]
+    kind = {"minimal": "italic", "cream": "serif", "bold": "bold", "goldframe": "serif"}[style]
+    ff = _font(g, lang_key, kind)
+    latin = _font(g, "english", "serif")
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    text_col = {"minimal": (255, 255, 255, 255), "cream": (40, 36, 34, 255), "bold": (255, 255, 255, 255),
+                "goldframe": (30, 30, 30, 255)}[style]
+    size = int(W * {"minimal": 0.052, "cream": 0.07, "bold": 0.095, "goldframe": 0.075}[style])
+    maxw = int(W * (0.80 if style == "minimal" else 0.78))
+    up = style == "bold" and lang_key == "english"
+    lines = [x.upper() if up else x for x in lines]
+    while True:
+        f = ImageFont.truetype(str(ff), size, layout_engine=layout)
+        rows = []
+        for li, line in enumerate(lines):
+            cur = ""
+            for w in line.split():
+                t = (cur + " " + w).strip()
+                if d.textlength(t, font=f) <= maxw or not cur:
+                    cur = t
+                else:
+                    rows.append((cur, li == len(lines) - 1))
+                    cur = w
+            rows.append((cur, li == len(lines) - 1))
+        lh = int(size * (1.25 if style == "bold" else 1.45))
+        if lh * len(rows) < H * 0.45 or size < 34:
+            break
+        size -= 3
+    block = lh * len(rows)
+    top = int(H * (0.36 if style == "minimal" else 0.5)) - block // 2
+    if style == "goldframe":
+        gold = (201, 162, 39, 255)
+        for yy in (top - int(H * 0.11), top + block + int(H * 0.09)):
+            d.rectangle((int(W * 0.12), yy, int(W * 0.88), yy + 10), fill=gold)
+    if style == "cream":
+        d.rectangle((int(W * 0.06), int(H * 0.05), int(W * 0.94), int(H * 0.95)), outline=(120, 110, 95, 90), width=3)
+    row_files = []
+    y = top
+    for k, (r, last) in enumerate(rows):
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ld = ImageDraw.Draw(layer)
+        x = (W - ld.textlength(r, font=f)) // 2
+        if style == "minimal":            # soft shadow so thin text reads on any photo
+            ld.text((x + 2, y + 3), r, font=f, fill=(0, 0, 0, 170))
+            layer = layer.filter(ImageFilter.GaussianBlur(3))
+            ld = ImageDraw.Draw(layer)
+        col = text_col
+        if style == "bold" and last:
+            col = acc + (255,)
+        ld.text((x, y), r, font=f, fill=col)
+        rf = Path(out).with_name(f"row{k}.png")
+        layer.save(rf)
+        row_files.append(rf)
+        y += lh
+    small = (255, 255, 255, 200) if style in ("minimal", "bold") else (90, 84, 78, 220)
+    if speaker:
+        sf = ImageFont.truetype(str(_font(g, lang_key, "italic")), int(W * 0.038), layout_engine=layout)
+        t = "\u2014 " + speaker
+        d.text(((W - d.textlength(t, font=sf)) // 2, top + block + int(H * (0.035 if style != "goldframe" else 0.025))),
+               t, font=sf, fill=small)
+    bf = ImageFont.truetype(str(latin), int(W * 0.027), layout_engine=layout)
+    d.text(((W - d.textlength(brand, font=bf)) // 2, H - int(H * 0.12)), brand, font=bf, fill=small)
+    img.save(out)
+    return out, row_files
 
 
 def make_particles(W, H, acc, out, n=70):
@@ -238,6 +340,8 @@ def make_quote_video(g, cfg, state, lang_key):
         j = state.get("next_quote_lang", 0) % len(cycle)
         lang_key = cycle[j]
         state["next_quote_lang"] = j + 1
+    if "USA" in str(cfg.get("_ch") or ""):            # USA channel: English only, always
+        lang_key = "english"
     lang = g.LANGS[lang_key]
     g.log(f"[quote] language this time: {lang['label']}")
     W, H = g.W, g.H
@@ -257,7 +361,8 @@ def make_quote_video(g, cfg, state, lang_key):
     q = None
     for _ in range(3):
         try:
-            t = g.gemini_text(cfg, quote_prompt(lang["label"], mood, avoid, audience, who))
+            t = g.gemini_text(cfg, quote_prompt(lang["label"], mood, avoid, audience, who,
+                                                   ", ".join((state.get("quote_bgs") or [])[-12:]) or "(none)"))
             t = re.sub(r"^```(?:json)?|```$", "", (t or "").strip()).strip()
             q = json.loads(re.search(r"\{.*\}", t, re.S).group(0))
             if q.get("lines") and not any(g.wrong_script(x, lang_key) for x in q["lines"]):
@@ -314,10 +419,32 @@ def make_quote_video(g, cfg, state, lang_key):
             bg = g.pexels_clip(cfg, q.get("bg_query") or mood, tmp / "bg.mp4")
         except Exception as e:
             g.log(f"   background search failed: {str(e)[:80]}")
-        _, rows = render_text_png(g, q["lines"], lang_key, W, H, tmp / "text.png", f"@{brand}", mood, q.get("hook", ""),
-                                  speaker=str(sp.get("name") or "").strip())
+        style = cfg.get("quote_style") or random.choices(list(STYLES), weights=list(STYLES.values()))[0]
+        if style == state.get("last_quote_style") and not cfg.get("quote_style"):
+            style = random.choice([x for x in STYLES if x != style])
+        state["last_quote_style"] = style
+        state.setdefault("quote_bgs", []).append(q.get("bg_query") or mood)
+        g.log(f"[quote] look: {style}")
+        if style in ("cream", "goldframe"):          # clean paper looks: no sparkles
+            make_particles(W, H, ACCENT.get(mood, ACCENT["life"])[0], tmp / "sparkle.png", n=0)
+        if style == "glass":
+            _, rows = render_text_png(g, q["lines"], lang_key, W, H, tmp / "text.png", f"@{brand}", mood,
+                                      q.get("hook", ""), speaker=str(sp.get("name") or "").strip())
+        else:
+            _, rows = render_style_png(g, q["lines"], lang_key, W, H, tmp / "text.png", f"@{brand}", mood, style,
+                                       speaker=str(sp.get("name") or "").strip())
         c1, c2 = ACCENT.get(mood, ACCENT["life"])[1:]
-        if bg:      # real moving background: slow drift-zoom, cinematic grade, vignette
+        if style in ("cream", "goldframe", "bold"):   # paper / black looks: plain colour + soft film grain
+            pc = random.choice(PAPER[style])
+            vin = ["-f", "lavfi", "-i", f"color=c=0x{pc[0]:02x}{pc[1]:02x}{pc[2]:02x}:s={W}x{H}:r={g.FPS}"]
+            vbg = (f"[0:v]noise=alls={4 if style != 'bold' else 6}:allf=t,"
+                   f"{'vignette=PI/5,' if style == 'bold' else ''}format=yuv420p,setsar=1[bg]")
+        elif bg and style == "minimal":   # real photo look: brighter, natural, gentle slow zoom
+            vin = ["-stream_loop", "-1", "-i", str(bg)]
+            vbg = (f"[0:v]scale={int(W * 1.08)}:{int(H * 1.08)}:force_original_aspect_ratio=increase,"
+                   f"crop={W}:{H},eq=brightness=-0.05:saturation=1.05:contrast=1.03,"
+                   f"vignette=PI/6,fps={g.FPS},setsar=1[bg]")
+        elif bg:    # real moving background: slow drift-zoom, cinematic grade, vignette
             vin = ["-stream_loop", "-1", "-i", str(bg)]
             vbg = (f"[0:v]scale={int(W * 1.12)}:{int(H * 1.12)}:force_original_aspect_ratio=increase,"
                    f"crop={W}:{H}:x='(iw-{W})/2+(iw-{W})/2*sin(t/6)':y='(ih-{H})/2',"
@@ -359,7 +486,12 @@ def make_quote_video(g, cfg, state, lang_key):
               "-bufsize", "24M", "-pix_fmt", "yuv420p", "-r", str(g.FPS), "-c:a", "aac", "-b:a", "192k",
               "-movflags", "+faststart", str(tmp / "final.mp4")])
         tags = " ".join(["#shorts"] + [t for t in (q.get("hashtags") or []) if t.lower() != "#shorts"][:2])
-        name = g.safe_filename(f"{q.get('title') or mood} {tags}"[:95])
+        # searchable keyword in the title (people search "kannada quotes", "life quotes") -> more reach
+        kw = cfg.get("quote_title_keyword") or ("Kannada Quotes" if lang_key == "kannada" else "Life Quotes")
+        base_t = str(q.get("title") or mood)
+        if kw.lower() not in base_t.lower():
+            base_t = f"{base_t} | {kw}"
+        name = g.safe_filename(f"{base_t} {tags}"[:95])
         script = {"title": q.get("title", ""), "description": "\n".join(q["lines"]),
                   "hashtags": q.get("hashtags", []), "comment_question": q.get("comment_question", "")}
         g.write_post_kit(out_dirs[0] if out_dirs else tmp, name, script, cfg, lang_key)
