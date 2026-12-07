@@ -97,10 +97,9 @@ Return JSON only:
              "gender": "f or m", "age": "child, young, adult or old",
              "tone": "how to say it in English, e.g. 'softly, with a smile, like remembering old days'"}},
  "title": "{lang_label} title, max 45 chars, 1 emoji",
- "title_en": "English title", "bg_query": "3-5 English words for a beautiful AESTHETIC real photo/video background that
- matches THIS quote, like viral Instagram quote posts: e.g. 'person silhouette sunset sea', 'golden wheat field wind',
- 'rain on window night', 'couple shadows beach', 'misty mountains morning', 'city lights night bokeh',
- 'flowers in sunlight', 'girl sitting by the sea'. Different from: {avoid_bg}",
+ "title_en": "English title", "bg_query": "3-5 English words for a breathtaking NATURE video background that fits THIS quote's feeling:
+ hills, forest, sea, river, waterfall, mountains, lake, beach, fields, clouds, rain, flowers - e.g. 'misty green hills
+ sunrise', 'river flowing through forest', 'calm sea waves sunset', 'tea plantation hills fog'. Different from: {avoid_bg}",
  "comment_question": "short question in {lang_label} that makes people comment",
  "hashtags": ["8 hashtags chosen for REACH and matched to THIS quote: 3 small niche tags about its exact topic
               (e.g. #motherslove #bestfriendgoals #90skids), 3 medium community tags (e.g. #lifequotes
@@ -116,6 +115,13 @@ ACCENT = {"love": ((255, 107, 154), "0x3a0f2e", "0xff6b9a"), "life": ((255, 200,
           "childhood memories": ((155, 225, 93), "0x1f2a12", "0xd9a441")}
 
 
+NATURE = ["misty green hills sunrise", "forest sunlight through trees", "calm sea waves sunset", "river flowing through forest",
+          "waterfall in green forest", "mountain lake reflection", "ocean waves on beach drone", "tea plantation hills fog",
+          "coconut trees beach sunset", "paddy fields green wind", "snow mountains clouds", "river at golden hour",
+          "rain falling on forest leaves", "clouds moving over mountains", "sunflower field sunset", "starry night sky mountains",
+          "lotus pond morning", "western ghats monsoon clouds", "autumn forest path", "lighthouse sea waves"]
+NATURE_WORDS = re.compile(r"hill|forest|sea|ocean|river|mountain|lake|waterfall|beach|field|cloud|sky|tree|rain|valley|"
+                          r"meadow|sunset|sunrise|wave|pond|garden|flower|snow|plantation|island|nature", re.I)
 STYLES = {"minimal": 35, "cream": 18, "bold": 15, "goldframe": 15, "glass": 17}   # % of posts
 PAPER = {"cream": [(245, 239, 224), (238, 232, 216), (234, 240, 236), (243, 230, 230), (231, 236, 245)],
          "goldframe": [(250, 249, 246)], "bold": [(10, 10, 12), (18, 14, 26), (12, 20, 24)]}
@@ -153,8 +159,8 @@ def render_style_png(g, lines, lang_key, W, H, out, brand, mood, style, speaker=
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     text_col = {"minimal": (255, 255, 255, 255), "cream": (40, 36, 34, 255), "bold": (255, 255, 255, 255),
-                "goldframe": (30, 30, 30, 255)}[style]
-    size = int(W * {"minimal": 0.052, "cream": 0.07, "bold": 0.095, "goldframe": 0.075}[style])
+                "goldframe": (255, 255, 255, 255)}[style]
+    size = int(W * {"minimal": 0.064, "cream": 0.07, "bold": 0.095, "goldframe": 0.075}[style])
     maxw = int(W * (0.80 if style == "minimal" else 0.78))
     up = style == "bold" and lang_key == "english"
     lines = [x.upper() if up else x for x in lines]
@@ -181,16 +187,25 @@ def render_style_png(g, lines, lang_key, W, H, out, brand, mood, style, speaker=
         gold = (201, 162, 39, 255)
         for yy in (top - int(H * 0.11), top + block + int(H * 0.09)):
             d.rectangle((int(W * 0.12), yy, int(W * 0.88), yy + 10), fill=gold)
-    if style == "cream":
-        d.rectangle((int(W * 0.06), int(H * 0.05), int(W * 0.94), int(H * 0.95)), outline=(120, 110, 95, 90), width=3)
+    if style == "cream":         # frosted paper card floating over the nature video
+        pc = paper or random.choice(PAPER["cream"])
+        card = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        cd = ImageDraw.Draw(card)
+        box = (int(W * 0.08), top - int(H * 0.08), int(W * 0.92), top + block + int(H * 0.11))
+        cd.rounded_rectangle((box[0] + 8, box[1] + 14, box[2] + 8, box[3] + 14), radius=36, fill=(0, 0, 0, 90))
+        card = card.filter(ImageFilter.GaussianBlur(12))
+        cd = ImageDraw.Draw(card)
+        cd.rounded_rectangle(box, radius=36, fill=pc + (228,))
+        img = Image.alpha_composite(img, card)
+        d = ImageDraw.Draw(img)
     row_files = []
     y = top
     for k, (r, last) in enumerate(rows):
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         ld = ImageDraw.Draw(layer)
         x = (W - ld.textlength(r, font=f)) // 2
-        if style == "minimal":            # soft shadow so thin text reads on any photo
-            ld.text((x + 2, y + 3), r, font=f, fill=(0, 0, 0, 170))
+        if style in ("minimal", "bold", "goldframe"):   # soft shadow so text reads on any photo
+            ld.text((x + 3, y + 4), r, font=f, fill=(0, 0, 0, 220))
             layer = layer.filter(ImageFilter.GaussianBlur(3))
             ld = ImageDraw.Draw(layer)
         col = text_col
@@ -201,16 +216,38 @@ def render_style_png(g, lines, lang_key, W, H, out, brand, mood, style, speaker=
         layer.save(rf)
         row_files.append(rf)
         y += lh
-    small = (255, 255, 255, 200) if style in ("minimal", "bold") else (90, 84, 78, 220)
+    small = (255, 255, 255, 215) if style != "cream" else (90, 84, 78, 230)
     if speaker:
         sf = ImageFont.truetype(str(_font(g, lang_key, "italic")), int(W * 0.038), layout_engine=layout)
         t = "\u2014 " + speaker
         d.text(((W - d.textlength(t, font=sf)) // 2, top + block + int(H * (0.035 if style != "goldframe" else 0.025))),
                t, font=sf, fill=small)
     bf = ImageFont.truetype(str(latin), int(W * 0.027), layout_engine=layout)
-    d.text(((W - d.textlength(brand, font=bf)) // 2, H - int(H * 0.12)), brand, font=bf, fill=small)
+    d.text(((W - d.textlength(brand, font=bf)) // 2 + 2, H - int(H * 0.12) + 2), brand, font=bf, fill=(0, 0, 0, 150))
+    d.text(((W - d.textlength(brand, font=bf)) // 2, H - int(H * 0.12)), brand, font=bf, fill=(255, 255, 255, 225))
     img.save(out)
     return out, row_files
+
+
+def commons_still_video(g, query, tmp, seconds):
+    """Free-licensed nature photo from Wikimedia Commons -> slow-zoom video clip (only free licences are used;
+    random Google images are copyrighted and can get the channel a strike, so they are never used)."""
+    try:
+        import documentary
+        img, credit = documentary.commons_image(query, tmp / "bg.jpg", set())
+        if not img:
+            return None
+        n = int(seconds * g.FPS)
+        g.run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(g.FPS), "-i", str(img), "-vf",
+               f"scale={g.W * 2}:{g.H * 2}:force_original_aspect_ratio=increase,crop={g.W * 2}:{g.H * 2},"
+               f"zoompan=z='1+0.12*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={g.W}x{g.H}:fps={g.FPS}",
+               "-t", str(seconds), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+               str(tmp / "bg_still.mp4")])
+        g.log(f"   background photo: {credit}")
+        return tmp / "bg_still.mp4"
+    except Exception as e:
+        g.log(f"   Commons background failed: {str(e)[:80]}")
+        return None
 
 
 def make_particles(W, H, acc, out, n=70):
@@ -416,7 +453,18 @@ def make_quote_video(g, cfg, state, lang_key):
         make_particles(W, H, ACCENT.get(mood, ACCENT["life"])[0], tmp / "sparkle.png")
         bg = None
         try:
-            bg = g.pexels_clip(cfg, q.get("bg_query") or mood, tmp / "bg.mp4")
+            bq = str(q.get("bg_query") or "")
+            used_bg = state.get("quote_bgs") or []
+            if not NATURE_WORDS.search(bq) or bq in used_bg[-12:]:
+                bq = random.choice([n for n in NATURE if n not in used_bg[-12:]] or NATURE)
+            q["bg_query"] = bq
+            g.log(f"[quote] background: {bq}")
+            bg = g.pexels_clip(cfg, bq, tmp / "bg.mp4")
+            if not bg:
+                bq = random.choice(NATURE)
+                bg = g.pexels_clip(cfg, bq, tmp / "bg.mp4")
+            if not bg:                    # 2nd free source: real nature PHOTO from Wikimedia Commons (free licence)
+                bg = commons_still_video(g, bq, tmp, 30)
         except Exception as e:
             g.log(f"   background search failed: {str(e)[:80]}")
         style = cfg.get("quote_style") or random.choices(list(STYLES), weights=list(STYLES.values()))[0]
@@ -434,21 +482,12 @@ def make_quote_video(g, cfg, state, lang_key):
             _, rows = render_style_png(g, q["lines"], lang_key, W, H, tmp / "text.png", f"@{brand}", mood, style,
                                        speaker=str(sp.get("name") or "").strip())
         c1, c2 = ACCENT.get(mood, ACCENT["life"])[1:]
-        if style in ("cream", "goldframe", "bold"):   # paper / black looks: plain colour + soft film grain
-            pc = random.choice(PAPER[style])
-            vin = ["-f", "lavfi", "-i", f"color=c=0x{pc[0]:02x}{pc[1]:02x}{pc[2]:02x}:s={W}x{H}:r={g.FPS}"]
-            vbg = (f"[0:v]noise=alls={4 if style != 'bold' else 6}:allf=t,"
-                   f"{'vignette=PI/5,' if style == 'bold' else ''}format=yuv420p,setsar=1[bg]")
-        elif bg and style == "minimal":   # real photo look: brighter, natural, gentle slow zoom
+        if bg:      # every look sits on a real nature video (hills, forest, sea, river...), slow gentle zoom
+            bright = {"minimal": -0.05, "cream": -0.02, "bold": -0.16, "goldframe": -0.12, "glass": -0.12}[style]
             vin = ["-stream_loop", "-1", "-i", str(bg)]
-            vbg = (f"[0:v]scale={int(W * 1.08)}:{int(H * 1.08)}:force_original_aspect_ratio=increase,"
-                   f"crop={W}:{H},eq=brightness=-0.05:saturation=1.05:contrast=1.03,"
-                   f"vignette=PI/6,fps={g.FPS},setsar=1[bg]")
-        elif bg:    # real moving background: slow drift-zoom, cinematic grade, vignette
-            vin = ["-stream_loop", "-1", "-i", str(bg)]
-            vbg = (f"[0:v]scale={int(W * 1.12)}:{int(H * 1.12)}:force_original_aspect_ratio=increase,"
-                   f"crop={W}:{H}:x='(iw-{W})/2+(iw-{W})/2*sin(t/6)':y='(ih-{H})/2',"
-                   f"eq=brightness=-0.12:saturation=1.08:contrast=1.05,vignette=PI/4.5,fps={g.FPS},setsar=1[bg]")
+            vbg = (f"[0:v]scale={int(W * 1.1)}:{int(H * 1.1)}:force_original_aspect_ratio=increase,"
+                   f"crop={W}:{H}:x='(iw-{W})/2+(iw-{W})/2*sin(t/7)':y='(ih-{H})/2',"
+                   f"eq=brightness={bright}:saturation=1.12:contrast=1.04,vignette=PI/5,fps={g.FPS},setsar=1[bg]")
         else:       # no stock video found: slowly moving colour gradient in the mood's colours
             vin = ["-f", "lavfi", "-i", f"gradients=s={W}x{H}:c0={c1}:c1={c2}:x0=0:y0=0:x1={W}:y1={H}:speed=0.008:r={g.FPS}"]
             vbg = "[0:v]vignette=PI/4,format=yuv420p[bg]"
