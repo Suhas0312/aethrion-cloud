@@ -4501,6 +4501,8 @@ def main():
     ap.add_argument("--prepare-folders", action="store_true", help="create the Gemini clip folders with scripts now")
     ap.add_argument("--organize-flow", action="store_true", help="tidy up and number the Gemini script folders")
     ap.add_argument("--refresh-flow-scripts", action="store_true", help="rewrite waiting Flow scripts in the one-paste format")
+    ap.add_argument("--reset-flow-scripts", action="store_true",
+                    help="move ALL waiting (not yet posted) Gemini scripts to '_Old scripts (ignore)' - nothing is deleted")
     ap.add_argument("--flow-script", action="store_true", help="write a new Google Flow script (4 clips) now")
     ap.add_argument("--post-ready", action="store_true", help="release the prepared video of this channel now")
     ap.add_argument("--setup-notifications", action="store_true", help="show your phone notification channel")
@@ -4545,6 +4547,23 @@ def main():
         if os.environ.get("AETHRION_VEO"):
             c["veo_clips_folder"] = os.environ["AETHRION_VEO"]
         organize_flow_folders(veo_folder(c))
+        return
+
+    if args.reset_flow_scripts:
+        c = load_config(resolve_settings("india"))
+        if os.environ.get("AETHRION_VEO"):
+            c["veo_clips_folder"] = os.environ["AETHRION_VEO"]
+        base = veo_folder(c)
+        old = base / OLD_SCRIPTS
+        old.mkdir(exist_ok=True)
+        moved = 0
+        for d in sorted(x for x in base.iterdir() if is_story_dir(x) and not (x / "POSTED.txt").exists()):
+            dst, k = old / d.name, 2
+            while dst.exists():
+                dst, k = old / f"{d.name} ({k})", k + 1
+            shutil.move(str(d), str(dst))
+            moved += 1
+        print(f"{moved} old script folder(s) moved to {base.name}/{OLD_SCRIPTS} (kept, not deleted)")
         return
 
     if args.refresh_flow_scripts:

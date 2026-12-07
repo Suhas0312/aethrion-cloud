@@ -6,6 +6,9 @@ on:
       new_script:
         description: "also write a NEW story script now (yes/no)"
         default: "no"
+      reset:
+        description: "START FRESH: move all waiting scripts to 'Old scripts' and write 4 new ones (yes/no)"
+        default: "no"
 concurrency:
   group: aethrion
   cancel-in-progress: false
@@ -16,7 +19,7 @@ env:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - name: Drive connection
@@ -32,11 +35,16 @@ jobs:
           rclone mount gdrive: ~/gdrive --daemon --vfs-cache-mode writes --vfs-write-back 1s --dir-cache-time 5s
           sleep 5
       - name: Rewrite waiting scripts
-        timeout-minutes: 30
+        timeout-minutes: 45
         env:
           AETHRION_VEO: /home/runner/gdrive/AethrionVeoClips
         run: |
           cd Engine
+          if [ "${{ github.event.inputs.reset }}" = "yes" ]; then
+            python3 generate.py --reset-flow-scripts
+            for i in 1 2 3 4; do python3 generate.py india --flow-script || true; sleep 5; done
+            exit 0
+          fi
           python3 generate.py --organize-flow
           python3 generate.py --refresh-flow-scripts
           if [ "${{ github.event.inputs.new_script }}" = "yes" ]; then python3 generate.py india --flow-script; fi
