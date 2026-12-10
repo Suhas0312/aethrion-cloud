@@ -205,11 +205,11 @@ jobs:
           V=$(ls "$RUNNER_TEMP/out" | grep -c '\.mp4$' || true)
           FB=$(grep -c 'Facebook reel posted' "$RUNNER_TEMP/run.log" || true)
           IG=$(grep -c 'Instagram reel posted' "$RUNNER_TEMP/run.log" || true)
-          NAMES=$(cd "$RUNNER_TEMP/out" && for f in *.mp4; do [ -f "$f" ] && echo "🎬 $(python3 "$GITHUB_WORKSPACE/Engine/yt_title.py" "$f")"; done)
+          NAMES=$(cd "$RUNNER_TEMP/out" && for f in *.mp4; do [ -f "$f" ] && echo "🎬 $(python3 "$GITHUB_WORKSPACE/Engine/yt_title.py" "$f")"; done; true)
           ORDER=$(grep -m1 -i "clip order" "$RUNNER_TEMP/run.log" | cut -c1-200 || true)
           MSG="🚀 Posted on ${{ steps.ch.outputs.ch }}:
           $NAMES
           YouTube: via Zapier in a few minutes. Facebook: $FB posted. Instagram: $IG posted.
-          $( [ -f "$RUNNER_TEMP/meta_errors.txt" ] && echo "⚠️ Meta problem: $(head -c 300 "$RUNNER_TEMP/meta_errors.txt")" )
+          $( [ -f "$RUNNER_TEMP/meta_errors.txt" ] && echo "⚠️ Meta problem: $(head -c 300 "$RUNNER_TEMP/meta_errors.txt")" || true )
           $ORDER"
           [ -n "$T" ] && curl -s -H "Title: Video released - ${{ steps.ch.outputs.ch }}" -H "Tags: rocket" -d "$MSG" "https://ntfy.sh/$T" || true
