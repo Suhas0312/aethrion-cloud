@@ -396,7 +396,10 @@ def make_quote_video(g, cfg, state, lang_key):
     avoid = "; ".join((state.get("quotes") or [])[-30:]) or "(none)"
     who = random.choice(CHARACTERS.get(mood, CHARACTERS["life"]))
     q = None
-    for _ in range(3):
+    for attempt in range(4):
+        if attempt:                                 # Gemini is often "busy" (503) for a minute - wait, then retry
+            import time
+            time.sleep(40 * attempt)
         try:
             t = g.gemini_text(cfg, quote_prompt(lang["label"], mood, avoid, audience, who,
                                                    ", ".join((state.get("quote_bgs") or [])[-12:]) or "(none)"))

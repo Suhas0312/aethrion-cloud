@@ -63,6 +63,16 @@ def ig_copy(video, safe=False):
     capped bitrate, clean timestamps, no edit lists / extra tracks (big stitched Gemini videos failed before)."""
     import subprocess
     W, H, rate, buf = (720, 1280, "3500k", "7M") if safe else (1080, 1920, "6M", "12M")
+    try:        # keep the file small: uploads over ~25 MB fail with "ProcessingFailedError" (seen in the logs)
+        import subprocess as _sp
+        dur = float(_sp.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)],
+                            capture_output=True, text=True).stdout.strip() or 0)
+        if dur > 1:
+            target_mb = 15 if safe else 22
+            kbps = int(max(900, min(int(rate.rstrip("k").replace("M", "000")), (target_mb * 8000) / dur - 140)))
+            rate, buf = f"{kbps}k", f"{kbps * 2}k"
+    except Exception:
+        pass
     import hashlib
     import tempfile
     tag = hashlib.md5(str(video).encode()).hexdigest()[:10]   # never write next to the source (Drive folders!)
@@ -78,7 +88,7 @@ def ig_copy(video, safe=False):
             cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
         cmd += ["-map", "0:v:0", "-map", "0:a:0" if has_audio else "1:a:0", "-dn", "-sn", "-map_metadata", "-1",
                 "-vf", vf, "-c:v", "libx264", "-profile:v", "high", "-level", "4.1", "-preset", "medium",
-                "-crf", "21", "-maxrate", rate, "-bufsize", buf, "-g", "60", "-keyint_min", "30", "-sc_threshold", "0",
+                "-crf", "23" if safe else "21", "-maxrate", rate, "-bufsize", buf, "-g", "60", "-keyint_min", "30", "-sc_threshold", "0",
                 "-r", "30", "-vsync", "cfr", "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k",
                 "-af", "aresample=async=1:first_pts=0", "-shortest", "-avoid_negative_ts", "make_zero",
                 "-use_editlist", "0", "-movflags", "+faststart", "-f", "mp4", str(out)]
