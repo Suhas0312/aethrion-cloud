@@ -10,7 +10,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-MOODS = ["love", "life", "motivation", "funny", "friendship", "emotional", "family", "self-respect",
+MOODS = ["kids learning", "leadership", "work and career", "business wisdom", "learning every day",
+         "opportunities", "kindness and social service", "love", "life", "motivation", "funny", "friendship", "emotional", "family", "self-respect",
          "hope", "childhood memories"]
 
 NOTE = {"C3": 130.81, "D3": 146.83, "E3": 164.81, "F3": 174.61, "G3": 196.0, "A3": 220.0, "B3": 246.94,
@@ -23,6 +24,14 @@ STYLE = {   # mood -> (chords, seconds per note, note length, volume)
     "funny": (MAJOR, 0.25, 0.22, 0.24), "friendship": (MAJOR, 0.42, 1.3, 0.2), "emotional": (MINOR, 0.7, 2.2, 0.22),
     "family": (MAJOR, 0.5, 1.6, 0.2), "self-respect": (MINOR, 0.45, 1.4, 0.2), "hope": (MAJOR, 0.5, 1.6, 0.2),
     "childhood memories": (MAJOR, 0.5, 1.5, 0.2)}
+
+STYLE["kids learning"] = (MAJOR, 0.4, 1.2, 0.2)
+STYLE["leadership"] = (MINOR, 0.45, 1.4, 0.2)
+STYLE["work and career"] = (MAJOR, 0.38, 1.1, 0.2)
+STYLE["business wisdom"] = (MINOR, 0.42, 1.3, 0.2)
+STYLE["learning every day"] = (MAJOR, 0.45, 1.3, 0.2)
+STYLE["opportunities"] = (MAJOR, 0.34, 1.0, 0.2)
+STYLE["kindness and social service"] = (MAJOR, 0.5, 1.6, 0.2)
 
 
 def make_music(mood, seconds, out):
@@ -62,6 +71,13 @@ def make_music(mood, seconds, out):
 
 
 CHARACTERS = {   # who says the quote -> fits the mood (the voice matches the character)
+    "kids learning": ["a cheerful school teacher", "a friendly science teacher", "a wise grandfather"],
+    "leadership": ["an experienced team leader", "a respected school principal", "a calm army veteran"],
+    "work and career": ["a senior engineer mentoring a junior", "a hard-working father", "a supportive manager"],
+    "business wisdom": ["a small shop owner", "a successful self-made businesswoman", "an old village trader"],
+    "learning every day": ["a curious grandmother", "a college lecturer", "an older sister"],
+    "opportunities": ["a career mentor", "an older brother", "a young woman who started from zero"],
+    "kindness and social service": ["a village volunteer", "a nurse", "a grandmother who helps neighbours"],
     "love": ["a young man to his love", "a young woman to her love", "a husband after 30 years of marriage"],
     "life": ["a wise grandfather", "a grandmother", "an old teacher"],
     "motivation": ["a strict but loving father", "a coach", "an older brother"],
@@ -81,6 +97,22 @@ EDGE = {"kannada": {"f": "kn-IN-SapnaNeural", "m": "kn-IN-GaganNeural"},
         "hindi": {"f": "hi-IN-SwaraNeural", "m": "hi-IN-MadhurNeural"}}
 
 
+MOOD_RULES = {
+    "kids learning": "This one is a KIDS EDUCATION post: ONE true, simple, surprising fact or lesson a child can learn "
+                     "in 10 seconds (science, nature, space, the body, maths trick, good habits, Indian/Karnataka "
+                     "or world general knowledge). It must be 100% correct. The hook can be 'Did you know?' style.",
+    "leadership": "Practical leadership wisdom (how good leaders listen, take blame, give credit, stay calm).",
+    "work and career": "Practical work and career advice people can use tomorrow (skills, discipline, interviews, "
+                       "respect at work). No fake job offers, no salaries, no company names.",
+    "business wisdom": "Simple, true business and money-management wisdom for small business owners and beginners "
+                       "(customers, saving, patience, honesty). No get-rich-quick claims, no investment advice.",
+    "learning every day": "Why learning never stops - one small learning habit people can start today.",
+    "opportunities": "How to spot and grab opportunities (skills, courage, networking, free learning). Never "
+                     "invent schemes, links, government programmes or job openings.",
+    "kindness and social service": "Kindness, helping others and serving society - one small act anyone can do.",
+}
+
+
 def quote_prompt(lang_label, mood, avoid, audience, who="", avoid_bg="(none)"):
     return f"""Write ONE original short quote post for Instagram/YouTube Shorts about: {mood}.
 It is SPOKEN by a character: {who or 'a character that fits the mood'} - write it in that character's own voice
@@ -89,6 +121,7 @@ Audience: {audience}. Language: {lang_label} only (natural, simple, how people r
 Rules: ORIGINAL words (never copy a famous quote, never name or attribute it to a real person), 8-22 words,
 2-4 short lines that hit the heart or make people smile, something people want to SHARE with a friend or
 partner and SAVE. Funny ones must be gently funny and relatable. No hashtags inside the quote.
+{MOOD_RULES.get(mood, "")}
 Do not repeat these earlier quotes: {avoid}
 Return JSON only:
 {{"hook": "very short scroll-stopping top line in {lang_label}, max 6 words, NO emoji, using a proven hook formula: tag someone ('Send this to your best friend'), relatable ('Only 90s kids will understand'), challenge ('Read this twice'), question ('Who is your person?'), POV ('POV: your best friend at 2 AM')",
@@ -262,6 +295,11 @@ def make_particles(W, H, acc, out, n=70):
         d.ellipse((x - r, y - r, x + r, y + r), fill=col + (rnd.randint(90, 200),))
     img.filter(ImageFilter.GaussianBlur(2.2)).save(out)
     return out
+
+ACCENT.update({"kids learning": ((120, 200, 255), "0x0c2a44", "0x3aa0ff"), "leadership": ((230, 180, 80), "0x1a1a2a", "0xb8862b"),
+               "work and career": ((110, 220, 170), "0x0f2a22", "0x2fae7c"), "business wisdom": ((240, 200, 90), "0x2a2210", "0xc99a2e"),
+               "learning every day": ((170, 150, 255), "0x1c1636", "0x7a5cff"), "opportunities": ((255, 150, 80), "0x2a1408", "0xff7a2e"),
+               "kindness and social service": ((255, 140, 170), "0x2e0f1c", "0xff6f9a")})
 
 
 def render_text_png(g, lines, lang_key, W, H, out, brand, mood="life", hook="", speaker=""):

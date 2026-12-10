@@ -30,7 +30,8 @@ V = os.environ.get("META_API_VERSION", "v23.0")
 G = f"https://graph.facebook.com/{V}"
 CH = {"india": ("India_AethrionInfinity888", "1489339687590141"), "usa": ("USA_AethrionFrontier", "1512822025240957")}
 MOOD_WORDS = ["love", "life", "motivation", "funny", "friendship", "emotional", "family", "hope", "self-respect",
-              "childhood"]
+              "childhood", "kids learning", "leadership", "work and career", "business wisdom", "learning every day",
+              "opportunities", "kindness and social service"]
 
 
 def get(url):
