@@ -6,12 +6,12 @@
     "Leo learns perseverance from a tiny sprout and his grandpa.",
     "Most beautiful mountain towns in America"
   ],
-  "next_theme_index": 14,
+  "next_theme_index": 15,
   "next_lang_index": 0,
-  "last_success": "2026-12-10T07:25:52",
+  "last_success": "2026-12-11T01:00:23",
   "lang_week_anchor": "2026-11-23",
   "next_quote_lang": 1,
-  "next_quote_mood": 1,
+  "next_quote_mood": 4,
   "quotes": [
     "Home isn't a place anymore. It's wherever you are when the world gets too loud.",
     "Someday we’ll miss the mess, the noisy mornings, and the way everyone needed us all at once.",
@@ -32,7 +32,9 @@
     "Don't be sad! The dandelion seeds aren't lost... they're just flying off to plant your wishes.",
     "I loved you enough to fight for us. But I love myself way too much to beg.",
     "Look, I saved the red Popsicle for you! Because you're my best friend... forever and ever.",
-    "Thirty years in, and I still look at you across the kitchen and wonder how I got this lucky."
+    "Thirty years in, and I still look at you across the kitchen and wonder how I got this lucky.",
+    "I don't need a fairytale. Just hold my hand at red lights, and sing the wrong words with me.",
+    "When things go sideways, that's on me. When we win? I'm just in the back, clapping loudest."
   ],
   "doc_done": [
     "The Wright brothers' first flight",
@@ -49,6 +51,8 @@
     "dandelion field golden morning sunlight",
     "rugged ocean cliffs dramatic waves",
     "misty green hills sunrise",
-    "peaceful lake reflection morning sunlight"
+    "peaceful lake reflection morning sunlight",
+    "sunlit coastal road ocean breeze",
+    "foggy evergreen forest morning sun"
   ]
 }
