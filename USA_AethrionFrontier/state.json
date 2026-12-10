@@ -6,12 +6,12 @@
     "Leo learns perseverance from a tiny sprout and his grandpa.",
     "Most beautiful mountain towns in America"
   ],
-  "next_theme_index": 13,
+  "next_theme_index": 14,
   "next_lang_index": 0,
-  "last_success": "2026-12-09T07:32:14",
+  "last_success": "2026-12-10T07:25:52",
   "lang_week_anchor": "2026-11-23",
   "next_quote_lang": 1,
-  "next_quote_mood": 8,
+  "next_quote_mood": 1,
   "quotes": [
     "Home isn't a place anymore. It's wherever you are when the world gets too loud.",
     "Someday we’ll miss the mess, the noisy mornings, and the way everyone needed us all at once.",
@@ -29,20 +29,26 @@
     "Whenever life gets crazy, man, just remember... I'm always down for a late-night drive, and zero questions asked.",
     "I built this whole big life out here, Mom, but sometimes I just miss being your little girl on the porch.",
     "Out there, you have to be strong. In this house, baby? You're always safe to fall apart.",
-    "Don't be sad! The dandelion seeds aren't lost... they're just flying off to plant your wishes."
+    "Don't be sad! The dandelion seeds aren't lost... they're just flying off to plant your wishes.",
+    "I loved you enough to fight for us. But I love myself way too much to beg.",
+    "Look, I saved the red Popsicle for you! Because you're my best friend... forever and ever.",
+    "Thirty years in, and I still look at you across the kitchen and wonder how I got this lucky."
   ],
   "doc_done": [
     "The Wright brothers' first flight",
     "The Golden Gate Bridge - built in the fog"
   ],
   "last_documentary": "2026-12-09",
-  "last_quote_style": "bold",
+  "last_quote_style": "minimal",
   "quote_bgs": [
     "majestic mountain sunrise misty valley",
     "sunflower field bright sunny day",
     "pine forest road mist twilight",
     "golden sunset field gentle breeze",
     "wildflower meadow gentle breeze sunset",
-    "dandelion field golden morning sunlight"
+    "dandelion field golden morning sunlight",
+    "rugged ocean cliffs dramatic waves",
+    "misty green hills sunrise",
+    "peaceful lake reflection morning sunlight"
   ]
 }
