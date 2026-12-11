@@ -6,12 +6,12 @@
     "Leo learns perseverance from a tiny sprout and his grandpa.",
     "Most beautiful mountain towns in America"
   ],
-  "next_theme_index": 15,
+  "next_theme_index": 16,
   "next_lang_index": 0,
-  "last_success": "2026-12-11T01:00:23",
+  "last_success": "2026-12-12T00:38:16",
   "lang_week_anchor": "2026-11-23",
   "next_quote_lang": 1,
-  "next_quote_mood": 4,
+  "next_quote_mood": 7,
   "quotes": [
     "Home isn't a place anymore. It's wherever you are when the world gets too loud.",
     "Someday we’ll miss the mess, the noisy mornings, and the way everyone needed us all at once.",
@@ -34,14 +34,17 @@
     "Look, I saved the red Popsicle for you! Because you're my best friend... forever and ever.",
     "Thirty years in, and I still look at you across the kitchen and wonder how I got this lucky.",
     "I don't need a fairytale. Just hold my hand at red lights, and sing the wrong words with me.",
-    "When things go sideways, that's on me. When we win? I'm just in the back, clapping loudest."
+    "When things go sideways, that's on me. When we win? I'm just in the back, clapping loudest.",
+    "Take a breath. Breaking something just means you're building. Grab a coffee. We’ll fix it together.",
+    "Square your shoulders, kid. Quit waiting for it to get easy. You have iron in your blood—now go handle it.",
+    "Never cheat the scale, kid. A clever trick buys you lunch today, but honest weight feeds your family for life."
   ],
   "doc_done": [
     "The Wright brothers' first flight",
     "The Golden Gate Bridge - built in the fog"
   ],
   "last_documentary": "2026-12-09",
-  "last_quote_style": "minimal",
+  "last_quote_style": "bold",
   "quote_bgs": [
     "majestic mountain sunrise misty valley",
     "sunflower field bright sunny day",
@@ -53,6 +56,9 @@
     "misty green hills sunrise",
     "peaceful lake reflection morning sunlight",
     "sunlit coastal road ocean breeze",
-    "foggy evergreen forest morning sun"
+    "foggy evergreen forest morning sun",
+    "flowing mountain stream autumn woods",
+    "rocky mountain peak stormy clouds",
+    "golden wheat field sunset breeze"
   ]
 }
