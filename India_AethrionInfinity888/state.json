@@ -1,5 +1,5 @@
 {
-  "next_flow_index": 18,
+  "next_flow_index": 19,
   "flow_topics": [
     "A cute golden puppy chases a giant shadow monster into a mystery room, only to find a heartwarming surprise.",
     "A brave tiny puppy confronts a terrifying giant shadow monster, discovering a tiny kitten and an unexpected family moment.",
@@ -18,20 +18,21 @@
     "Pari and Gili explore the Stone Chariot of Hampi at sunrise, discovering its secret moving wheels and cement-less architecture.",
     "Lift yourself up with the power of your mind – Gita 6.5",
     "Aa Dinagalu: 90s summer holidays at Ajji's village with raw chili mangoes and marble games",
-    "Aa Dinagalu: 90s school report card day drama, signature practice with Ajji, and Appa's hilarious secret twist"
+    "Aa Dinagalu: 90s school report card day drama, signature practice with Ajji, and Appa's hilarious secret twist",
+    "Dad Mike remembers using a wooden pencil to rewind cassette tapes and save Walkman batteries in the 1990s."
   ],
   "flow_lang_index": 2,
-  "flow_seq": 16,
+  "flow_seq": 18,
   "lang_week_anchor": "2026-11-23",
   "topics": [
     "The incredible depth and hidden world of the ocean.",
     "Hidden waterfalls of Karnataka",
     "Grandma holds court to find who ate the last ladoo, but judge Grandpa turns out to be the thief."
   ],
-  "next_theme_index": 14,
-  "last_success": "2026-12-11T13:18:30",
+  "next_theme_index": 15,
+  "last_success": "2026-12-12T12:55:51",
   "next_quote_lang": 1,
-  "next_quote_mood": 6,
+  "next_quote_mood": 9,
   "quotes": [
     "ನಮ್ಮ ಎಲ್ಲಾ ಹುಚ್ಚಾಟಗಳನ್ನ ಸಹಿಸಿಕೊಂಡು, ಕೊನೆಗೆ 'ನೀನೇ ನನ್ನ ಪ್ರಪಂಚ' ಅನ್ನೋ ಒಬ್ಬರು ಸಿಕ್ಕರೆ, ಬದುಕು ಎಷ್ಟು ಚಂದ ಅಲ್ವಾ!",
     "ಫಲ ಸಿಗಲು ಸ್ವಲ್ಪ ತಡವಾಗಬಹುದು, ಆದ್ರೆ ನಿನ್ನ ಪ್ರಾಮಾಣಿಕ ಪ್ರಯತ್ನ ಯಾವತ್ತೂ ವೇಸ್ಟ್ ಆಗಲ್ಲ, ನೆನಪಿರಲಿ!",
@@ -55,7 +56,10 @@
     "ನೋಡೋ, ಒಮ್ಮೆ ಬಿದ್ದರೆ ಎದ್ದು ನಿಲ್ಲೋದನ್ನ ಕಲಿ. ನಿನ್ನ ಹಿಂದೆ ನಾನ್ ಇದ್ದೀನಿ, ಆದ್ರೆ ಗೆಲ್ಲೋಕೆ ಓಡಬೇಕಿರೋದು ನೀನೇ ಕಣೋ!",
     "ನೋಡೋ ಮಗೂ, ನಾಳಿನ ಚಿಂತೆ ಮಾಡಿ ಇವತ್ತಿನ ನಗು ಹಾಳು ಮಾಡ್ಕೋಬೇಡ. ಬದುಕು ಕಣ್ಣು ಮುಚ್ಚಿ ತೆರೆಯೋದ್ರಲ್ಲಿ ಮುಗಿದುಹೋಗುತ್ತೆ... ಪ್ರೀತಿಯಿಂದಿರು!",
     "ಕೆಲಸದಲ್ಲಿ ಮಿಸ್ಟೇಕ್ಸ್ ಆಗೋದು ಸಹಜ ಕಣೋ. ಆದ್ರೆ ಆ ತಪ್ಪಿಂದ ಹೊಸದು ಕಲಿತು ಮುನ್ನುಗ್ಗೋದಿದೆಯಲ್ಲ, ಅದೇ ಒಬ್ಬ ರಿಯಲ್ ಎಂಜಿನಿಯರ್‌ನ ಗುರುತು!",
-    "ಲೋ, ಸೋಲು ಬಂತು ಅಂತ ಓಡೋದನ್ನ ನಿಲ್ಲಿಸ್ಬೇಡ ಕಣೋ. ನೀನು ಗೆದ್ದು ನಿಂತಾಗ, ಎಲ್ಲರಿಗಿಂತ ಜೋರಾಗಿ ಚಪ್ಪಾಳೆ ತಟ್ಟೋವನು ಈ ಅಣ್ಣನೇ!"
+    "ಲೋ, ಸೋಲು ಬಂತು ಅಂತ ಓಡೋದನ್ನ ನಿಲ್ಲಿಸ್ಬೇಡ ಕಣೋ. ನೀನು ಗೆದ್ದು ನಿಂತಾಗ, ಎಲ್ಲರಿಗಿಂತ ಜೋರಾಗಿ ಚಪ್ಪಾಳೆ ತಟ್ಟೋವನು ಈ ಅಣ್ಣನೇ!",
+    "ವ್ಯಾಪಾರದಲ್ಲಿ ಬರೀ ಲಾಭ ನೋಡಬೇಡ ಮಗೂ, ಬಂದ ಗಿರಾಕಿ ನಂಬಿಕೆಯಿಂದ ಮತ್ತೆ ಬಂದ್ರೆ ಸಾಕು, ಅದೇ ನಮಗೆ ಕೊನೆವರೆಗೂ ಉಳಿಯೋ ಆಸ್ತಿ!",
+    "ಲೋ ಮಚ್ಚಾ, ನಿಂಗೋಸ್ಕರ ಜೀವ ಬೇಕಿದ್ರೂ ಕೊಡ್ತೀನಿ... ಆದ್ರೆ ಆ ಟಿವಿ ರಿಮೋಟ್ ತರೋಕೆ ಮಾತ್ರ, ನನ್ನ ಬೆಡ್ ಮೇಲಿಂದ ಎಬ್ಬಿಸಬೇಡ ಕಣೋ!",
+    "ತಲೆ ಕೂದಲು ಬೆಳ್ಳಗಾದ್ರೂ ಕಲಿಯೋ ಹುಮ್ಮಸ್ಸು ನನ್ಗಿನ್ನೂ ಕಡಿಮೆ ಆಗಿಲ್ಲ ಕಣ್ರೋ! ದಿನಾ ಒಂದೇ ಒಂದು ಹೊಸ ವಿಷಯ ತಿಳ್ಕೊಳ್ಳಿ, ಮನಸ್ಸು ಯಾವತ್ತೂ ಹಸನಾಗಿ ಚಿಗುರ್ತಾ ಇರುತ್ತೆ ನೋಡಿ!"
   ],
   "next_lang_index": 0,
   "doc_done": [
@@ -76,6 +80,9 @@
     "rocky mountain peak sunrise clouds",
     "peaceful green rural village golden sunset",
     "calm mountain river flowing pine trees morning",
-    "windy mountain ridge sunrise clouds"
+    "windy mountain ridge sunrise clouds",
+    "golden wheat fields sunset breeze",
+    "peaceful waterfall deep green jungle",
+    "sunbeams streaming through green bamboo forest"
   ]
 }
