@@ -6,12 +6,12 @@
     "Leo learns perseverance from a tiny sprout and his grandpa.",
     "Most beautiful mountain towns in America"
   ],
-  "next_theme_index": 16,
+  "next_theme_index": 17,
   "next_lang_index": 0,
-  "last_success": "2026-12-12T00:38:16",
+  "last_success": "2026-12-13T01:03:10",
   "lang_week_anchor": "2026-11-23",
   "next_quote_lang": 1,
-  "next_quote_mood": 7,
+  "next_quote_mood": 10,
   "quotes": [
     "Home isn't a place anymore. It's wherever you are when the world gets too loud.",
     "Someday we’ll miss the mess, the noisy mornings, and the way everyone needed us all at once.",
@@ -37,13 +37,17 @@
     "When things go sideways, that's on me. When we win? I'm just in the back, clapping loudest.",
     "Take a breath. Breaking something just means you're building. Grab a coffee. We’ll fix it together.",
     "Square your shoulders, kid. Quit waiting for it to get easy. You have iron in your blood—now go handle it.",
-    "Never cheat the scale, kid. A clever trick buys you lunch today, but honest weight feeds your family for life."
+    "Never cheat the scale, kid. A clever trick buys you lunch today, but honest weight feeds your family for life.",
+    "Look, I'd literally die for you. Just never ask me to help you move. Real friendship has boundaries.",
+    "Nobody actually has it figured out. Just learn one tiny thing today. Even big sisters are still practicing.",
+    "You don't have to be okay today. Just come over, wear sweatpants, and let me hate everyone with you."
   ],
   "doc_done": [
     "The Wright brothers' first flight",
-    "The Golden Gate Bridge - built in the fog"
+    "The Golden Gate Bridge - built in the fog",
+    "How Thomas Edison failed 1,000 times before the light bulb"
   ],
-  "last_documentary": "2026-12-09",
+  "last_documentary": "2026-12-13",
   "last_quote_style": "bold",
   "quote_bgs": [
     "majestic mountain sunrise misty valley",
@@ -59,6 +63,9 @@
     "foggy evergreen forest morning sun",
     "flowing mountain stream autumn woods",
     "rocky mountain peak stormy clouds",
-    "golden wheat field sunset breeze"
+    "golden wheat field sunset breeze",
+    "peaceful sunny riverbank afternoon clouds",
+    "blooming lavender field soft breeze",
+    "pink clouds pastel evening sky"
   ]
 }
