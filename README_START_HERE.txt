@@ -1,3 +1,6 @@
+HOW TO INSTALL ANY NEW UPDATE FROM CLAUDE (even if old zips are still in Downloads):
+   zsh ~/Aethrion_Channels/INSTALL_LATEST.command
+
 AETHRION CHANNELS – START HERE
 ==============================
 
