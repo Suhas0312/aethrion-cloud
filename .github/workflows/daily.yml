@@ -98,6 +98,15 @@ jobs:
           sleep 5
           ls ~/gdrive | head -20
 
+      - name: YouTube queue - move old "On hold" videos into it (one time)
+        if: steps.ch.outputs.skip != '1'
+        continue-on-error: true
+        run: |
+          OUT="${{ steps.ch.outputs.out }}"; Q="gdrive:AethrionVeoClips/_yt_queue/${{ steps.ch.outputs.ch }}"
+          rclone lsf "gdrive:$OUT" --files-only 2>/dev/null | python3 Engine/yt_backlog.py "${{ steps.ch.outputs.ch }}" | while IFS= read -r F; do
+            [ -n "$F" ] && rclone moveto "gdrive:$OUT/$F" "$Q/$F" && echo "queued for YouTube (was On hold): $F"
+          done
+
       - name: Make the video
         if: steps.ch.outputs.skip != '1'
         env:
@@ -127,19 +136,31 @@ jobs:
             fi
           done
           # YouTube (via Zapier) takes only ~5 uploads a day for BOTH channels - more get "throttled" / On hold.
-          # So only the best few go to YouTube (story > documentary > quote > quiz); Instagram + Facebook get all.
-          PICK=$(python3 Engine/yt_pick.py "${{ steps.ch.outputs.ch }}" "$RUNNER_TEMP/out")
-          echo "YouTube this run:"; echo "$PICK"
-          for F in "$RUNNER_TEMP/out"/*.mp4; do
+          # So each run sends only the best few; the rest WAIT in Drive > AethrionVeoClips/_yt_queue and go up
+          # on the next days. Instagram + Facebook get every new video today (next step).
+          CH="${{ steps.ch.outputs.ch }}"; OUT="${{ steps.ch.outputs.out }}"; Q="gdrive:AethrionVeoClips/_yt_queue/$CH"
+          mkdir -p "$RUNNER_TEMP/ytq"
+          rclone copy "$Q" "$RUNNER_TEMP/ytq" --include "*.mp4" 2>/dev/null || true
+          echo "YouTube queue before this run: $(ls "$RUNNER_TEMP/ytq" | grep -c '\.mp4$' || true) video(s)"
+          python3 Engine/yt_pick.py "$CH" "$RUNNER_TEMP/out" "$RUNNER_TEMP/ytq" > "$RUNNER_TEMP/yt_plan.txt"
+          while IFS=$'\t' read -r ACT F; do
             [ -f "$F" ] || continue
-            if ! printf '%s\n' "$PICK" | grep -qxF "$(basename "$F")"; then
-              echo "YouTube: not sent (daily limit) - Instagram/Facebook only: $(basename "$F")"; continue
-            fi
-            T=$(python3 Engine/yt_title.py "$F")
-            echo "title: $T"
-            rclone copyto "$F" "gdrive:${{ steps.ch.outputs.out }}/$(basename "$F")" -M --metadata-set "description=$T" -v \
-              || rclone copyto "$F" "gdrive:${{ steps.ch.outputs.out }}/$(basename "$F")" -v
-          done
+            B="$(basename "$F")"
+            case "$ACT" in
+              SEND)
+                T=$(python3 Engine/yt_title.py "$F")
+                echo "YouTube NOW: $T"
+                if rclone copyto "$F" "gdrive:$OUT/$B" -M --metadata-set "description=$T" -v \
+                   || rclone copyto "$F" "gdrive:$OUT/$B" -v; then
+                  case "$F" in "$RUNNER_TEMP/ytq/"*) rclone deletefile "$Q/$B" || true ;; esac
+                fi ;;
+              QUEUE)
+                rclone copyto "$F" "$Q/$B" && echo "YouTube TOMORROW (queued): $B" ;;
+              DROP)
+                rclone moveto "$Q/$B" "gdrive:Aethrion_Archive/_youtube_not_sent/$CH/$B" \
+                  && echo "YouTube queue full - kept on Instagram/Facebook only: $B" ;;
+            esac
+          done < "$RUNNER_TEMP/yt_plan.txt"
           rclone copy Engine/post_captions "gdrive:Aethrion_post_captions" 2>/dev/null || true
           for D in India_AethrionInfinity888 USA_AethrionFrontier; do
             [ -d "$D/post_captions" ] && rclone copy "$D/post_captions" "gdrive:Aethrion_post_captions" || true

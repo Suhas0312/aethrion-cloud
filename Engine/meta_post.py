@@ -242,6 +242,19 @@ def backfill(ch, ig_id, token):
         return                                     # one older story per run
 
 
+def first_comment(name, post_id, token, cap):
+    """Post the video's question as the first comment, so people reply (more comments = more reach).
+    Needs the page token's comment permission; if it is missing we just skip quietly."""
+    q = next((l[1:].strip() for l in cap.splitlines() if l.startswith("💬")), "")
+    if not q or not post_id:
+        return
+    try:
+        call(f"{G}/{post_id}/comments", {"message": f"💬 {q} 👇", "access_token": token}, timeout=60)
+        print(f"[meta] {name}: first comment added")
+    except Exception as e:
+        print(f"[meta] {name}: first comment skipped ({str(e)[:120]})")
+
+
 def main():
     ch, folder = sys.argv[1], Path(sys.argv[2])
     cfg = json.loads(os.environ.get("META_JSON") or "{}").get("pages", {})
@@ -273,6 +286,7 @@ def main():
                         pid = fn(target, page["token"], v, cap)
                     print(f"[meta] {name} reel posted: {v.name[:60]} (id {pid})")
                     ok = True
+                    first_comment(name, pid, page["token"], cap)
                     if name == "Facebook":
                         fb_vid = pid
                     break

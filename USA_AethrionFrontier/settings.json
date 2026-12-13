@@ -370,6 +370,7 @@
   "doc_voice": "Charon",
   "flow_kannada_twin": true,
   "youtube_max_per_run": 2,
+  "youtube_queue_max": 8,
   "quote_title_keyword": "Life Quotes",
   "documentary_topics": [
     "The Wright brothers' first flight",

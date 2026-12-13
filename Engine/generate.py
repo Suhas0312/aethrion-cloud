@@ -3722,29 +3722,32 @@ KIND_TAGS = {
 }
 
 
-REACH_TAGS = {   # big, active community hashtags per topic (millions of posts) - mixed with niche ones per post
+REACH_TAGS = {   # BIG hashtags first (millions of posts) per topic, then a smaller local one.
+    # Instagram uses only the first 5 tags of a caption: 2 big topic tags + 1 big region tag + 1 niche + 1 more.
     "india": {"_region": ["#kannada", "#karnataka", "#kannadareels", "#bengaluru", "#mysuru", "#namma_karnataka"],
-              "kids": ["#kannadakids", "#kidslearning", "#generalknowledge"], "learning": ["#kannadaquotes", "#learning", "#education"],
-              "leadership": ["#kannadaquotes", "#leadership", "#successmindset"], "career": ["#kannadaquotes", "#careertips", "#motivation"],
-              "business": ["#kannadaquotes", "#business", "#entrepreneur"], "opportunit": ["#kannadamotivation", "#success", "#motivation"],
-              "kindness": ["#kannadaquotes", "#kindness", "#humanity"], "love": ["#kannadalovequotes", "#lovequotes", "#love"],
-              "funny": ["#kannadacomedy", "#kannadamemes", "#comedy"], "friend": ["#kannadaquotes", "#friendship", "#bestfriend"],
-              "family": ["#kannadaquotes", "#amma", "#family"], "motivation": ["#kannadamotivation", "#motivation", "#success"],
-              "emotional": ["#kannadaquotes", "#emotional", "#feelings"], "childhood": ["#90skids", "#kannadaquotes", "#childhoodmemories"],
-              "nostalgia": ["#90skids", "#childhoodmemories", "#nostalgia"], "story": ["#kannadastory", "#animation", "#moralstories"],
-              "life": ["#kannadaquotes", "#lifequotes", "#life"], "hope": ["#kannadaquotes", "#hope", "#positivevibes"],
-              "self": ["#kannadaquotes", "#selfrespect", "#attitude"], "documentary": ["#karnatakahistory", "#history", "#documentary"]},
-    "usa": {"_region": ["#quotes", "#reels", "#reelsinstagram", "#usa"],
-            "kids": ["#kidslearning", "#funfacts", "#didyouknow"], "learning": ["#learning", "#selfimprovement", "#growthmindset"],
-            "leadership": ["#leadership", "#success", "#mindset"], "career": ["#careeradvice", "#worklife", "#success"],
-            "business": ["#business", "#entrepreneur", "#smallbusiness"], "opportunit": ["#opportunity", "#success", "#motivation"],
-            "kindness": ["#kindness", "#bekind", "#humanity"], "love": ["#lovequotes", "#love", "#relationshipgoals"],
-            "funny": ["#funny", "#relatable", "#comedy"], "friend": ["#friendship", "#bestfriends", "#friendshipquotes"],
-            "family": ["#family", "#familyfirst", "#parenting"], "motivation": ["#motivation", "#motivationalquotes", "#inspiration"],
-            "emotional": ["#feelings", "#deepquotes", "#emotional"], "childhood": ["#90skids", "#childhoodmemories", "#nostalgia"],
-            "nostalgia": ["#90skids", "#nostalgia", "#childhoodmemories"], "story": ["#animation", "#shortfilm", "#storytime"],
-            "life": ["#lifequotes", "#life", "#inspiration"], "hope": ["#hope", "#positivevibes", "#inspiration"],
-            "self": ["#selfrespect", "#selflove", "#mindset"], "documentary": ["#history", "#documentary", "#americanhistory"]},
+              "quiz": ["#quiz", "#generalknowledge", "#kannadaquiz"], "kids": ["#kidslearning", "#education", "#kannadakids"],
+              "learning": ["#motivation", "#education", "#kannadaquotes"], "leadership": ["#leadership", "#success", "#kannadaquotes"],
+              "career": ["#motivation", "#success", "#careertips"], "business": ["#business", "#entrepreneur", "#kannadaquotes"],
+              "opportunit": ["#motivation", "#success", "#kannadamotivation"], "kindness": ["#kindness", "#humanity", "#kannadaquotes"],
+              "love": ["#love", "#lovequotes", "#kannadalovequotes"], "funny": ["#funny", "#comedy", "#kannadacomedy"],
+              "friend": ["#friendship", "#friends", "#kannadaquotes"], "family": ["#family", "#love", "#amma"],
+              "motivation": ["#motivation", "#inspiration", "#kannadamotivation"], "emotional": ["#quotes", "#feelings", "#kannadaquotes"],
+              "childhood": ["#childhood", "#nostalgia", "#90skids"], "nostalgia": ["#nostalgia", "#childhood", "#90skids"],
+              "story": ["#animation", "#story", "#kannadastory"], "life": ["#quotes", "#life", "#kannadaquotes"],
+              "hope": ["#quotes", "#positivevibes", "#kannadaquotes"], "self": ["#quotes", "#selflove", "#selfrespect"],
+              "documentary": ["#history", "#india", "#karnatakahistory"]},
+    "usa": {"_region": ["#usa", "#reels", "#america"],
+            "quiz": ["#quiz", "#trivia", "#generalknowledge"], "kids": ["#kidslearning", "#education", "#funfacts"],
+            "learning": ["#motivation", "#selfimprovement", "#growthmindset"], "leadership": ["#leadership", "#success", "#mindset"],
+            "career": ["#motivation", "#success", "#careeradvice"], "business": ["#business", "#entrepreneur", "#smallbusiness"],
+            "opportunit": ["#motivation", "#success", "#opportunity"], "kindness": ["#kindness", "#bekind", "#humanity"],
+            "love": ["#love", "#lovequotes", "#relationshipgoals"], "funny": ["#funny", "#comedy", "#relatable"],
+            "friend": ["#friendship", "#friends", "#bestfriends"], "family": ["#family", "#love", "#parenting"],
+            "motivation": ["#motivation", "#inspiration", "#motivationalquotes"], "emotional": ["#quotes", "#feelings", "#deepquotes"],
+            "childhood": ["#childhood", "#nostalgia", "#90skids"], "nostalgia": ["#nostalgia", "#childhood", "#90skids"],
+            "story": ["#animation", "#story", "#storytime"], "life": ["#quotes", "#life", "#lifequotes"],
+            "hope": ["#quotes", "#positivevibes", "#hope"], "self": ["#quotes", "#selflove", "#mindset"],
+            "documentary": ["#history", "#documentary", "#americanhistory"]},
 }
 
 
@@ -3763,8 +3766,9 @@ def write_post_kit(out_dir, name, script, cfg, lang_key):
     big = REACH_TAGS["usa" if usa else "india"]
     topic_big = next((v for k, v in big.items() if k != "_region" and k in mood.lower()), big.get("life", []))
     niche = [norm(t) for t in (script.get("hashtags") or []) if norm(t).lower() not in banned]
-    order = topic_big[:1] + big["_region"][:1] + niche[:2] + topic_big[1:2] + [brand] + \
-        ["#shorts"] + niche[2:5] + topic_big[2:] + big["_region"][1:3] + KIND_TAGS.get(kind, [])[:1] + loc[:1]
+    # first 5 (all Instagram shows): 2 BIG topic tags, 1 BIG region tag, 1 niche tag, 1 local tag
+    order = topic_big[:2] + big["_region"][:1] + niche[:1] + topic_big[2:3] + [brand] + \
+        ["#shorts"] + niche[1:4] + big["_region"][1:3] + KIND_TAGS.get(kind, [])[:1] + loc[:1]
     tags = []
     for t in order:
         t = norm(t)

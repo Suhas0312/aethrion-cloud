@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""AETHRION - choose which of this run's videos go to YouTube.
+"""AETHRION - decide which videos go to YouTube in this run, and which wait for the next day.
 
 YouTube (through Zapier) accepts only about 5 uploads a day for BOTH channels together; extra uploads
-are "throttled" and sit "On hold" in Zapier. So each run sends only its best few videos to YouTube.
-Instagram + Facebook still get EVERY video (meta_post.py posts from the whole output folder).
+get "throttled" and sit "On hold". So each run sends only a few videos to YouTube and the rest wait in a
+queue (Drive > AethrionVeoClips/_yt_queue/<channel>) and go up on the following days.
+Instagram + Facebook still get EVERY new video straight away (meta_post.py) - the queue is YouTube only.
 
-Order of importance: Gemini story > documentary > quote > quiz.
-How many: "youtube_max_per_run" in the channel's settings.json (default 2).
+Order:  1. today's NEW Gemini story / documentary (fresh, best videos)
+        2. videos waiting in the queue (oldest first; stories/documentaries before quotes before quizzes)
+        3. today's other new videos
+How many per run: "youtube_max_per_run" (default 2). Queue size: "youtube_queue_max" (default 8) - when the
+queue is full, the oldest quizzes/quotes leave it (they are already on Instagram + Facebook).
 
-Usage: python3 Engine/yt_pick.py <india|usa> <output folder>   -> prints one chosen file name per line
+Usage: python3 Engine/yt_pick.py <india|usa> <new videos folder> <queue folder>
+Prints lines:  SEND<TAB>path | QUEUE<TAB>path | DROP<TAB>path
 """
 import json
 import sys
@@ -30,16 +35,45 @@ def kind(name, quote_kw):
 
 
 def main():
-    ch, out = sys.argv[1].lower(), Path(sys.argv[2])
+    ch, new_dir = sys.argv[1].lower(), Path(sys.argv[2])
+    q_dir = Path(sys.argv[3]) if len(sys.argv) > 3 else None
     try:
         cfg = json.loads((ROOT / SETTINGS.get(ch, "")).read_text(encoding="utf-8"))
     except Exception:
         cfg = {}
-    limit = int(cfg.get("youtube_max_per_run", 2))
-    quote_kw = cfg.get("quote_title_keyword") or "Quotes"
-    vids = sorted(out.glob("*.mp4"), key=lambda p: (kind(p.name, quote_kw), p.stat().st_mtime))
-    for p in vids[:max(0, limit)]:
-        print(p.name)
+    limit = max(0, int(cfg.get("youtube_max_per_run", 2)))
+    q_max = max(0, int(cfg.get("youtube_queue_max", 8)))
+    kw = cfg.get("quote_title_keyword") or "Quotes"
+
+    new = [p for p in sorted(new_dir.glob("*.mp4"))]
+    queued = [p for p in sorted(q_dir.glob("*.mp4"))] if q_dir and q_dir.is_dir() else []
+    new_names = {p.name for p in new}
+    queued = [p for p in queued if p.name not in new_names]          # never the same video twice
+
+    def rank(p, is_new):
+        k = kind(p.name, kw)
+        if is_new and k <= 1:
+            grp = 0
+        elif not is_new:
+            grp = 1
+        else:
+            grp = 2
+        return (grp, k, p.stat().st_mtime)
+
+    cands = sorted([(rank(p, True), p, True) for p in new] + [(rank(p, False), p, False) for p in queued],
+                   key=lambda x: x[0])
+    send, rest = cands[:limit], cands[limit:]
+    for _, p, _ in send:
+        print(f"SEND\t{p}")
+    # what is left waits in the queue - keep the most valuable (stories > docs > quotes > quizzes), newest first
+    rest.sort(key=lambda x: (kind(x[1].name, kw), -x[1].stat().st_mtime))
+    for i, (_, p, is_new) in enumerate(rest):
+        if i < q_max:
+            if is_new:
+                print(f"QUEUE\t{p}")
+        elif not is_new:
+            print(f"DROP\t{p}")
+        # (a NEW video beyond the queue size simply is not queued - it is on Instagram + Facebook already)
 
 
 if __name__ == "__main__":

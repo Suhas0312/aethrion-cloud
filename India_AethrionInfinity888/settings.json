@@ -384,6 +384,7 @@
   "doc_voice": "Charon",
   "flow_kannada_twin": true,
   "youtube_max_per_run": 2,
+  "youtube_queue_max": 8,
   "quote_title_keyword": "Kannada Quotes",
   "documentary_topics": [
     "Karnataka's famous snacks - Mysore Pak, Dharwad Peda, Davangere Benne Dosa and their true stories",
