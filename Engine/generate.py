@@ -3989,6 +3989,23 @@ def archive_sweep(cfg):
             need -= size
             removed += 1
         notify("Aethrion: Google Drive almost full", "Oldest archived videos were moved to the Drive trash to make space.")
+    # Storage: the raw Gemini clips of POSTED stories are big and not needed once the video is out.
+    # After "used_clips_keep_days" (default 14) the clip files go to the Drive trash; the script, title and
+    # narration text files are kept. (Unfinished stories in AethrionVeoClips are never touched.)
+    try:
+        ar = archive_root(cfg)
+        used_dir = (ar / "Gemini clips & scripts (used)") if ar else None
+        days = float(cfg.get("used_clips_keep_days", 14))
+        freed = 0
+        if used_dir and used_dir.is_dir():
+            for f in used_dir.rglob("*"):
+                if f.is_file() and f.suffix.lower() in VIDEO_EXT and (now - f.stat().st_mtime) > days * 86400:
+                    freed += f.stat().st_size
+                    f.unlink()
+        if freed:
+            log(f"   storage: {freed / 1e6:.0f} MB of old Gemini clips (stories already posted) moved to the Drive trash")
+    except Exception as e:
+        log(f"   storage clean-up skipped: {str(e)[:80]}")
     if removed:
         log(f"   archive: {removed} old item(s) moved to the Drive trash")
 

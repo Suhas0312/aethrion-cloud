@@ -208,7 +208,7 @@
   "flow_clips": 6,
   "flow_clip_seconds": 8,
   "veo_full_min_seconds": 30,
-  "flow_scripts_waiting_max": 4,
+  "flow_scripts_waiting_max": 1,
   "flow_clip_sound_volume": 0.35,
   "flow_share_channels": [
     "India_AethrionInfinity888",
@@ -342,7 +342,7 @@
     "india": "kannada",
     "usa": "english"
   },
-  "flow_scripts_per_run": 2,
+  "flow_scripts_per_run": 1,
   "flow_story_langs": {
     "USA_AethrionFrontier": [
       "english"
@@ -385,6 +385,8 @@
   "flow_kannada_twin": true,
   "youtube_max_per_run": 2,
   "youtube_queue_max": 8,
+  "archive_keep_days": 30,
+  "used_clips_keep_days": 14,
   "quote_title_keyword": "Kannada Quotes",
   "documentary_topics": [
     "Karnataka's famous snacks - Mysore Pak, Dharwad Peda, Davangere Benne Dosa and their true stories",
