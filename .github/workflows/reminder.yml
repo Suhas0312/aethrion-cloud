@@ -40,7 +40,7 @@ jobs:
               return subprocess.run(["rclone", *a], capture_output=True, text=True).stdout
           def lj(path, kind):
               return json.loads(rc("lsjson", kind, path) or "[]")
-          dirs = sorted([d for d in lj(base, "--dirs-only") if re.match(r"G\d+ ", d["Name"])], key=lambda d: d["Name"])
+          dirs = sorted([d for d in lj(base, "--dirs-only") if re.match(r"(G\d+ |\d\d - |\d{4}-\d\d-\d\d - )", d["Name"])], key=lambda d: d["Name"])
           link = lambda d: f"https://drive.google.com/drive/folders/{d['ID']}"
           try:
               seen = json.loads(rc("cat", f"{base}/_watch_state.json") or "{}")
@@ -59,9 +59,12 @@ jobs:
               need = 6
               try:
                   nj = json.loads(rc("cat", f"{base}/{d['Name']}/narration.json") or "{}")
-                  need = len(nj.get("lines") or []) or 6
+                  need = len(nj.get("lines") or []) or 0
               except Exception:
-                  pass
+                  need = 0
+              if not need:                       # older folders: count CLIP 1..N in the script
+                  nums = [int(x) for x in re.findall(r"(?mi)^\s*CLIP\s+(\d+)\s*[:.-]", rc("cat", f"{base}/{d['Name']}/SCRIPT - read me.txt"))]
+                  need = max(nums) if nums else 6
               n = len(clips)
               short = re.sub(r"^G\d+ - make by [^-]+ - ", "", d["Name"]).replace(" [GEMINI]", "")[:50]
               order = " → ".join(c["Name"] for c in clips)
@@ -82,6 +85,9 @@ jobs:
                       info.append(f"✅ {short}: {n}/{need} clips - waiting for the next run")
                   elif n:
                       info.append(f"⏳ {short}: {n}/{need} clips - next make CLIP {n + 1}")
+          waiting = [d for d in dirs if not any(f["Name"] == "POSTED.txt" for f in lj(f"{base}/{d['Name']}", "--files-only"))]
+          if reminder and waiting:
+              info.append(f"📋 {len(waiting)} stories are waiting for clips. They stay in AethrionVeoClips until you finish them - nothing is moved or posted half-done.")
           if first_todo:
               click = link(first_todo)
           def send(title, msg, tag):

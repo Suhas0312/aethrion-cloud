@@ -2045,8 +2045,15 @@ def take_veo_clips(cfg):
     p = veo_folder(cfg)
     if not p:
         return []
-    return sorted([c for c in p.iterdir() if c.suffix.lower() in VIDEO_EXT and not c.name.startswith(".")],
-                  key=lambda c: c.stat().st_mtime)
+    loose = sorted([c for c in p.iterdir() if c.suffix.lower() in VIDEO_EXT and not c.name.startswith(".")],
+                   key=lambda c: c.stat().st_mtime)
+    if loose and not cfg.get("use_loose_clips", False):
+        # Clips uploaded straight into AethrionVeoClips (not inside a G-folder) are NOT posted with a made-up
+        # title any more - they wait until you move them into their story folder.
+        log(f"   {len(loose)} clip(s) are loose in the main AethrionVeoClips folder - not used. "
+            f"Move them into their G-folder (e.g. {loose[0].name}).")
+        return []
+    return loose
 
 
 STORY_RE = re.compile(r"^(G\d+ - |\d{4}-\d\d-\d\d - )")
@@ -2078,8 +2085,7 @@ def organize_flow_folders(base, keep_words=("Balloon",), keep_since="2026-11-28"
             continue
         has_clips = any(c.suffix.lower() in VIDEO_EXT for c in d.iterdir())
         dated = re.match(r"(\d{4}-\d\d-\d\d)", d.name)
-        keep = has_clips or any(w.lower() in d.name.lower() for w in keep_words) or \
-            (dated and dated.group(1) >= keep_since) or d.name.startswith("G")
+        keep = True      # never move a story that is not posted yet (it waits until you finish it)
         if keep:
             active.append(d)
         else:
@@ -2177,6 +2183,12 @@ def find_veo_job(cfg):
         need = max(float(cfg.get("veo_full_min_seconds", 20)), want)
         idle_h = (time.time() - max(c.stat().st_mtime for c in clips)) / 3600 if clips else 0
         n_lines = len(nj.get("lines") or [])
+        if not n_lines and (d / "SCRIPT - read me.txt").exists():    # older folders: count CLIP 1..N in the script
+            try:
+                nums = [int(x) for x in re.findall(r"(?mi)^\s*CLIP\s+(\d+)\s*[:.-]", (d / "SCRIPT - read me.txt").read_text(encoding="utf-8"))]
+                n_lines = max(nums) if nums else 0
+            except Exception:
+                pass
         cs = float(nj.get("clip_seconds") or 8)
         try:
             merged = any(media_duration(c) > cs * 1.7 for c in clips)    # e.g. 40 s + 20 s uploads
@@ -2186,15 +2198,14 @@ def find_veo_job(cfg):
         # is still being made -> a clip went missing in a posted video). Also wait 20 min after the last upload.
         enough = total >= need and (merged or not n_lines or len(clips) >= n_lines)
         settled = idle_h > 0.33
-        if clips and settled and (enough or (len(clips) >= 4 and total >= float(cfg.get("veo_full_min_seconds", 20))
-                                             and idle_h > 48)):
+        if clips and settled and enough:      # ALL clips are in -> post. Never a half story, however long it waits.
             return d, clips
         if clips and not settled:
             log(f"   {d.name[:50]}: clips were uploaded just now - waiting 20 minutes so none is missed")
             continue
         if clips:
-            log(f"   {d.name[:50]}: {len(clips)} clip(s), {total:.0f}s so far - waiting for the rest "
-                f"({n_lines or '?'} clips, about {need:.0f}s)")
+            log(f"   {d.name[:50]}: {len(clips)} of {n_lines or '?'} clip(s) uploaded - NOT posted, waiting for the rest "
+                f"(it stays in AethrionVeoClips until it is complete)")
     return None, take_veo_clips(cfg)
 
 
@@ -4614,6 +4625,9 @@ def main():
         old = base / OLD_SCRIPTS
         old.mkdir(exist_ok=True)
         moved = 0
+        print("Reset is switched OFF: unfinished stories are never moved away. They stay in AethrionVeoClips "
+              "until all their clips are uploaded and the video is posted.")
+        return
         for d in sorted(x for x in base.iterdir() if is_story_dir(x) and not (x / "POSTED.txt").exists()):
             dst, k = old / d.name, 2
             while dst.exists():

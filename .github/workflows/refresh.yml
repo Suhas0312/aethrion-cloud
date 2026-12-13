@@ -7,7 +7,7 @@ on:
         description: "also write a NEW story script now (yes/no)"
         default: "no"
       reset:
-        description: "START FRESH: move all waiting scripts to 'Old scripts' and write 4 new ones (yes/no)"
+        description: "(switched off - unfinished stories are never moved away)"
         default: "no"
 concurrency:
   group: aethrion
