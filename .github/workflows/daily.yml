@@ -123,7 +123,17 @@ jobs:
           for F in "$RUNNER_TEMP/out"/*.mp4; do
             [ -f "$F" ] || continue
             if [ "${{ steps.ch.outputs.ch }}" = "usa" ] && python3 -c "import re,sys; sys.exit(0 if re.search('[\u0900-\u0DFF]', sys.argv[1]) else 1)" "$(basename "$F")"; then
-              echo "USA: skipped non-English video $(basename "$F")"; rm -f "$F"; continue
+              echo "USA: skipped non-English video $(basename "$F")"; rm -f "$F"
+            fi
+          done
+          # YouTube (via Zapier) takes only ~5 uploads a day for BOTH channels - more get "throttled" / On hold.
+          # So only the best few go to YouTube (story > documentary > quote > quiz); Instagram + Facebook get all.
+          PICK=$(python3 Engine/yt_pick.py "${{ steps.ch.outputs.ch }}" "$RUNNER_TEMP/out")
+          echo "YouTube this run:"; echo "$PICK"
+          for F in "$RUNNER_TEMP/out"/*.mp4; do
+            [ -f "$F" ] || continue
+            if ! printf '%s\n' "$PICK" | grep -qxF "$(basename "$F")"; then
+              echo "YouTube: not sent (daily limit) - Instagram/Facebook only: $(basename "$F")"; continue
             fi
             T=$(python3 Engine/yt_title.py "$F")
             echo "title: $T"
