@@ -5,6 +5,7 @@
 #   - The engine itself is also saved there (it is in your private GitHub too).
 # Run any time:  zsh ~/Aethrion_Channels/BACKUP_SAFE.command
 set -e
+setopt NULL_GLOB
 ROOT="$HOME/Aethrion_Channels"
 TMP="$(mktemp -d)"
 echo ""; echo "=========== AETHRION SAFE BACKUP ==========="

@@ -8,7 +8,7 @@ if [ "$SRC" != "$ROOT" ]; then
   rsync -a --exclude "api_keys.json" --exclude "state.json" --exclude "history/" --exclude "logs/" \
         --exclude "localai/" --exclude "_Old_Backup/" "$SRC/" "$ROOT/"
 fi
-printf 'n\n' | zsh "$ROOT/CLOUD_SETUP.command"
+printf 'n\n' | zsh "$ROOT/CLOUD_SETUP.command" || { echo ""; echo "PROBLEM: the cloud was NOT updated (see the message above). Show it to Claude."; exit 1; }
 # keep a copy of the engine (no keys) in Google Drive > Aethrion_Backup as well
 ( T="$(mktemp -d)"; tar -czf "$T/Aethrion_engine.tgz" -C "$HOME" --exclude "Aethrion_Channels/Engine/api_keys.json" \
     --exclude "Aethrion_Channels/Engine/localai" --exclude "*/__pycache__" Aethrion_Channels \
