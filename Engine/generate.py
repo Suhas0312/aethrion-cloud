@@ -3138,6 +3138,16 @@ def make_auto_video(cfg, state, lang_key):
                     first = first or r
                 except Exception as e:
                     log(f"   quote post {k + 1} skipped: {str(e)[:120]}")
+            # QUIZ / riddle posts: the format that gets comments (people answer A / B / C) and re-watches
+            q_langs = cfg.get("quiz_langs") or ["english"]
+            for k in range(max(0, int(cfg.get("quizzes_per_run", 1)))):
+                try:
+                    import quiz_video
+                    r = quiz_video.make_quiz_video(sys.modules[__name__], cfg, state, lang_key,
+                                                   force_lang=q_langs[k % len(q_langs)])
+                    first = first or r
+                except Exception as e:
+                    log(f"   quiz post {k + 1} skipped: {str(e)[:150]}")
             # cinematic documentary Short on the chosen weekdays (default Wed + Sun), Kannada India / English USA
             days = cfg.get("documentary_days", ["Wed", "Sun"])
             today = (datetime.utcnow() + timedelta(hours=5, minutes=30))
@@ -3712,21 +3722,64 @@ KIND_TAGS = {
 }
 
 
+REACH_TAGS = {   # big, active community hashtags per topic (millions of posts) - mixed with niche ones per post
+    "india": {"_region": ["#kannada", "#karnataka", "#kannadareels", "#bengaluru", "#mysuru", "#namma_karnataka"],
+              "kids": ["#kannadakids", "#kidslearning", "#generalknowledge"], "learning": ["#kannadaquotes", "#learning", "#education"],
+              "leadership": ["#kannadaquotes", "#leadership", "#successmindset"], "career": ["#kannadaquotes", "#careertips", "#motivation"],
+              "business": ["#kannadaquotes", "#business", "#entrepreneur"], "opportunit": ["#kannadamotivation", "#success", "#motivation"],
+              "kindness": ["#kannadaquotes", "#kindness", "#humanity"], "love": ["#kannadalovequotes", "#lovequotes", "#love"],
+              "funny": ["#kannadacomedy", "#kannadamemes", "#comedy"], "friend": ["#kannadaquotes", "#friendship", "#bestfriend"],
+              "family": ["#kannadaquotes", "#amma", "#family"], "motivation": ["#kannadamotivation", "#motivation", "#success"],
+              "emotional": ["#kannadaquotes", "#emotional", "#feelings"], "childhood": ["#90skids", "#kannadaquotes", "#childhoodmemories"],
+              "nostalgia": ["#90skids", "#childhoodmemories", "#nostalgia"], "story": ["#kannadastory", "#animation", "#moralstories"],
+              "life": ["#kannadaquotes", "#lifequotes", "#life"], "hope": ["#kannadaquotes", "#hope", "#positivevibes"],
+              "self": ["#kannadaquotes", "#selfrespect", "#attitude"], "documentary": ["#karnatakahistory", "#history", "#documentary"]},
+    "usa": {"_region": ["#quotes", "#reels", "#reelsinstagram", "#usa"],
+            "kids": ["#kidslearning", "#funfacts", "#didyouknow"], "learning": ["#learning", "#selfimprovement", "#growthmindset"],
+            "leadership": ["#leadership", "#success", "#mindset"], "career": ["#careeradvice", "#worklife", "#success"],
+            "business": ["#business", "#entrepreneur", "#smallbusiness"], "opportunit": ["#opportunity", "#success", "#motivation"],
+            "kindness": ["#kindness", "#bekind", "#humanity"], "love": ["#lovequotes", "#love", "#relationshipgoals"],
+            "funny": ["#funny", "#relatable", "#comedy"], "friend": ["#friendship", "#bestfriends", "#friendshipquotes"],
+            "family": ["#family", "#familyfirst", "#parenting"], "motivation": ["#motivation", "#motivationalquotes", "#inspiration"],
+            "emotional": ["#feelings", "#deepquotes", "#emotional"], "childhood": ["#90skids", "#childhoodmemories", "#nostalgia"],
+            "nostalgia": ["#90skids", "#nostalgia", "#childhoodmemories"], "story": ["#animation", "#shortfilm", "#storytime"],
+            "life": ["#lifequotes", "#life", "#inspiration"], "hope": ["#hope", "#positivevibes", "#inspiration"],
+            "self": ["#selfrespect", "#selflove", "#mindset"], "documentary": ["#history", "#documentary", "#americanhistory"]},
+}
+
+
 def write_post_kit(out_dir, name, script, cfg, lang_key):
     """Full caption with all hashtags + a comment question, saved next to the video (for Instagram /
     Facebook / pinned comment). Zapier uses the file name as the YouTube title."""
     kind = content_kind(cfg.get("_theme_now") or "")[0]
     loc = cfg.get("location_hashtags", {}).get(lang_key, []) or LANG_LOC_TAGS.get(lang_key, [])
+    usa = "USA" in str(cfg.get("_ch") or "")
+    brand = cfg.get("brand_hashtag") or ("#AethrionFrontier" if usa else "#AethrionInfinity")
+    banned = {"#viral", "#trending", "#fyp", "#explorepage", "#foryou", "#foryoupage", "#viralvideo", "#trendingreels"}
+    norm = lambda t: "#" + re.sub(r"[^\w]", "", str(t).lstrip("#"))
+    # REACH: big community tags (millions of posts) for this topic + region, then the niche tags Gemini picked.
+    # Instagram allows only 5 hashtags per post (since Dec 2025) - meta_post keeps the first 5, so the best go first.
+    mood = str(script.get("mood") or kind or "")
+    big = REACH_TAGS["usa" if usa else "india"]
+    topic_big = next((v for k, v in big.items() if k != "_region" and k in mood.lower()), big.get("life", []))
+    niche = [norm(t) for t in (script.get("hashtags") or []) if norm(t).lower() not in banned]
+    order = topic_big[:1] + big["_region"][:1] + niche[:2] + topic_big[1:2] + [brand] + \
+        ["#shorts"] + niche[2:5] + topic_big[2:] + big["_region"][1:3] + KIND_TAGS.get(kind, [])[:1] + loc[:1]
     tags = []
-    banned = {"#viral", "#trending", "#fyp", "#explorepage", "#foryou", "#foryoupage"}
-    for t in (["#shorts"] + (script.get("hashtags") or []) + KIND_TAGS.get(kind, [])[:2] + loc[:1]):
-        t = "#" + re.sub(r"[^\w]", "", str(t).lstrip("#"))
+    for t in order:
+        t = norm(t)
         if len(t) > 1 and t.lower() not in banned and t.lower() not in [x.lower() for x in tags]:
             tags.append(t)
-    tags = tags[:8] + [cfg.get("brand_hashtag") or ("#AethrionFrontier" if "USA" in str(cfg.get("_ch") or "") else "#AethrionInfinity")]
+    tags = tags[:14]
     q = script.get("comment_question", "")
-    cap = (f"{script.get('title', '')}\n\n{script.get('description', '')}\n\n"
-           + (f"💬 {q}\n" if q else "") + "👉 Follow for the next story.\n\n" + " ".join(tags))
+    handle = "@aethrion_frontier" if usa else "@aethrion_infinity_888"
+    if usa or lang_key == "english":
+        cta = (f"💬 {q}\n" if q else "") + "🔁 Share this with someone who needs it today.\n" + \
+              f"➕ Follow {handle} for a new one every day.\n"
+    else:
+        cta = (f"💬 {q}\n" if q else "") + "🔁 ಇದನ್ನ ನಿಮ್ಮ ಪ್ರೀತಿಯವರಿಗೆ ಶೇರ್ ಮಾಡಿ.\n" + \
+              f"➕ ದಿನಾ ಹೊಸ ಕನ್ನಡ ವಿಡಿಯೋಗಾಗಿ {handle} ಫಾಲೋ ಮಾಡಿ.\n"
+    cap = (f"{script.get('title', '')}\n\n{script.get('description', '')}\n\n" + cta + "\n" + " ".join(tags))
     try:
         kit = (PROFILE_DIR if PROFILE_DIR else Path(out_dir).parent) / "post_captions"
         kit.mkdir(exist_ok=True)

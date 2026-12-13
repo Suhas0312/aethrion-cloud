@@ -361,7 +361,7 @@
   "quote_langs": [
     "english"
   ],
-  "quotes_per_run": 3,
+  "quotes_per_run": 2,
   "documentary": true,
   "documentary_days": [
     "Wed",
@@ -388,5 +388,9 @@
     "The first Thanksgiving - what we know",
     "Yellowstone - the first national park",
     "The Erie Canal"
+  ],
+  "quizzes_per_run": 2,
+  "quiz_langs": [
+    "english"
   ]
 }

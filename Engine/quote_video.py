@@ -443,6 +443,11 @@ def make_quote_video(g, cfg, state, lang_key):
                                                    ", ".join((state.get("quote_bgs") or [])[-12:]) or "(none)"))
             t = re.sub(r"^```(?:json)?|```$", "", (t or "").strip()).strip()
             q = json.loads(re.search(r"\{.*\}", t, re.S).group(0))
+            recent = [str(x).strip() for x in (state.get("quote_titles") or [])[-40:]]
+            if q.get("title") and str(q["title"]).strip() in recent:      # same title as a recent post -> again
+                avoid += "; " + str(q["title"])
+                q = None
+                continue
             if q.get("lines") and not any(g.wrong_script(x, lang_key) for x in q["lines"]):
                 break
             q = None
@@ -452,6 +457,7 @@ def make_quote_video(g, cfg, state, lang_key):
         raise RuntimeError("could not write a quote today")
     g.log(f"[quote] {mood}: {' / '.join(q['lines'])}")
     state.setdefault("quotes", []).append(" ".join(q["lines"]))
+    state.setdefault("quote_titles", []).append(str(q.get("title") or ""))
     brand = cfg.get("brand_hashtag", "#Aethrion").lstrip("#")
     out_dirs = [Path(f).expanduser() for f in (cfg.get("output_folders") or [cfg.get("output_folder")]) if f]
     for d in out_dirs:
@@ -562,7 +568,7 @@ def make_quote_video(g, cfg, state, lang_key):
               + sum([["-loop", "1", "-i", str(r)] for r in rows], [])
               + ["-loop", "1", "-i", str(tmp / "sparkle.png"), "-loop", "1", "-i", str(tmp / "sparkle.png")] + [
               "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
-              "-t", f"{total:.2f}", "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-maxrate", "12M",
+              "-t", f"{total:.2f}", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-maxrate", "10M",
               "-bufsize", "24M", "-pix_fmt", "yuv420p", "-r", str(g.FPS), "-c:a", "aac", "-b:a", "192k",
               "-movflags", "+faststart", str(tmp / "final.mp4")])
         tags = " ".join(["#shorts"] + [t for t in (q.get("hashtags") or []) if t.lower() != "#shorts"][:2])
@@ -572,7 +578,7 @@ def make_quote_video(g, cfg, state, lang_key):
         if kw.lower() not in base_t.lower():
             base_t = f"{base_t} | {kw}"
         name = g.safe_filename(f"{base_t} {tags}"[:95])
-        script = {"title": q.get("title", ""), "description": "\n".join(q["lines"]),
+        script = {"title": q.get("title", ""), "description": "\n".join(q["lines"]), "mood": mood,
                   "hashtags": q.get("hashtags", []), "comment_question": q.get("comment_question", "")}
         g.write_post_kit(out_dirs[0] if out_dirs else tmp, name, script, cfg, lang_key)
         finals = []

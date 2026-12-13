@@ -2,13 +2,9 @@
 # India: starts 6:05 PM IST  |  USA: starts 7:05 AM IST  (GitHub may start a few minutes late)
 name: Aethrion daily videos
 on:
-  schedule:
-    - cron: "35 12 * * *"   # 18:05 IST -> India
-    - cron: "35 1 * * *"    # 07:05 IST -> USA
-    - cron: "50 13 * * *"   # backup India (skips if already done today)
-    - cron: "50 14 * * *"   # backup India
-    - cron: "50 2 * * *"    # backup USA
-    - cron: "50 3 * * *"    # backup USA
+  # No GitHub timers here any more: GitHub starts them hours late, which made the same channel post 2-3 times
+  # a day at random hours. cron-job.org starts India 6:05 PM IST and USA 7:05 AM IST on time, and the
+  # "Daily health check" (10 PM IST) re-runs a channel only if its video is missing.
   workflow_dispatch:
     inputs:
       channel:
@@ -29,7 +25,7 @@ env:
 jobs:
   make-and-post:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
 
@@ -142,6 +138,7 @@ jobs:
       - name: Post Reels to Facebook + Instagram (free Meta API)
         if: steps.ch.outputs.skip != '1'
         continue-on-error: true
+        timeout-minutes: 70        # never lets the whole run die here - the log + progress are always saved
         env:
           META_JSON: ${{ secrets.META_JSON }}
           AETHRION_VEO: /home/runner/gdrive/AethrionVeoClips
@@ -205,11 +202,11 @@ jobs:
           V=$(ls "$RUNNER_TEMP/out" | grep -c '\.mp4$' || true)
           FB=$(grep -c 'Facebook reel posted' "$RUNNER_TEMP/run.log" || true)
           IG=$(grep -c 'Instagram reel posted' "$RUNNER_TEMP/run.log" || true)
-          NAMES=$(cd "$RUNNER_TEMP/out" && for f in *.mp4; do [ -f "$f" ] && echo "🎬 $(python3 "$GITHUB_WORKSPACE/Engine/yt_title.py" "$f")"; done; true)
+          NAMES=$(cd "$RUNNER_TEMP/out" && for f in *.mp4; do [ -f "$f" ] && echo "🎬 $(python3 "$GITHUB_WORKSPACE/Engine/yt_title.py" "$f")"; done)
           ORDER=$(grep -m1 -i "clip order" "$RUNNER_TEMP/run.log" | cut -c1-200 || true)
           MSG="🚀 Posted on ${{ steps.ch.outputs.ch }}:
           $NAMES
           YouTube: via Zapier in a few minutes. Facebook: $FB posted. Instagram: $IG posted.
-          $( [ -f "$RUNNER_TEMP/meta_errors.txt" ] && echo "⚠️ Meta problem: $(head -c 300 "$RUNNER_TEMP/meta_errors.txt")" || true )
+          $( [ -f "$RUNNER_TEMP/meta_errors.txt" ] && echo "⚠️ Meta problem: $(head -c 300 "$RUNNER_TEMP/meta_errors.txt")" )
           $ORDER"
           [ -n "$T" ] && curl -s -H "Title: Video released - ${{ steps.ch.outputs.ch }}" -H "Tags: rocket" -d "$MSG" "https://ntfy.sh/$T" || true

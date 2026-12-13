@@ -109,7 +109,7 @@ data say so and give your best careful guess. Return JSON only:
            "usa": [3 ideas, same format, American family flavour]}},
  "best_hooks": ["5 short hook lines that would suit next week's posts"]}}"""
     plan = None
-    for _ in range(4):
+    for _ in range(3):
         try:
             t = g.gemini_text(cfg, prompt)
             t = re.sub(r"^```(?:json)?|```$", "", (t or "").strip()).strip()
@@ -117,7 +117,7 @@ data say so and give your best careful guess. Return JSON only:
             break
         except Exception as e:
             print(f"[growth] retry: {str(e)[:120]}")
-            time.sleep(600)
+            time.sleep(10)
     if not plan:
         sys.exit("[growth] could not write this week's plan")
     # ADJUST: weights + idea queue go into each channel's state (the daily runs read them)

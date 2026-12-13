@@ -87,7 +87,7 @@ def ig_copy(video, safe=False):
         if not has_audio:
             cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
         cmd += ["-map", "0:v:0", "-map", "0:a:0" if has_audio else "1:a:0", "-dn", "-sn", "-map_metadata", "-1",
-                "-vf", vf, "-c:v", "libx264", "-profile:v", "high", "-level", "4.1", "-preset", "medium",
+                "-vf", vf, "-c:v", "libx264", "-profile:v", "high", "-level", "4.1", "-preset", "veryfast",
                 "-crf", "23" if safe else "21", "-maxrate", rate, "-bufsize", buf, "-g", "60", "-keyint_min", "30", "-sc_threshold", "0",
                 "-r", "30", "-vsync", "cfr", "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k",
                 "-af", "aresample=async=1:first_pts=0", "-shortest", "-avoid_negative_ts", "make_zero",
@@ -98,7 +98,7 @@ def ig_copy(video, safe=False):
     return out
 
 
-def fb_source(vid, token, wait=420):
+def fb_source(vid, token, wait=240):
     """Public file URL of a Facebook video we just posted (Instagram can fetch it from there)."""
     for _ in range(wait // 15):
         try:
@@ -112,7 +112,7 @@ def fb_source(vid, token, wait=420):
 
 
 def ig_wait_publish(ig_id, token, cid):
-    for _ in range(60):                                   # Instagram processes the video (up to ~10 min)
+    for _ in range(36):                                   # Instagram processes the video (up to ~6 min)
         st = call(f"{G}/{cid}?fields=status_code,status&access_token={urllib.parse.quote(token)}")
         if st.get("status_code") == "FINISHED":
             break
@@ -123,12 +123,25 @@ def ig_wait_publish(ig_id, token, cid):
 
 
 def ig_reel_url(ig_id, token, url, caption):
+    caption = ig_caption(caption)
     c = call(f"{G}/{ig_id}/media", {"media_type": "REELS", "video_url": url, "caption": caption,
                                     "share_to_feed": "true", "access_token": token})
     return ig_wait_publish(ig_id, token, c["id"])
 
 
+def ig_caption(caption, keep=5):
+    """Instagram allows max 5 hashtags per post (since Dec 2025): keep the first 5 (the best ones come first)."""
+    import re as _re
+    n = [0]
+
+    def keep_tag(m):
+        n[0] += 1
+        return m.group(0) if n[0] <= keep else ""
+    return _re.sub(r"[ \t]*#[\w]+", keep_tag, caption).rstrip()
+
+
 def ig_reel(ig_id, token, video, caption, safe=False):
+    caption = ig_caption(caption)
     video = ig_copy(video, safe)
     c = call(f"{G}/{ig_id}/media", {"media_type": "REELS", "upload_type": "resumable", "caption": caption,
                                     "share_to_feed": "true", "access_token": token})
@@ -243,11 +256,6 @@ def main():
             print(f"[meta] USA: skipped non-English video {v.name[:50]}")
         vids = [v for v in vids if v not in bad]
     fails, errors = 0, []
-    try:
-        retry_parked(ch, page.get("ig_id"), page["token"])
-        backfill(ch, page.get("ig_id"), page["token"])
-    except Exception as e:
-        print(f"[meta] retry queue: {str(e)[:150]}")
     if not page.get("ig_id"):
         errors.append("Instagram account is not linked to the page in META_JSON - re-run META_SETUP.command")
     for v in vids:
@@ -286,6 +294,11 @@ def main():
                 park_for_retry(ch, v, cap)
             if not ok:
                 fails += 1
+    try:                                   # older failures AFTER today's new posts
+        retry_parked(ch, page.get("ig_id"), page["token"])
+        backfill(ch, page.get("ig_id"), page["token"])
+    except Exception as e:
+        print(f"[meta] retry queue: {str(e)[:150]}")
     if errors and fails:
         Path(os.environ.get("RUNNER_TEMP", "/tmp"), "meta_errors.txt").write_text("\n".join(errors[-6:]), encoding="utf-8")
     sys.exit(1 if fails else 0)
