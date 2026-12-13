@@ -97,5 +97,59 @@
   "quiz_done": [
     "ಭಾರತದಲ್ಲಿ ಅತಿ ಉದ್ದವಾದ ಕರಾವಳಿ ತೀರ ಹೊಂದಿರುವ ರಾಜ್ಯ ಯಾವುದು?",
     "Which legendary breakfast will you pick for life?"
-  ]
+  ],
+  "quote_mood_weights": {
+    "love": 1.2,
+    "life": 1.1,
+    "motivation": 1.4,
+    "funny": 1.3,
+    "friendship": 1.0,
+    "emotional": 1.8,
+    "family": 2.0,
+    "hope": 0.9,
+    "self-respect": 1.5,
+    "childhood": 2.0,
+    "kids learning": 1.1,
+    "leadership": 0.6,
+    "work and career": 0.7,
+    "business wisdom": 0.6,
+    "learning every day": 0.8,
+    "opportunities": 0.7,
+    "kindness and social service": 1.0
+  },
+  "idea_queue": [
+    {
+      "ed": "india",
+      "idea": "NOSTALGIA: The legendary fight between siblings over the single free comic book inside the weekly Mangala magazine in the 1990s."
+    },
+    {
+      "ed": "india",
+      "idea": "EMOTION: An auto-rickshaw driver in Hubballi quietly keeping a piggy bank inside his auto for his daughter's dream college fees."
+    },
+    {
+      "ed": "india",
+      "idea": "FUN: Dad trying to secretly fix the blown fuse wire during a crucial cricket match while grandma suspects a ghost."
+    },
+    {
+      "ed": "india",
+      "idea": "MORAL: A Bengaluru flower seller at KR Market teaches a hurried techie why taking exact change with a smile feeds more than greed."
+    },
+    {
+      "ed": "india",
+      "idea": "TRAVEL: The mysterious whispering gallery of Gol Gumbaz in Vijayapura where a single clap echoes eleven distinct times."
+    },
+    {
+      "ed": "usa",
+      "idea": "FUN: Dad passionately defending his thermostat lockbox during the first December snowstorm like it is Fort Knox."
+    },
+    {
+      "ed": "usa",
+      "idea": "NOSTALGIA: The universal panic of walking into Blockbuster on a Friday night only to find zero tapes behind the new-release display box."
+    },
+    {
+      "ed": "usa",
+      "idea": "EMOTION: A retired mechanic quietly restoring his late wife's original 1994 station wagon so their granddaughter can take it to prom."
+    }
+  ],
+  "best_hooks": []
 }
