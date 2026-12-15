@@ -6,12 +6,12 @@
     "Leo learns perseverance from a tiny sprout and his grandpa.",
     "Most beautiful mountain towns in America"
   ],
-  "next_theme_index": 18,
+  "next_theme_index": 19,
   "next_lang_index": 0,
-  "last_success": "2026-12-14T07:28:22",
+  "last_success": "2026-12-15T07:34:38",
   "lang_week_anchor": "2026-11-23",
   "next_quote_lang": 1,
-  "next_quote_mood": 12,
+  "next_quote_mood": 14,
   "quotes": [
     "Home isn't a place anymore. It's wherever you are when the world gets too loud.",
     "Someday we’ll miss the mess, the noisy mornings, and the way everyone needed us all at once.",
@@ -42,7 +42,9 @@
     "Nobody actually has it figured out. Just learn one tiny thing today. Even big sisters are still practicing.",
     "You don't have to be okay today. Just come over, wear sweatpants, and let me hate everyone with you.",
     "No money, zero connections. I just asked questions, learned for free, and stopped waiting for permission.",
-    "I love this big city, Mom... but tonight, I'd give anything just to hear our screen door slam."
+    "I love this big city, Mom... but tonight, I'd give anything just to hear our screen door slam.",
+    "I used to quiet down so you wouldn't leave. Now? I speak my mind, and let the wrong people walk.",
+    "You carry so much out there, honey. Around my kitchen table, you're always allowed to put it down."
   ],
   "doc_done": [
     "The Wright brothers' first flight",
@@ -50,7 +52,7 @@
     "How Thomas Edison failed 1,000 times before the light bulb"
   ],
   "last_documentary": "2026-12-13",
-  "last_quote_style": "goldframe",
+  "last_quote_style": "glass",
   "quote_bgs": [
     "majestic mountain sunrise misty valley",
     "sunflower field bright sunny day",
@@ -70,7 +72,9 @@
     "blooming lavender field soft breeze",
     "pink clouds pastel evening sky",
     "winding forest pathway morning light",
-    "foggy mountain valley early sunrise"
+    "foggy mountain valley early sunrise",
+    "dramatic coastal cliffs ocean waves",
+    "golden sunbeams through oak trees"
   ],
   "quote_mood_weights": {
     "love": 1.3,
@@ -94,10 +98,14 @@
   "best_hooks": [],
   "quote_titles": [
     "How I built it from nothing 💡",
-    "When you miss home 🏡"
+    "When you miss home 🏡",
+    "Knowing your worth 🤍",
+    "A grandmother's warm table 🏡"
   ],
   "quiz_done": [
     "Which US state is geographically closest to Africa?",
-    "Which classic breakfast choice is superior forever?"
+    "Which classic breakfast choice is superior forever?",
+    "What is the hottest planet in our solar system?",
+    "Which US state has the longest total coastline?"
   ]
 }
