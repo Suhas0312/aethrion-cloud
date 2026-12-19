@@ -1,5 +1,5 @@
 {
-  "next_flow_index": 19,
+  "next_flow_index": 20,
   "flow_topics": [
     "A cute golden puppy chases a giant shadow monster into a mystery room, only to find a heartwarming surprise.",
     "A brave tiny puppy confronts a terrifying giant shadow monster, discovering a tiny kitten and an unexpected family moment.",
@@ -19,10 +19,11 @@
     "Lift yourself up with the power of your mind – Gita 6.5",
     "Aa Dinagalu: 90s summer holidays at Ajji's village with raw chili mangoes and marble games",
     "Aa Dinagalu: 90s school report card day drama, signature practice with Ajji, and Appa's hilarious secret twist",
-    "Dad Mike remembers using a wooden pencil to rewind cassette tapes and save Walkman batteries in the 1990s."
+    "Dad Mike remembers using a wooden pencil to rewind cassette tapes and save Walkman batteries in the 1990s.",
+    "Dad Mike remembers waking up at dawn in the 1990s to listen to the crackling radio for the school snow day cancellation."
   ],
   "flow_lang_index": 2,
-  "flow_seq": 18,
+  "flow_seq": 20,
   "lang_week_anchor": "2026-11-23",
   "topics": [
     "The incredible depth and hidden world of the ocean.",
