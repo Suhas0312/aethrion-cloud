@@ -3159,6 +3159,14 @@ def make_auto_video(cfg, state, lang_key):
                     first = first or r
                 except Exception as e:
                     log(f"   quiz post {k + 1} skipped: {str(e)[:150]}")
+            # "Nutty & Bruno" code-made cartoon episode (no Gemini needed, wordless, own characters)
+            for k in range(max(0, int(cfg.get("cartoons_per_run", 1)))):
+                try:
+                    import cartoon
+                    r = cartoon.make_cartoon_video(sys.modules[__name__], cfg, state, lang_key)
+                    first = first or r
+                except Exception as e:
+                    log(f"   cartoon {k + 1} skipped: {str(e)[:150]}")
             # cinematic documentary Short on the chosen weekdays (default Wed + Sun), Kannada India / English USA
             days = cfg.get("documentary_days", ["Wed", "Sun"])
             today = (datetime.utcnow() + timedelta(hours=5, minutes=30))

@@ -6,7 +6,7 @@ get "throttled" and sit "On hold". So each run sends only a few videos to YouTub
 queue (Drive > AethrionVeoClips/_yt_queue/<channel>) and go up on the following days.
 Instagram + Facebook still get EVERY new video straight away (meta_post.py) - the queue is YouTube only.
 
-Order:  1. today's NEW Gemini story / documentary (fresh, best videos)
+Order:  1. today's NEW Gemini story / documentary / cartoon (fresh, best videos)
         2. videos waiting in the queue (oldest first; stories/documentaries before quotes before quizzes)
         3. today's other new videos
 How many per run: "youtube_max_per_run" (default 2). Queue size: "youtube_queue_max" (default 8) - when the
@@ -29,7 +29,7 @@ def kind(name, quote_kw):
         return 3
     if quote_kw.lower() in n or " quotes #shorts" in n:
         return 2
-    if "#documentary" in n:
+    if "#documentary" in n or "#cartoon" in n:
         return 1
     return 0                                   # Gemini story (or anything else special)
 

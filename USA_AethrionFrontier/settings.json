@@ -393,6 +393,7 @@
     "Yellowstone - the first national park",
     "The Erie Canal"
   ],
+  "cartoons_per_run": 1,
   "quizzes_per_run": 2,
   "quiz_langs": [
     "english"

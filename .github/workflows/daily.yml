@@ -62,9 +62,9 @@ jobs:
         if: steps.ch.outputs.skip != '1'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fuse3 libraqm0 fonts-noto-core fonts-noto-ui-core fonts-dejavu-core >/dev/null
+          sudo apt-get install -y -qq ffmpeg fuse3 libraqm0 libcairo2 fonts-noto-core fonts-noto-ui-core fonts-dejavu-core >/dev/null
           curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
-          pip install --quiet edge-tts certifi pillow
+          pip install --quiet edge-tts certifi pillow cairocffi numpy
           python3 -m venv Engine/localai/.venv
           Engine/localai/.venv/bin/pip install --quiet kokoro-onnx soundfile playwright
           Engine/localai/.venv/bin/python -m playwright install --with-deps chromium >/dev/null

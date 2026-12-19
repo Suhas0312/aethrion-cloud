@@ -110,6 +110,22 @@ def text_center(d, y, text, font, fill, W, maxw, shadow=True, line=1.25):
     return y
 
 
+def bank_quiz(state, region, lang_key):
+    """Backup when Gemini is down: a checked quiz from Engine/quiz_bank.json (never one used recently)."""
+    try:
+        bank = json.loads((Path(__file__).parent / "quiz_bank.json").read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    pool = [b for b in bank if b.get("region") == region and b.get("lang") == lang_key]
+    done = set(state.get("quiz_done") or [])
+    fresh = [b for b in pool if b["question"] not in done] or pool        # all used -> start again
+    if not fresh:
+        return None
+    b = dict(random.choice(fresh))
+    b.pop("region", None); b.pop("lang", None)
+    return b
+
+
 def make_quiz_video(g, cfg, state, lang_key, force_lang=None, fmt=None):
     from PIL import ImageDraw, ImageFont, features
     g._preload_text_libs()
@@ -125,12 +141,15 @@ def make_quiz_video(g, cfg, state, lang_key, force_lang=None, fmt=None):
                 "American families, students and young adults")
     avoid = "; ".join((state.get("quiz_done") or [])[-40:]) or "(none)"
     q = None
-    for attempt in range(4):
+    for attempt in range(3):
         if attempt:
             import time
-            time.sleep(40 * attempt)
+            time.sleep(30 * attempt)
         try:
             t = g.gemini_text(cfg, format_prompt(fmt, lang["label"], kind, avoid, audience, "india" if india else "usa"))
+            if t is None:                     # every Gemini model is busy/down right now - use the backup bank
+                g.log("   Gemini busy - using a ready-made quiz from the backup bank")
+                break
             t = re.sub(r"^```(?:json)?|```$", "", (t or "").strip()).strip()
             q = json.loads(re.search(r"\{.*\}", t, re.S).group(0))
             n_opt = 2 if fmt == "this_or_that" else 3
@@ -142,6 +161,10 @@ def make_quiz_video(g, cfg, state, lang_key, force_lang=None, fmt=None):
             q = None
         except Exception as e:
             g.log(f"   quiz writing retry: {str(e)[:80]}")
+    if not q:
+        q = bank_quiz(state, "india" if india else "usa", lang_key)
+        if q:
+            fmt = q.pop("fmt")
     if not q:
         raise RuntimeError("could not write a quiz today")
     ans = None if fmt == "this_or_that" else "ABC".index(str(q["answer"]).strip()[:1].upper())
