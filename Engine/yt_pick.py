@@ -42,6 +42,13 @@ def main():
     except Exception:
         cfg = {}
     limit = max(0, int(cfg.get("youtube_max_per_run", 2)))
+    # Zapier FREE plan = 100 uploads a month for both channels. From the day the trial ends, send only
+    # "youtube_max_per_run_free" (1) per run: 2 channels x 1 x 31 days = 62, safely under 100.
+    import datetime as _d
+    free_from = str(cfg.get("zapier_free_from", "2027-01-11"))
+    today = (_d.datetime.now(_d.timezone.utc) + _d.timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d")
+    if free_from and today >= free_from:
+        limit = min(limit, max(0, int(cfg.get("youtube_max_per_run_free", 1))))
     q_max = max(0, int(cfg.get("youtube_queue_max", 8)))
     kw = cfg.get("quote_title_keyword") or "Quotes"
 

@@ -1,9 +1,10 @@
-# Daily health check (10:00 PM IST): did both channels post today? Scripts waiting? Drive space? Open problems?
+# Daily health check (10:45 AM + 10:00 PM IST): did both channels post today? Scripts waiting? Drive space? Open problems?
 # Sends ONE phone summary, and re-runs a channel automatically if its video is missing.
 name: Daily health check
 on:
   schedule:
     - cron: "30 16 * * *"   # 22:00 IST
+    - cron: "15 5 * * *"    # 10:45 AM IST backup: re-runs USA if cron-job.org missed its 7:05 AM start
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,12 +46,12 @@ jobs:
           while IFS= read -r D; do
             D="${D%/}"
             if ! rclone lsf "gdrive:AethrionVeoClips/$D" --files-only 2>/dev/null | grep -qiE '\.(mp4|mov|m4v|webm)$'; then WAIT="$D"; break; fi
-          done < <(rclone lsf gdrive:AethrionVeoClips --dirs-only 2>/dev/null | grep -E '^G[0-9]+ ' | sort)
+          done < <(rclone lsf gdrive:AethrionVeoClips --dirs-only 2>/dev/null | grep -E '^G[0-9]+ ' | grep -v ' - _' | sort)
           [ -n "$WAIT" ] && MSG="$MSG🎬 Make next in Gemini: $WAIT\n" || MSG="$MSG🎬 No Gemini script waiting\n"
           USED=$(rclone about gdrive: --json 2>/dev/null | python3 -c "import json,sys;d=json.load(sys.stdin);t=d.get('total',1);print(round(100*(t-d.get('free',t))/t))" 2>/dev/null || echo "?")
           MSG="$MSG💾 Google Drive $USED% full\n"
           OPEN=$(gh issue list --state open --search "PROBLEM in:title" --json number -q 'length' 2>/dev/null || echo 0)
-          [ "$OPEN" != "0" ] && MSG="$MSG⚠️ $OPEN problem report(s) open on GitHub - tell Claude\n"
+          [ "$OPEN" != "0" ] && MSG="$MSG⚠️ $OPEN problem report(s) open on GitHub (Issues tab)\n"
           echo -e "$MSG"
           [ -n "$T" ] && printf "%b" "$MSG" | curl -s -H "Title: Aethrion daily health" -H "Tags: clipboard" \
             -H "Click: https://github.com/${{ github.repository }}/actions" --data-binary @- "https://ntfy.sh/$T" || true

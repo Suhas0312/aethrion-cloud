@@ -2037,6 +2037,7 @@ def veo_folder(cfg):
         p.mkdir(parents=True, exist_ok=True)
     except Exception:
         return None
+    repair_system_folders(p)
     return p
 
 
@@ -2072,17 +2073,43 @@ def story_key(name):
     return re.sub(r" - Part \d+.*$", "", n).strip()
 
 
+_REPAIRED = [False]
+
+
+def repair_system_folders(base):
+    """Self-repair: an old tidy-up bug renamed system folders like '_yt_queue' into
+    'G03 - make by 21 Dec - _yt_queue [GEMINI]'. Put their name (and files) back."""
+    if _REPAIRED[0] or not base or not base.is_dir():
+        return
+    _REPAIRED[0] = True
+    for d in list(base.iterdir()):
+        m = re.match(r"^G\d+ - make by [^-]+ - (_[A-Za-z0-9_]+)(?: \[GEMINI\])?$", d.name)
+        if not (d.is_dir() and m):
+            continue
+        target = base / m.group(1)
+        try:
+            if target.exists():                       # a new one was made meanwhile -> merge everything into it
+                shutil.copytree(str(d), str(target), dirs_exist_ok=True)
+                shutil.rmtree(d, ignore_errors=True)
+            else:
+                d.rename(target)
+            log(f"   repaired system folder: {d.name} -> {m.group(1)}")
+        except Exception as e:
+            log(f"   could not repair {d.name}: {str(e)[:80]}")
+
+
 def organize_flow_folders(base, keep_words=("Balloon",), keep_since="2026-11-28"):
     """One-time tidy-up: old/unused scripts -> '_Old scripts (ignore)', the rest numbered in the order to make them:
     'G01 - make by 29 Nov - <title> [GEMINI]'."""
     if not base or not base.is_dir():
         return
+    repair_system_folders(base)
     old = base / OLD_SCRIPTS
     old.mkdir(exist_ok=True)
     active = []
     for d in sorted(base.iterdir(), key=lambda x: x.name):
-        if not d.is_dir() or d.name in ("used", OLD_SCRIPTS) or (d / "POSTED.txt").exists():
-            continue
+        if not d.is_dir() or d.name in ("used", OLD_SCRIPTS) or d.name.startswith("_") or (d / "POSTED.txt").exists():
+            continue                                  # "_" folders = system folders (queues, logs) - never stories
         has_clips = any(c.suffix.lower() in VIDEO_EXT for c in d.iterdir())
         dated = re.match(r"(\d{4}-\d\d-\d\d)", d.name)
         keep = True      # never move a story that is not posted yet (it waits until you finish it)

@@ -409,6 +409,23 @@ def render_text_png(g, lines, lang_key, W, H, out, brand, mood="life", hook="", 
     return out, row_files
 
 
+def bank_quote(state, region, lang_key):
+    """Backup when Gemini is down: an original quote from Engine/quote_bank.json (not one used recently)."""
+    try:
+        bank = json.loads((Path(__file__).parent / "quote_bank.json").read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    pool = [b for b in bank if b.get("region") == region and b.get("lang") == lang_key] or \
+           [b for b in bank if b.get("region") == region]
+    recent = set(str(x).strip() for x in (state.get("quote_titles") or [])[-40:])
+    fresh = [b for b in pool if b["title"] not in recent] or pool
+    if not fresh:
+        return None
+    b = json.loads(json.dumps(random.choice(fresh)))
+    b.pop("region", None); b.pop("lang", None)
+    return b
+
+
 def make_quote_video(g, cfg, state, lang_key):
     cycle = [l for l in (cfg.get("quote_langs") or []) if l in g.LANGS]
     if cycle:                                    # e.g. one post Kannada, the next English
@@ -441,6 +458,8 @@ def make_quote_video(g, cfg, state, lang_key):
         try:
             t = g.gemini_text(cfg, quote_prompt(lang["label"], mood, avoid, audience, who,
                                                    ", ".join((state.get("quote_bgs") or [])[-12:]) or "(none)"))
+            if t is None:                     # every Gemini model busy/down (or no AI at all) -> ready-made quote
+                break
             t = re.sub(r"^```(?:json)?|```$", "", (t or "").strip()).strip()
             q = json.loads(re.search(r"\{.*\}", t, re.S).group(0))
             recent = [str(x).strip() for x in (state.get("quote_titles") or [])[-40:]]
@@ -453,6 +472,12 @@ def make_quote_video(g, cfg, state, lang_key):
             q = None
         except Exception as e:
             g.log(f"   quote writing retry: {str(e)[:80]}")
+    if not q:                                 # NO-AI BACKUP: an original quote from Engine/quote_bank.json
+        q = bank_quote(state, "india" if india else "usa", lang_key)
+        if q:
+            mood = q.pop("mood", mood)
+            who = q.get("speaker", {}).get("name") or who
+            g.log("   Gemini not available - using a ready-made quote from the backup bank")
     if not q:
         raise RuntimeError("could not write a quote today")
     g.log(f"[quote] {mood}: {' / '.join(q['lines'])}")

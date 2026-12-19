@@ -40,7 +40,7 @@ jobs:
               return subprocess.run(["rclone", *a], capture_output=True, text=True).stdout
           def lj(path, kind):
               return json.loads(rc("lsjson", kind, path) or "[]")
-          dirs = sorted([d for d in lj(base, "--dirs-only") if re.match(r"(G\d+ |\d\d - |\d{4}-\d\d-\d\d - )", d["Name"])], key=lambda d: d["Name"])
+          dirs = sorted([d for d in lj(base, "--dirs-only") if re.match(r"(G\d+ |\d\d - |\d{4}-\d\d-\d\d - )", d["Name"]) and " - _" not in d["Name"]], key=lambda d: d["Name"])
           link = lambda d: f"https://drive.google.com/drive/folders/{d['ID']}"
           try:
               seen = json.loads(rc("cat", f"{base}/_watch_state.json") or "{}")
