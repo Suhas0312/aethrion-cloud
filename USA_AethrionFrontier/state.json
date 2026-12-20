@@ -82,25 +82,26 @@
     "quiet country road autumn trees"
   ],
   "quote_mood_weights": {
-    "love": 1.3,
-    "life": 1.2,
+    "laugh every day": 1.9,
+    "did you know": 1.8,
+    "family": 1.5,
+    "love": 1.4,
+    "back in the 90s": 1.3,
+    "friendship": 1.2,
+    "hope": 1.0,
+    "life": 0.9,
     "motivation": 0.8,
-    "funny": 1.6,
-    "friendship": 1.5,
-    "emotional": 1.4,
-    "family": 1.7,
-    "hope": 0.7,
-    "self-respect": 0.9,
-    "childhood": 1.5,
-    "kids learning": 0.6,
+    "self-respect": 0.7,
     "leadership": 0.6,
-    "work and career": 0.5,
-    "business wisdom": 0.5,
-    "learning every day": 0.6,
-    "opportunities": 0.5,
-    "kindness and social service": 0.8
+    "work and career": 0.5
   },
-  "best_hooks": [],
+  "best_hooks": [
+    "You won't believe what 90s kids used to do right after the school bell rang!",
+    "What happens when you stop worrying about the result and just focus on your work?",
+    "Think you know US geography? Most people guess this ocean secret wrong!",
+    "The one lesson my grandpa gave me that changed how I handle bad days.",
+    "Which classic Indian breakfast dish actually holds a 100-year history?"
+  ],
   "quote_titles": [
     "How I built it from nothing 💡",
     "When you miss home 🏡",

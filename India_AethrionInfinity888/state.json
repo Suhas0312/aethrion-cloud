@@ -114,33 +114,25 @@
     "Which sweet did 90s kids buy to pretend they were smoking like grown-ups?"
   ],
   "quote_mood_weights": {
-    "love": 1.2,
-    "life": 1.1,
-    "motivation": 1.4,
-    "funny": 1.3,
-    "friendship": 1.0,
-    "emotional": 1.8,
-    "family": 2.0,
-    "hope": 0.9,
-    "self-respect": 1.5,
     "childhood": 2.0,
-    "kids learning": 1.1,
-    "leadership": 0.6,
-    "work and career": 0.7,
-    "business wisdom": 0.6,
-    "learning every day": 0.8,
+    "family": 1.9,
+    "emotional": 1.8,
+    "kids learning": 1.7,
+    "motivation": 1.5,
+    "hope": 1.4,
+    "funny": 1.3,
+    "friendship": 1.2,
+    "business wisdom": 1.0,
+    "work and career": 0.9,
+    "learning every day": 0.9,
+    "self-respect": 0.8,
+    "love": 0.8,
     "opportunities": 0.7,
-    "kindness and social service": 1.0
+    "leadership": 0.6,
+    "kindness and social service": 0.6,
+    "life": 0.5
   },
   "idea_queue": [
-    {
-      "ed": "india",
-      "idea": "NOSTALGIA: The legendary fight between siblings over the single free comic book inside the weekly Mangala magazine in the 1990s."
-    },
-    {
-      "ed": "india",
-      "idea": "EMOTION: An auto-rickshaw driver in Hubballi quietly keeping a piggy bank inside his auto for his daughter's dream college fees."
-    },
     {
       "ed": "india",
       "idea": "FUN: Dad trying to secretly fix the blown fuse wire during a crucial cricket match while grandma suspects a ghost."
@@ -164,9 +156,47 @@
     {
       "ed": "usa",
       "idea": "EMOTION: A retired mechanic quietly restoring his late wife's original 1994 station wagon so their granddaughter can take it to prom."
+    },
+    {
+      "ed": "india",
+      "idea": "NOSTALGIA: A boy in 90s Bengaluru tries fixing a tangled audio cassette with a Nataraj pencil before his favorite song plays on Vividh Bharati."
+    },
+    {
+      "ed": "india",
+      "idea": "EMOTION: An auto driver in Mysuru keeps an extra tiffin box every day to share lunch with homeless elders near the palace."
+    },
+    {
+      "ed": "india",
+      "idea": "TRAVEL: Pari and Gili explore Badami Cave Temples and discover how ancient sculptors carved monolithic pillars from solid red sandstone."
+    },
+    {
+      "ed": "india",
+      "idea": "MORAL: Ajji uses the ancient story of the Banyan tree root to teach Chintu why staying grounded matters when achieving success."
+    },
+    {
+      "ed": "india",
+      "idea": "FUN: A funny family quarrel erupts during Sunday breakfast over who gets the crisp edge of Davangere Benne Dosa."
+    },
+    {
+      "ed": "usa",
+      "idea": "FUN: Nutty and Bruno attempt a sly mission to sneak a dropped grilled cheese sandwich off the backyard picnic table."
+    },
+    {
+      "ed": "usa",
+      "idea": "TRAVEL: A family road trip along Route 66 uncovers the secret history of America's first drive-in movie theater."
+    },
+    {
+      "ed": "usa",
+      "idea": "MORAL: Grandpa shows his granddaughter his old 1990s baseball glove to explain how tough times shape patience and character."
     }
   ],
-  "best_hooks": [],
+  "best_hooks": [
+    "You won't believe what 90s kids used to do right after the school bell rang!",
+    "What happens when you stop worrying about the result and just focus on your work?",
+    "Think you know US geography? Most people guess this ocean secret wrong!",
+    "The one lesson my grandpa gave me that changed how I handle bad days.",
+    "Which classic Indian breakfast dish actually holds a 100-year history?"
+  ],
   "cartoon_done": [
     "sunset|bone|apples|play"
   ]
