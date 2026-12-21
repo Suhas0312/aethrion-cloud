@@ -6,12 +6,12 @@
     "Leo learns perseverance from a tiny sprout and his grandpa.",
     "Most beautiful mountain towns in America"
   ],
-  "next_theme_index": 21,
+  "next_theme_index": 22,
   "next_lang_index": 0,
-  "last_success": "2026-12-21T02:01:50",
+  "last_success": "2026-12-22T05:02:27",
   "lang_week_anchor": "2026-11-23",
   "next_quote_lang": 1,
-  "next_quote_mood": 1,
+  "next_quote_mood": 3,
   "quotes": [
     "Home isn't a place anymore. It's wherever you are when the world gets too loud.",
     "Someday we’ll miss the mess, the noisy mornings, and the way everyone needed us all at once.",
@@ -48,7 +48,9 @@
     "Don't rush through the quiet days, kiddo. Looking back from eighty... those turned out to be the whole ride.",
     "I don't care how old you get, kid. The minute your car pulls in the driveway, I'm the happiest man alive.",
     "Remember when our only curfew was the streetlights flickering on? Man, I really thought we had forever.",
-    "Don't ever knock on my front door, sweetheart. In this family, you just kick off your shoes and walk right in."
+    "Don't ever knock on my front door, sweetheart. In this family, you just kick off your shoes and walk right in.",
+    "I don't need the whole story, man. If it hurt you, I'm mad too. Get over here, food's on me.",
+    "Don't ever hide a mistake from me. We don't punish honesty here. We just roll up our sleeves and fix it."
   ],
   "doc_done": [
     "The Wright brothers' first flight",
@@ -57,7 +59,7 @@
     "The story of the first public library - Benjamin Franklin"
   ],
   "last_documentary": "2026-12-20",
-  "last_quote_style": "bold",
+  "last_quote_style": "cream",
   "quote_bgs": [
     "majestic mountain sunrise misty valley",
     "sunflower field bright sunny day",
@@ -83,7 +85,9 @@
     "wooden dock misty lake",
     "quiet country road autumn trees",
     "wildflower field warm summer sunset",
-    "tea plantation hills fog"
+    "tea plantation hills fog",
+    "clear turquoise mountain river stones",
+    "pine forest morning sunlight mist"
   ],
   "quote_mood_weights": {
     "laugh every day": 1.9,
@@ -114,7 +118,9 @@
     "A quiet reminder from grandpa ☕",
     "Always home 🏡",
     "Those Summer Evenings 🚲",
-    "Grandma's door is always open 🏡"
+    "Grandma's door is always open 🏡",
+    "Real friends don't ask questions 🍕",
+    "Real leadership creates trust 🤝"
   ],
   "quiz_done": [
     "Which US state is geographically closest to Africa?",
@@ -124,10 +130,13 @@
     "What is the official capital city of Australia?",
     "Which US state has the most National Parks?",
     "Which brownie piece are you grabbing first?",
-    "Which US president is NOT carved into Mount Rushmore?"
+    "Which US president is NOT carved into Mount Rushmore?",
+    "Which TV channel did you always tune to for playing video games?",
+    "Which everyday school supply was famously used to rewind loose cassette tape?"
   ],
   "cartoon_done": [
     "sunset|bone|acorns|gift",
-    "day|slipper|acorns|gift"
+    "day|slipper|acorns|gift",
+    "sunset|bone|acorns|sorry"
   ]
 }
