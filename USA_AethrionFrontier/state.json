@@ -6,12 +6,12 @@
     "Leo learns perseverance from a tiny sprout and his grandpa.",
     "Most beautiful mountain towns in America"
   ],
-  "next_theme_index": 24,
+  "next_theme_index": 25,
   "next_lang_index": 0,
-  "last_success": "2026-12-24T03:29:45",
+  "last_success": "2026-12-25T03:09:39",
   "lang_week_anchor": "2026-11-23",
   "next_quote_lang": 1,
-  "next_quote_mood": 7,
+  "next_quote_mood": 9,
   "quotes": [
     "Home isn't a place anymore. It's wherever you are when the world gets too loud.",
     "Someday we’ll miss the mess, the noisy mornings, and the way everyone needed us all at once.",
@@ -54,7 +54,9 @@
     "At my age, kiddo, you realize... the good old days weren't special. You were just paying attention.",
     "I know you're tired, man. Just make it through tonight. Your story doesn't end on a bad chapter.",
     "Wipe your face, kid. The world won't slow down for you, so stand up straight and show 'em who raised you.",
-    "My mind is always racing... but the second you hold my hand, everything just goes quiet."
+    "My mind is always racing... but the second you hold my hand, everything just goes quiet.",
+    "Look, I'll roast you to your face all day. But the second someone else talks mess? Yeah... we're both pulling up.",
+    "I look up one new thing with my morning tea. Honey, eighty years in, and I’m still just getting started."
   ],
   "doc_done": [
     "The Wright brothers' first flight",
@@ -95,7 +97,9 @@
     "rolling green hills golden sunset",
     "ocean horizon gentle dawn waves",
     "majestic mountain peak morning sun",
-    "soft pink sky lavender field sunset"
+    "soft pink sky lavender field sunset",
+    "desert canyon scenic sunset landscape",
+    "blooming garden sunlight morning mist"
   ],
   "quote_mood_weights": {
     "laugh every day": 1.9,
@@ -132,7 +136,9 @@
     "A grandfather's reminder on life 🌾",
     "Better days are coming 🌅",
     "A Dad's Pep Talk 💙",
-    "When someone feels like home 🤍"
+    "When someone feels like home 🤍",
+    "Always got your back 👊",
+    "Never stop learning ☕"
   ],
   "quiz_done": [
     "Which US state is geographically closest to Africa?",
@@ -148,13 +154,16 @@
     "What is the hardest substance in the human body?",
     "Which ultimate vacation spot are you picking?",
     "Which mammal has the thickest fur of any animal in the world?",
-    "How do you roast your campfire marshmallow?"
+    "How do you roast your campfire marshmallow?",
+    "It's Friday lunch! Which legendary school meal are you getting?",
+    "What happened if someone picked up the house phone while you were online?"
   ],
   "cartoon_done": [
     "sunset|bone|acorns|gift",
     "day|slipper|acorns|gift",
     "sunset|bone|acorns|sorry",
     "day|slipper|apples|gift",
-    "snow|ball|acorns|play"
+    "snow|ball|acorns|play",
+    "rainbow|slipper|acorns|play"
   ]
 }
