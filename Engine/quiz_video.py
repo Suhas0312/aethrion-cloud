@@ -118,7 +118,7 @@ def bank_quiz(state, region, lang_key):
         return None
     pool = [b for b in bank if b.get("region") == region and b.get("lang") == lang_key]
     done = set(state.get("quiz_done") or [])
-    fresh = [b for b in pool if b["question"] not in done] or pool        # all used -> start again
+    fresh = [b for b in pool if b["question"] not in done]        # all used -> skip today (never a repeat)
     if not fresh:
         return None
     b = dict(random.choice(fresh))

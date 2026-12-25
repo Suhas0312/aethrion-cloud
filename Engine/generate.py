@@ -3187,7 +3187,10 @@ def make_auto_video(cfg, state, lang_key):
                 except Exception as e:
                     log(f"   quiz post {k + 1} skipped: {str(e)[:150]}")
             # "Nutty & Bruno" code-made cartoon episode (no Gemini needed, wordless, own characters)
-            for k in range(max(0, int(cfg.get("cartoons_per_run", 1)))):
+            # Nutty & Bruno is always the same kind of story -> only on its weekday(s) (default Saturday), so it never feels repeated
+            c_days = cfg.get("cartoon_days", ["Sat"])
+            c_today = (datetime.utcnow() + timedelta(hours=5, minutes=30)).strftime("%a")
+            for k in range(max(0, int(cfg.get("cartoons_per_run", 1))) if c_today in c_days else 0):
                 try:
                     import cartoon
                     r = cartoon.make_cartoon_video(sys.modules[__name__], cfg, state, lang_key)

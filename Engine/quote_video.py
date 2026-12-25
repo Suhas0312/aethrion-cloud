@@ -417,8 +417,8 @@ def bank_quote(state, region, lang_key):
         return None
     pool = [b for b in bank if b.get("region") == region and b.get("lang") == lang_key] or \
            [b for b in bank if b.get("region") == region]
-    recent = set(str(x).strip() for x in (state.get("quote_titles") or [])[-40:])
-    fresh = [b for b in pool if b["title"] not in recent] or pool
+    used = set(str(x).strip() for x in (state.get("quote_titles") or []))
+    fresh = [b for b in pool if b["title"] not in used]           # all used -> skip today (never a repeat)
     if not fresh:
         return None
     b = json.loads(json.dumps(random.choice(fresh)))

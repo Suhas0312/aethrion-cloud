@@ -152,6 +152,26 @@ BANK = [
          question="What's the weirdest thing you paid extra for?"),
 ]
 
+# Topics people relate to most (= more views, shares and comments). One per day, in rotation, so every skit is new.
+TOPICS = {
+    "india": ["relatives asking about marks, salary and marriage at a family function", "Bengaluru house rent and strict house owners",
+              "Bengaluru traffic and potholes", "power cut at the worst moment", "WhatsApp uncle's good-morning forwards",
+              "tomato and onion prices", "cricket match on a working day", "Monday morning at office",
+              "online shopping that looks different when it arrives", "exam results day at home", "mother's slipper discipline",
+              "wedding buffet and relatives", "monsoon rain, puddles and umbrellas", "new year gym resolution",
+              "cab fare surge when it rains", "phone battery at 1 percent", "kids and homework help from parents",
+              "asking the boss for leave", "festival shopping and discount sales", "the neighbour aunty who knows everything",
+              "hunting for free WiFi", "late night food delivery cravings", "college canteen memories",
+              "Sunday plans that end in sleeping", "two-wheeler parking fights", "filter coffee vs tea debate at home"],
+    "usa": ["Monday morning at work", "grocery prices going up", "online shopping returns", "New Year gym resolutions",
+            "finding a parking spot", "phone battery at 1 percent", "kids and screen time", "holiday dinner questions from relatives",
+            "work-from-home video meetings", "coffee addiction", "weather forecasts that are always wrong", "holiday sale shopping",
+            "pets who rule the house", "fast food drive-thru orders", "self-checkout machines", "family group chats",
+            "tipping screens everywhere", "Sunday plans that end on the couch", "neighbors and their leaf blowers",
+            "the friend who is always 'five minutes away'"]}
+
+COMMENT = {"kannada": "ಕಾಮೆಂಟ್ ಮಾಡಿ", "english": "COMMENT BELOW"}
+
 TEXT = {"kannada": {"reporter": "ರಿಪೋರ್ಟರ್", "guest": {
             "bus_driver": "ಬಸ್ ಡ್ರೈವರ್", "conductor": "ಕಂಡಕ್ಟರ್", "auto_driver": "ಆಟೋ ಡ್ರೈವರ್", "student": "ವಿದ್ಯಾರ್ಥಿ",
             "grandpa": "ಅಜ್ಜ", "farmer": "ರೈತ", "shopkeeper": "ಅಂಗಡಿ ಮಾಲೀಕ", "techie": "ಟೆಕ್ಕಿ", "gym_guy": "ಜಿಮ್ ಹುಡುಗ",
@@ -717,7 +737,7 @@ def render(out, skit, lang, seed=1):
             segs.append((t, t + d, who, txt, a))
             t += d + gap
         punch_t = segs[-1][1] + 0.15
-        total = punch_t + 2.3
+        total = punch_t + 3.4                           # time for the "comment below" question card
         n = int(total * FPS)
         # 3) audio mix
         mix = np.zeros(int(total * SR) + SR)
@@ -760,6 +780,8 @@ def render(out, skit, lang, seed=1):
         G["laugh"] = person_sprite(gp, gs, expr="laugh", look=-1, facing=-1)
         cards = [caption_card(names["reporter"] if who == "R" else names["guest"][gkey], txt, lang,
                               "#e2385c" if who == "R" else "#2c6fd6") for (_, _, who, txt, _) in segs]
+        cq = re.sub(r"[\U0001F000-\U0001FFFF\u2600-\u27BF\uFE0F]", "", str(skit.get("question") or "")).strip()
+        cta = caption_card(COMMENT[lang], cq, lang, "#1f9d55") if cq else None
         # 5) frames -> ffmpeg
         cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
                "-i", "-", "-i", str(tmp / "mix.wav"), "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
@@ -790,6 +812,10 @@ def render(out, skit, lang, seed=1):
             blit(fr, gspr, gx, gy)
             blit(fr, rspr, rx, ry)
             li = cur_line[fi]
+            if pun and cta is not None and tt >= punch_t + 1.0:      # ask viewers to comment (more comments = more reach)
+                li = -1
+                pop = min(1.0, (tt - punch_t - 1.0) * 6)
+                blit(fr, cta, 30, 395 + int((1 - pop) * 40))
             if li >= 0:
                 card = cards[li]
                 pop = min(1.0, (tt - segs[li][0]) * 8 + .4)
@@ -813,11 +839,14 @@ def render(out, skit, lang, seed=1):
 
 
 # ------------------------------------------------------------------ pick a skit (Gemini first, bank backup)
-def gemini_skit(g, cfg, lang, region, avoid):
-    guests = ", ".join(k for k in GUESTS if not (region == "usa" and k in ("conductor",)))
+def gemini_skit(g, cfg, lang, region, avoid, topic="", avoid_guests=()):
+    guests = ", ".join(k for k in GUESTS if not (region == "usa" and k in ("conductor",)) and k not in avoid_guests)
     prompt = f"""Write ONE short ORIGINAL comedy skit for a vertical cartoon Short: a TV reporter (woman) interviews a
 funny guest on the street. Language: {'Kannada (Kannada script, natural everyday Bengaluru/Mysuru spoken Kannada)' if lang == 'kannada' else 'simple American English'}.
 Audience: {'Kannada families and young people' if region == 'india' else 'American families and young adults'}.
+TOPIC this time: {topic or 'any relatable everyday situation'} - build the joke around it.
+The goal is MANY views, shares and comments: viewers must think "this is SO true" and tag a friend.
+Line 1 must hook in 2 seconds (a surprising or very relatable question).
 It must be clean, family-friendly, relatable everyday humour (traffic, exams, office, prices, family, weather, gym,
 mobile phones) with a clear twist in the LAST line said by the guest. No politics, religion, castes, real people or brands.
 4 to 6 lines, each under 14 words, alternating reporter (R) and guest (G), starting with R, ending with G.
@@ -840,11 +869,15 @@ Return JSON only: {{"guest": "...", "title": "{'Kannada' if lang == 'kannada' el
         return None
 
 
-def bank_skit(state, region, lang):
+def bank_skit(state, region, lang, avoid_guests=()):
+    """A ready-made joke never used before on this channel (None when all are used: then no skit, never a repeat)."""
     pool = [b for b in BANK if b["region"] == region and b["lang"] == lang]
     done = set(state.get("skit_done") or [])
-    fresh = [b for b in pool if b["title"] not in done] or pool
-    return dict(random.choice(fresh))
+    fresh = [b for b in pool if b["title"] not in done]
+    if not fresh:
+        return None
+    best = [b for b in fresh if b["guest"] not in avoid_guests] or fresh
+    return dict(random.choice(best))
 
 
 def make_talk_skit(g, cfg, state, lang_key):
@@ -852,14 +885,28 @@ def make_talk_skit(g, cfg, state, lang_key):
     lang = "kannada" if india else "english"
     region = "india" if india else "usa"
     skit = None
+    topics = TOPICS[region]
+    ti = int(state.get("skit_topic_i", random.randrange(len(topics)))) % len(topics)
+    topic = topics[ti]
+    state["skit_topic_i"] = ti + 1
+    recent_guests = tuple((state.get("skit_guests") or [])[-3:])
     if cfg.get("skit_use_gemini", True):
-        try:
-            skit = gemini_skit(g, cfg, lang, region, "; ".join((state.get("skit_done") or [])[-30:]) or "(none)")
-        except Exception as e:
-            g.log(f"   skit writer: {str(e)[:80]}")
+        for attempt in range(2):
+            try:
+                skit = gemini_skit(g, cfg, lang, region, "; ".join((state.get("skit_done") or [])[-40:]) or "(none)",
+                                   topic, recent_guests)
+            except Exception as e:
+                g.log(f"   skit writer: {str(e)[:80]}")
+            if skit and str(skit["title"]).strip() in set(state.get("skit_done") or []):
+                skit = None                              # same title as before -> never repeat
+            if skit:
+                break
     if not skit:
-        skit = bank_skit(state, region, lang)
-        g.log("   skit: using a ready-made joke from the bank")
+        skit = bank_skit(state, region, lang, recent_guests)
+        if not skit:
+            raise RuntimeError("no new joke today (Gemini busy and every ready-made joke already used) - skipped, no repeat")
+        g.log("   skit: using a ready-made joke from the bank (never used before)")
+    g.log(f"[skit] topic: {topic}")
     g.log(f"[skit] {skit['guest']}: {skit['title']}")
     tags = (["#kannadacomedy", "#kannadafunny", "#comedy", "#cartoon", "#kannada"] if india else
             ["#comedy", "#funny", "#cartoon", "#animation", "#relatable"])
@@ -882,8 +929,10 @@ def make_talk_skit(g, cfg, state, lang_key):
             dst = od / f"{name}.mp4"
             shutil.move(str(part), str(dst))
             finals.append(dst)
+    state.setdefault("skit_guests", []).append(skit["guest"])
+    state["skit_guests"] = state["skit_guests"][-20:]
     state.setdefault("skit_done", []).append(title)
-    state["skit_done"] = state["skit_done"][-120:]
+    state["skit_done"] = state["skit_done"][-400:]
     g.log(f"Skit ready ({dur:.0f}s): {finals[0].name if finals else '-'}")
     return (finals[0] if finals else None), dur
 

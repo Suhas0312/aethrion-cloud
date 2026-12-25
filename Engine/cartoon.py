@@ -641,7 +641,11 @@ def pick_episode(state, ch_key, month):
     done = set(state.get("cartoon_done") or [])
     settings = [s for s in SETTINGS if s != "snow"] + (["snow"] if ch_key == "usa" and month in (12, 1, 2) else [])
     combos = [(s, i, h, e) for s in settings for i in ITEMS for h in HITS for e in ENDINGS]
-    fresh = [cb for cb in combos if "|".join(cb) not in done] or combos
+    recent = [x.split("|") for x in (state.get("cartoon_done") or [])[-4:]]
+    r_items = {x[1] for x in recent if len(x) > 3}; r_hits = {x[2] for x in recent[-2:] if len(x) > 3}
+    r_end = {x[3] for x in recent[-1:] if len(x) > 3}
+    fresh = [cb for cb in combos if "|".join(cb) not in done and cb[1] not in r_items and cb[2] not in r_hits
+             and cb[3] not in r_end] or [cb for cb in combos if "|".join(cb) not in done] or combos
     s, i, h, e = random.choice(fresh)
     return {"setting": s, "item": i, "hit": h, "ending": e, "seed": random.randint(1, 10 ** 6)}
 
