@@ -1,5 +1,5 @@
 {
-  "next_flow_index": 20,
+  "next_flow_index": 21,
   "flow_topics": [
     "A cute golden puppy chases a giant shadow monster into a mystery room, only to find a heartwarming surprise.",
     "A brave tiny puppy confronts a terrifying giant shadow monster, discovering a tiny kitten and an unexpected family moment.",
@@ -20,20 +20,21 @@
     "Aa Dinagalu: 90s summer holidays at Ajji's village with raw chili mangoes and marble games",
     "Aa Dinagalu: 90s school report card day drama, signature practice with Ajji, and Appa's hilarious secret twist",
     "Dad Mike remembers using a wooden pencil to rewind cassette tapes and save Walkman batteries in the 1990s.",
-    "Dad Mike remembers waking up at dawn in the 1990s to listen to the crackling radio for the school snow day cancellation."
+    "Dad Mike remembers waking up at dawn in the 1990s to listen to the crackling radio for the school snow day cancellation.",
+    "Bhagavad Gita 2.14: Understanding how joy and sorrow pass like seasons through Ajji's wisdom"
   ],
   "flow_lang_index": 2,
-  "flow_seq": 20,
+  "flow_seq": 21,
   "lang_week_anchor": "2026-11-23",
   "topics": [
     "The incredible depth and hidden world of the ocean.",
     "Hidden waterfalls of Karnataka",
     "Grandma holds court to find who ate the last ladoo, but judge Grandpa turns out to be the thief."
   ],
-  "next_theme_index": 23,
-  "last_success": "2026-12-24T18:25:47",
+  "next_theme_index": 24,
+  "last_success": "2026-12-25T18:47:13",
   "next_quote_lang": 1,
-  "next_quote_mood": 8,
+  "next_quote_mood": 10,
   "quotes": [
     "ನಮ್ಮ ಎಲ್ಲಾ ಹುಚ್ಚಾಟಗಳನ್ನ ಸಹಿಸಿಕೊಂಡು, ಕೊನೆಗೆ 'ನೀನೇ ನನ್ನ ಪ್ರಪಂಚ' ಅನ್ನೋ ಒಬ್ಬರು ಸಿಕ್ಕರೆ, ಬದುಕು ಎಷ್ಟು ಚಂದ ಅಲ್ವಾ!",
     "ಫಲ ಸಿಗಲು ಸ್ವಲ್ಪ ತಡವಾಗಬಹುದು, ಆದ್ರೆ ನಿನ್ನ ಪ್ರಾಮಾಣಿಕ ಪ್ರಯತ್ನ ಯಾವತ್ತೂ ವೇಸ್ಟ್ ಆಗಲ್ಲ, ನೆನಪಿರಲಿ!",
@@ -76,7 +77,9 @@
     "ನಿನ್ನ ನಗು ಒಮ್ಮೆ ನೋಡಿದ್ರೆ ಸಾಕು, ಇಡೀ ದಿನದ ಆಯಾಸವೆಲ್ಲ ಮಾಯ ಆಗುತ್ತೆ ಕಣೆ! ನಿನ್ನ ಜೊತೆ ಇರೋ ಈ ಸಣ್ಣ ಕ್ಷಣಾನೇ ನನ್ನ ದೊಡ್ಡ ಖುಷಿ.",
     "ಕಷ್ಟ ಬಂದಾಗ ಕೇಳದೆ ಬರುವವನು ಖುಷಿಯಲ್ಲಿ ಹೊಟ್ಟೆಕಿಚ್ಚು ಪಡದವನು ಅವನೇ ನಿಜವಾದ ಗೆಳೆಯ",
     "ಈ ದೊಡ್ಡ ಸಿಟಿಯಲ್ಲಿ ಎಷ್ಟೇ ಜನರಿದ್ದರೂ... ನನ್ನ ಇಡೀ ದಿನದ ಆಯಾಸ ತಣಿಯೋದು ನಿನ್ನ ಆ ಒಂದೇ ಫೋನ್ ಕಾಲ್‌ನಿಂದ ಅಮ್ಮ!",
-    "ಲೋ ಮಚ್ಚಾ, ನಿಂಗೋಸ್ಕರ ಪ್ರಪಂಚನೇ ಗೆದ್ದು ಬರ್ತೀನಿ ಕಣೋ... ಆದ್ರೆ ಈ ಮಲಗಿರೋ ಬೆಡ್ ಮೇಲಿಂದ ಏಳೋಕೆ ಮಾತ್ರ, ನಂಗೆ ಮೂರು ದಿನ ಟೈಮ್ ಬೇಕು!"
+    "ಲೋ ಮಚ್ಚಾ, ನಿಂಗೋಸ್ಕರ ಪ್ರಪಂಚನೇ ಗೆದ್ದು ಬರ್ತೀನಿ ಕಣೋ... ಆದ್ರೆ ಈ ಮಲಗಿರೋ ಬೆಡ್ ಮೇಲಿಂದ ಏಳೋಕೆ ಮಾತ್ರ, ನಂಗೆ ಮೂರು ದಿನ ಟೈಮ್ ಬೇಕು!",
+    "ಜೀವನದಲ್ಲಿ ಎಷ್ಟೇ ದೊಡ್ಡ ಬಿರುಗಾಳಿ ಬಂದ್ರೂ, ಮನೆಯವರೆಲ್ಲ ಒಬ್ರ ಕೈ ಒಬ್ರು ಗಟ್ಟಿಯಾಗಿ ಹಿಡ್ಕೊಂಡ್ರೆ, ಯಾವ ಕಷ್ಟನೂ ನಮ್ಮನ್ನ ಸೋಲ್ಸೋಕೆ ಆಗಲ್ಲ ಕಣ್ರೋ!",
+    "ಮಕ್ಕಳೇ, ನಿಮ್ಗೊತ್ತಾ? ಜೇನುತುಪ್ಪ ಎಷ್ಟು ವರ್ಷ ಇಟ್ರೂ ಕೆಡೋದೇ ಇಲ್ಲ! ಪ್ರಕೃತಿಯ ಮ್ಯಾಜಿಕ್ ಅಂದ್ರೆ ಇದೇ ಅಲ್ವಾ?"
   ],
   "next_lang_index": 0,
   "doc_done": [
@@ -86,7 +89,7 @@
     "Kalpana Chawla and the story of how rockets reach space"
   ],
   "last_documentary": "2026-12-20",
-  "last_quote_style": "bold",
+  "last_quote_style": "goldframe",
   "quote_bgs": [
     "green hills mist golden hour sunset",
     "warm sunlight filtering through green forest trees",
@@ -118,7 +121,9 @@
     "golden sunlight through green pine trees",
     "forest sunlight through trees",
     "misty mountain village road sunset fog",
-    "cozy hammock under green palm trees sunny beach"
+    "cozy hammock under green palm trees sunny beach",
+    "golden sunrise over misty lake",
+    "sunlight glowing through wild forest flowers honeybee"
   ],
   "quote_titles": [
     "ಯಾವತ್ತೂ ಜೊತೆಗಿರೋ ಬೆಸ್ಟ್ ಫ್ರೆಂಡ್ 💕",
@@ -136,7 +141,9 @@
     "ನಿನ್ನ ಒಂದು ನಗು ಸಾಕು 💖",
     "ಗೆಳೆಯ ಅಂದರೆ ಇವನೇ 🤝",
     "ಅಮ್ಮನ ನೆನಪು 💔",
-    "ಸೋಂಬೇರಿ ದೋಸ್ತನ ಮಾತು 😴"
+    "ಸೋಂಬೇರಿ ದೋಸ್ತನ ಮಾತು 😴",
+    "ಅಜ್ಜಿಯ ಪ್ರೀತಿಯ ಮಾತು ❤️",
+    "ಜೇನುತುಪ್ಪದ ವಿಸ್ಮಯ! 🍯"
   ],
   "quiz_done": [
     "ಭಾರತದಲ್ಲಿ ಅತಿ ಉದ್ದವಾದ ಕರಾವಳಿ ತೀರ ಹೊಂದಿರುವ ರಾಜ್ಯ ಯಾವುದು?",
@@ -152,7 +159,9 @@
     "ವೀಕೆಂಡ್ ಟ್ರಿಪ್ ಎಲ್ಲಿಗೆ?",
     "Which Indian scientist won the Nobel Prize in Physics in 1930?",
     "90ರ ದಶಕದಲ್ಲಿ ಭಾನುವಾರ ಬೆಳಿಗ್ಗೆ ದೂರದರ್ಶನ ಚಂದನದಲ್ಲಿ ಪ್ರಸಾರವಾಗುತ್ತಿದ್ದ ಪ್ರಸಿದ್ಧ ಚಿತ್ರಗೀತೆಗಳ ಕಾರ್ಯಕ್ರಮ ಯಾವುದು?",
-    "Which iconic Karnataka sweet rules your heart forever?"
+    "Which iconic Karnataka sweet rules your heart forever?",
+    "ವಿಶ್ವಪ್ರಸಿದ್ಧ 'ಮೈಸೂರು ಪಾಕ್' ಸಿಹಿಯನ್ನು ಮೊದಲ ಬಾರಿಗೆ ತಯಾರಿಸಿದವರು ಯಾರು?",
+    "Why did 90s kids secretly keep a peacock feather inside their textbooks?"
   ],
   "quote_mood_weights": {
     "childhood": 2.0,
@@ -245,5 +254,12 @@
     "day|sandwich|apples|gift",
     "sunset|cookie|apples|gift",
     "sunset|sandwich|bucket|gift"
+  ],
+  "skit_topic_i": 26,
+  "skit_guests": [
+    "husband"
+  ],
+  "skit_done": [
+    "ಕಾಫಿ vs ಟೀ ಮನೆಯ ಜಗಳ! 😂"
   ]
 }
