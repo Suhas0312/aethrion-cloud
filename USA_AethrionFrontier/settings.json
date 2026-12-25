@@ -396,6 +396,7 @@
     "The Erie Canal"
   ],
   "cartoons_per_run": 1,
+  "skits_per_run": 1,
   "quizzes_per_run": 2,
   "quiz_langs": [
     "english"

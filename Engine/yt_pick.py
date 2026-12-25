@@ -29,7 +29,7 @@ def kind(name, quote_kw):
         return 3
     if quote_kw.lower() in n or " quotes #shorts" in n:
         return 2
-    if "#documentary" in n or "#cartoon" in n:
+    if "#documentary" in n or "#cartoon" in n or "#comedy" in n:
         return 1
     return 0                                   # Gemini story (or anything else special)
 

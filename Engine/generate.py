@@ -3194,6 +3194,14 @@ def make_auto_video(cfg, state, lang_key):
                     first = first or r
                 except Exception as e:
                     log(f"   cartoon {k + 1} skipped: {str(e)[:150]}")
+            # "Reporter skit": talking cartoon comedy (Kannada India / English USA), jokes from Gemini or the bank
+            for k in range(max(0, int(cfg.get("skits_per_run", 1)))):
+                try:
+                    import talk_skit
+                    r = talk_skit.make_talk_skit(sys.modules[__name__], cfg, state, lang_key)
+                    first = first or r
+                except Exception as e:
+                    log(f"   reporter skit {k + 1} skipped: {str(e)[:150]}")
             # cinematic documentary Short on the chosen weekdays (default Wed + Sun), Kannada India / English USA
             days = cfg.get("documentary_days", ["Wed", "Sun"])
             today = (datetime.utcnow() + timedelta(hours=5, minutes=30))
