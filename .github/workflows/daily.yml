@@ -238,6 +238,6 @@ jobs:
           MSG="🚀 Posted on ${{ steps.ch.outputs.ch }}:
           $NAMES
           YouTube: via Zapier in a few minutes. Facebook: $FB posted. Instagram: $IG posted.
-          $( [ -f "$RUNNER_TEMP/meta_errors.txt" ] && echo "⚠️ Meta problem: $(head -c 300 "$RUNNER_TEMP/meta_errors.txt")" )
+          $( [ -f "$RUNNER_TEMP/meta_errors.txt" ] && echo "⚠️ Meta problem: $(head -c 300 "$RUNNER_TEMP/meta_errors.txt")" || true )
           $ORDER"
           [ -n "$T" ] && curl -s -H "Title: Video released - ${{ steps.ch.outputs.ch }}" -H "Tags: rocket" -d "$MSG" "https://ntfy.sh/$T" || true
