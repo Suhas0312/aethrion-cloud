@@ -72,6 +72,11 @@ def main():
     send, rest = cands[:limit], cands[limit:]
     for _, p, _ in send:
         print(f"SEND\t{p}")
+    # Make.com (free plan): uploads a small (<5 MB) copy of the next few videos straight to YouTube
+    mk = max(0, int(cfg.get("make_max_per_run", 0))) if cfg.get("make_enabled") else 0
+    mk_send, rest = rest[:mk], rest[mk:]
+    for _, p, _ in mk_send:
+        print(f"MAKE\t{p}")
     # what is left waits in the queue - keep the most valuable (stories > docs > quotes > quizzes), newest first
     rest.sort(key=lambda x: (kind(x[1].name, kw), -x[1].stat().st_mtime))
     for i, (_, p, is_new) in enumerate(rest):

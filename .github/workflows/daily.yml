@@ -143,6 +143,9 @@ jobs:
           rclone copy "$Q" "$RUNNER_TEMP/ytq" --include "*.mp4" 2>/dev/null || true
           echo "YouTube queue before this run: $(ls "$RUNNER_TEMP/ytq" | grep -c '\.mp4$' || true) video(s)"
           python3 Engine/yt_pick.py "$CH" "$RUNNER_TEMP/out" "$RUNNER_TEMP/ytq" > "$RUNNER_TEMP/yt_plan.txt"
+          if [ "$CH" = "india" ]; then MK="AethrionYT_Make_India"; else MK="AethrionYT_Make_USA"; fi
+          rclone mkdir "gdrive:$MK" 2>/dev/null || true
+          rclone delete "gdrive:$MK" --min-age 4d 2>/dev/null || true      # Make.com uploaded them already
           while IFS=$'\t' read -r ACT F; do
             [ -f "$F" ] || continue
             B="$(basename "$F")"
@@ -154,6 +157,20 @@ jobs:
                    || rclone copyto "$F" "gdrive:$OUT/$B" -v; then
                   case "$F" in "$RUNNER_TEMP/ytq/"*) rclone deletefile "$Q/$B" || true ;; esac
                 fi ;;
+              MAKE)
+                # small copy (<5 MB, Make.com free plan limit) into the folder Make.com uploads to YouTube from
+                T=$(python3 Engine/yt_title.py "$F")
+                SM="$RUNNER_TEMP/make_$(date +%s%N).mp4"
+                # Make.com uses the Drive file NAME as the YouTube title -> name it with the clean title (no .mp4)
+                MN="$(printf '%s' "$T" | tr -d '/\\:*?"<>|' | cut -c1-95)"
+                [ -n "$MN" ] || MN="${B%.mp4}"
+                if python3 Engine/yt_small.py "$F" "$SM" && rclone copyto "$SM" "gdrive:$MK/$MN" -v; then
+                  echo "YouTube NOW (Make.com): $T"
+                  case "$F" in "$RUNNER_TEMP/ytq/"*) rclone deletefile "$Q/$B" || true ;; esac
+                else
+                  rclone copyto "$F" "$Q/$B" && echo "YouTube TOMORROW (queued, Make copy failed): $B"
+                fi
+                rm -f "$SM" ;;
               QUEUE)
                 rclone copyto "$F" "$Q/$B" && echo "YouTube TOMORROW (queued): $B" ;;
               DROP)

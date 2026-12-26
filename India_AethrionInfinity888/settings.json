@@ -387,6 +387,8 @@
   "zapier_free_from": "2027-01-11",
   "youtube_max_per_run_free": 1,
   "youtube_queue_max": 8,
+  "make_enabled": true,
+  "make_max_per_run": 5,
   "archive_keep_days": 30,
   "used_clips_keep_days": 14,
   "quote_title_keyword": "Kannada Quotes",
