@@ -540,17 +540,45 @@ def office(c, label):
 SCENES = {"bus": bus, "shop": shop, "school": school, "park": park, "office": office, "street": shop}
 
 
-def pil_text(img, txt, cx, cy, size, col, lang, stroke=6, maxw=1000):
-    from PIL import ImageDraw, ImageFont, features
+LATIN_FONTS = ["/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+               "/System/Library/Fonts/Supplemental/Arial Bold.ttf"]
+
+
+def fonts_for(lang, size):
+    """(main font, latin font): the Kannada font has no English letters, so 'vs', 'WiFi'... use the Latin font."""
+    from PIL import ImageFont, features
     lay = ImageFont.Layout.RAQM if features.check_feature("raqm") else ImageFont.Layout.BASIC
-    ff = font_file(lang)
-    f = ImageFont.truetype(ff, size, layout_engine=lay)
+    main = ImageFont.truetype(font_file(lang), size, layout_engine=lay)
+    lf = next((f for f in LATIN_FONTS if Path(f).exists()), font_file(lang))
+    return main, ImageFont.truetype(lf, size, layout_engine=lay)
+
+
+def runs(txt, lang):
+    if lang != "kannada":
+        return [(txt, False)]
+    return [(m, bool(re.match(r"[A-Za-z]", m))) for m in re.findall(r"[A-Za-z]+|[^A-Za-z]+", txt)]
+
+
+def mixed_len(d, txt, lang, fm, fl, stroke=0):
+    return sum(d.textlength(t, font=(fl if lat else fm)) for t, lat in runs(txt, lang)) + 2 * stroke
+
+
+def mixed_draw(d, x, baseline, txt, lang, fm, fl, fill, stroke=0, stroke_fill=None):
+    for t, lat in runs(txt, lang):
+        f = fl if lat else fm
+        d.text((x, baseline), t, font=f, fill=fill, anchor="ls", stroke_width=stroke, stroke_fill=stroke_fill)
+        x += d.textlength(t, font=f)
+
+
+def pil_text(img, txt, cx, cy, size, col, lang, stroke=6, maxw=1000):
+    from PIL import ImageDraw
     d = ImageDraw.Draw(img)
-    while d.textbbox((0, 0), txt, font=f, stroke_width=stroke)[2] > maxw and size > 24:
-        size -= 3; f = ImageFont.truetype(ff, size, layout_engine=lay)
-    bb = d.textbbox((0, 0), txt, font=f, stroke_width=stroke)
-    d.text((cx - (bb[2] - bb[0]) / 2 - bb[0], cy - (bb[3] - bb[1]) / 2 - bb[1]), txt, font=f, fill=col,
-           stroke_width=stroke, stroke_fill=INK)
+    fm, fl = fonts_for(lang, size)
+    while mixed_len(d, txt, lang, fm, fl, stroke) > maxw and size > 24:
+        size -= 3; fm, fl = fonts_for(lang, size)
+    w = mixed_len(d, txt, lang, fm, fl, stroke)
+    asc, desc = fm.getmetrics()
+    mixed_draw(d, cx - w / 2 + stroke, cy + (asc - desc) / 2 - size * 0.12, txt, lang, fm, fl, col, stroke, INK)
 
 
 def make_background(scene, title, lang):
@@ -582,11 +610,12 @@ def caption_card(name, text, lang, col):
     ff = font_file(lang)
     size = 60
     while True:
-        f = ImageFont.truetype(ff, size, layout_engine=lay)
+        f, fl = fonts_for(lang, size)
+        dd = ImageDraw.Draw(Image.new("RGB", (10, 10)))
         words, rows, cur = text.split(), [], ""
         for w_ in words:
             t = (cur + " " + w_).strip()
-            if f.getbbox(t)[2] > 900 and cur:
+            if mixed_len(dd, t, lang, f, fl) > 900 and cur:
                 rows.append(cur); cur = w_
             else:
                 cur = t
@@ -594,19 +623,20 @@ def caption_card(name, text, lang, col):
         if len(rows) <= 3 or size <= 40:
             break
         size -= 4
-    fn = ImageFont.truetype(ff, 40, layout_engine=lay)
     lh = int(size * 1.5)
     hgt = 90 + lh * len(rows)
     img = Image.new("RGBA", (W - 60, hgt), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
     d.rounded_rectangle([4, 30, W - 66, hgt - 4], 40, fill=(255, 255, 255, 240), outline=INK, width=7)
-    nb = d.textbbox((0, 0), name, font=fn)
-    d.rounded_rectangle([40, 4, 40 + nb[2] - nb[0] + 50, 64], 22, fill=col, outline=INK, width=5)
-    d.text((65 - nb[0], 34 - (nb[3] + nb[1]) / 2), name, font=fn, fill="#ffffff")
+    fn, fnl = fonts_for(lang, 40)
+    nw = mixed_len(d, name, lang, fn, fnl)
+    d.rounded_rectangle([40, 4, 40 + nw + 50, 64], 22, fill=col, outline=INK, width=5)
+    a2, d2 = fn.getmetrics()
+    mixed_draw(d, 65, 34 + (a2 - d2) / 2 - 4, name, lang, fn, fnl, "#ffffff")
     y = 78
+    asc, desc = f.getmetrics()
     for r in rows:
-        bb = d.textbbox((0, 0), r, font=f)
-        d.text(((W - 60) / 2 - (bb[2] - bb[0]) / 2 - bb[0], y + (lh - (bb[3] - bb[1])) / 2 - bb[1]), r, font=f,
-               fill="#1b1b1b")
+        w_ = mixed_len(d, r, lang, f, fl)
+        mixed_draw(d, (W - 60) / 2 - w_ / 2, y + lh / 2 + (asc - desc) / 2 - size * 0.1, r, lang, f, fl, "#1b1b1b")
         y += lh
     a = np.asarray(img).astype(np.uint16)
     a[..., :3] = a[..., :3] * a[..., 3:4] // 255
