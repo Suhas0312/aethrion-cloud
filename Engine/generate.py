@@ -3197,6 +3197,14 @@ def make_auto_video(cfg, state, lang_key):
                     first = first or r
                 except Exception as e:
                     log(f"   cartoon {k + 1} skipped: {str(e)[:150]}")
+            # Devotional video of the weekday's deity (AI painting + motion + mantra) - India channel
+            for k in range(max(0, int(cfg.get("divine_per_run", 0)))):
+                try:
+                    import divine
+                    r = divine.make_divine_video(sys.modules[__name__], cfg, state, lang_key)
+                    first = first or r
+                except Exception as e:
+                    log(f"   devotional video {k + 1} skipped: {str(e)[:150]}")
             # "Manganna" (India) / "Monty" (USA): numbered monkey comedy series, one episode a day
             for k in range(max(0, int(cfg.get("manganna_per_run", 1)))):
                 try:

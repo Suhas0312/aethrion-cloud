@@ -401,6 +401,7 @@
   "skits_per_run": 2,
   "learn_per_run": 1,
   "manganna_per_run": 1,
+  "divine_per_run": 0,
   "cartoon_days": ["Sat"],
   "quizzes_per_run": 2,
   "quiz_langs": [

@@ -29,7 +29,7 @@ import numpy as np
 import talk_skit as T
 
 W, H, FPS, SR = T.W, T.H, T.FPS, T.SR
-TYPES = ["story", "theme", "phrases", "quiz"]
+TYPES = ["story", "theme", "howsay", "phrases", "quiz"]
 
 AJJI = dict(gender="f", skin="#d9a175", hair="bun", hair_col="#ececec", shirt="#9c2a72", style="saree",
             pants="#9c2a72", shoes="#8a3b2b", acc=["glasses", "bindi"], arms="down")
@@ -169,6 +169,24 @@ def word_card(item, idx, total, reveal=True, ask=False):
     return a.astype(np.uint8)
 
 
+def howsay_card(item, idx, total):
+    """'How do you say BANANA in Kannada?' card."""
+    from PIL import Image, ImageDraw
+    cw, ch = W - 60, 390
+    img = Image.new("RGBA", (cw, ch), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    d.rounded_rectangle([4, 4, cw - 4, ch - 4], 46, fill=(255, 250, 236, 245), outline=T.INK, width=8)
+    for txt, size, y, col in (("How do you say", 50, 95, "#555555"), (item["en"], 112, 235, "#1b1b1b"),
+                              ("in Kannada?", 50, 330, "#555555")):
+        fm, fl = T.fonts_for("english", size)
+        while T.mixed_len(d, txt, "english", fm, fl) > cw - 80 and size > 40:
+            size -= 6; fm, fl = T.fonts_for("english", size)
+        w = T.mixed_len(d, txt, "english", fm, fl)
+        T.mixed_draw(d, cw / 2 - w / 2, y, txt, "english", fm, fl, col)
+    a = np.asarray(img).astype(np.uint16)
+    a[..., :3] = a[..., :3] * a[..., 3:4] // 255
+    return a.astype(np.uint8)
+
+
 # ------------------------------------------------------------------ render
 def render(out, lesson, region, seed=1):
     rnd = random.Random(seed)
@@ -176,7 +194,7 @@ def render(out, lesson, region, seed=1):
     items = lesson["items"]
     nar_v, nar_p = NARRATOR[region]
     tx = TEXT[region]
-    scene = {"story": "park", "theme": "shop", "phrases": "bus", "quiz": "school"}.get(kind, "park")
+    scene = {"story": "park", "theme": "shop", "phrases": "bus", "quiz": "school", "howsay": "park"}.get(kind, "park")
     blang = "kannada" if region == "india" else "english"
     with tempfile.TemporaryDirectory(prefix="learn_") as tmp:
         tmp = Path(tmp)
@@ -197,12 +215,23 @@ def render(out, lesson, region, seed=1):
         intro = {"story": f"Learn {total_n} Kannada words with one little story!",
                  "theme": f"Learn {total_n} Kannada words in a few seconds!",
                  "phrases": f"{total_n} Kannada sentences you will really use!",
-                 "quiz": f"Can you guess these {total_n} Kannada words?"}[kind]
+                 "quiz": f"Can you guess these {total_n} Kannada words?",
+                 "howsay": f"Do you know how to say these {total_n} words in Kannada?"}[kind]
         a = say(intro, (nar_v, nar_p)); ev.append((t, a, "nar")); t += len(a) / SR + 0.35
         for i, it in enumerate(items, 1):
             c_start = t
             if kind == "story" and it.get("line"):
                 a = say(it["line"], (nar_v, nar_p)); ev.append((t, a, "nar")); t += len(a) / SR + 0.2
+            if kind == "howsay":
+                c_q = t
+                a = say(f"How do you say {it['en']} in Kannada?", (nar_v, nar_p)); ev.append((t, a, "nar"))
+                t += len(a) / SR + 1.5                                         # thinking time
+                cards.append((c_q, t, howsay_card(it, i, total_n)))
+                r0 = t
+                a = say(it["kn"], AJJI_V); ev.append((t, a, "ajji")); t += len(a) / SR + 0.3
+                a = say(it["kn"], KID_V); ev.append((t, a, "kid")); t += len(a) / SR + 0.45
+                cards.append((r0, t, word_card(it, i, total_n)))
+                continue
             if kind == "quiz":
                 card_q = word_card(it, i, total_n, reveal=False, ask=True)
                 a = say(it["kn"], AJJI_V); ev.append((t, a, "ajji")); c_q = t; t += len(a) / SR + 0.15
@@ -310,10 +339,13 @@ def all_bank_words():
 
 def bank_lesson(state, kind):
     done = set(state.get("learn_done") or [])
-    if kind == "quiz":
+    if kind in ("quiz", "howsay"):
         recent = set((state.get("learn_quiz_words") or [])[-60:])
         pool = [w for w in all_bank_words() if w["roman"] not in recent] or all_bank_words()
         pick = random.sample(pool, min(5, len(pool)))
+        if kind == "howsay":
+            return dict(kind="howsay", key="howsay_" + "_".join(w["roman"] for w in pick), items=pick,
+                        title_en="How do you say these in Kannada? 🤔", title_kn="ಕನ್ನಡದಲ್ಲಿ ಹೇಗೆ ಹೇಳ್ತೀರಾ? 🤔")
         return dict(kind="quiz", key="quiz_" + "_".join(w["roman"] for w in pick), items=pick,
                     title_en="Can you guess these 5 Kannada words? 🤔", title_kn="ಈ ಪದಗಳ ಅರ್ಥ ಗೊತ್ತಾ? 🤔")
     fresh = [s for s in BANK[kind] if s["key"] not in done]
@@ -330,7 +362,8 @@ def gemini_lesson(g, cfg, kind, region, avoid):
                      "places in town, feelings, verbs)",
             "phrases": "6 short, really useful spoken Kannada sentences for ONE real situation in Bengaluru/Mysuru "
                        "(e.g. at the bus stop, at the doctor, at the tea stall, with a neighbour, at the office)",
-            "quiz": "5 common everyday Kannada words for a guessing quiz"}[kind]
+            "quiz": "5 common everyday Kannada words for a guessing quiz",
+            "howsay": "5 everyday English words (objects, nature, body, food) and how to say them in Kannada"}[kind]
     prompt = f"""Create content for a 'Learn Kannada' YouTube Short: {what}.
 Audience: {'people living in Karnataka who want to learn Kannada' if region == 'india' else 'English speakers and NRI families abroad learning Kannada'}.
 Use correct, natural, spoken Kannada in Kannada script, a simple English-letter pronunciation, and the English meaning.
@@ -344,7 +377,7 @@ Return JSON only:
         return None
     try:
         s = json.loads(re.search(r"\{.*\}", t, re.S).group(0))
-        need = {"story": 6, "theme": 8, "phrases": 6, "quiz": 5}[kind]
+        need = {"story": 6, "theme": 8, "phrases": 6, "quiz": 5, "howsay": 5}[kind]
         it = s.get("items") or []
         ok = (abs(len(it) - need) <= 1 and all(re.search(r"[\u0C80-\u0CFF]", x.get("kn", "")) and
               re.fullmatch(r"[A-Za-z0-9 '?!.,\-]+", x.get("roman", "") or "-") and x.get("en") for x in it)
@@ -400,7 +433,7 @@ def make_learn_video(g, cfg, state, lang_key):
             dst = od / f"{name}.mp4"
             shutil.move(str(part), str(dst))
             finals.append(dst)
-    if kind == "quiz":
+    if kind in ("quiz", "howsay"):
         state.setdefault("learn_quiz_words", []).extend(x["roman"] for x in lesson["items"])
         state["learn_quiz_words"] = state["learn_quiz_words"][-200:]
     else:
