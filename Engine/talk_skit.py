@@ -329,7 +329,8 @@ def draw_person(c, p, mouth=0.0, blink=False, look=0, expr="normal", mic=None, f
     rrect(c, -32, -790, 64, 70, 14); paint(c, sk, 5)
     hy = -925
     for sx in (-1, 1):
-        ell(c, sx * 140, hy + 10, 30, 38); paint(c, sk, 5)
+        if p.get("animal") != "monkey":
+            ell(c, sx * 140, hy + 10, 30, 38); paint(c, sk, 5)
     if p["hair"] == "ponytail":
         c.move_to(-120 * facing, hy - 20)
         c.curve_to(-230 * facing, hy + 60, -210 * facing, hy + 230, -120 * facing, hy + 250)
@@ -338,7 +339,19 @@ def draw_person(c, p, mouth=0.0, blink=False, look=0, expr="normal", mic=None, f
     if p["hair"] == "bun":
         ell(c, -90 * facing, hy - 120, 62, 58); paint(c, p["hair_col"])
         ell(c, -50 * facing, hy - 155, 16, 16); paint(c, "#f4f4f4", 3)
-    ell(c, 0, hy, 140, 155); paint(c, sk)
+    if p.get("animal") == "monkey":                  # Manganna the monkey: fur head, big ears, face mask
+        fur = p.get("fur", "#7a4a2a")
+        for sx in (-1, 1):
+            ell(c, sx * 158, hy + 5, 58, 64); paint(c, fur)
+            ell(c, sx * 160, hy + 8, 34, 40); paint(c, sk, 4)
+        ell(c, 0, hy - 5, 150, 160); paint(c, fur)
+        c.move_to(-40, hy - 150); c.curve_to(-20, hy - 215, 25, hy - 205, 10, hy - 150); c.close_path(); paint(c, fur, 5)
+        for sx in (-1, 1):
+            ell(c, sx * 55 + 10 * facing, hy - 22, 78, 80); c.set_source_rgb(*rgb(sk)); c.fill()
+        ell(c, 10 * facing, hy + 72, 112, 82); c.set_source_rgb(*rgb(sk)); c.fill()
+        ell(c, 10 * facing, hy + 72, 112, 82); c.set_source_rgb(*rgb(INK)); c.set_line_width(5); c.stroke()
+    else:
+        ell(c, 0, hy, 140, 155); paint(c, sk)
     # hair on top
     hc = p["hair_col"]
     if p["hair"] in ("ponytail", "bun"):
@@ -748,14 +761,17 @@ def render(out, skit, lang, seed=1):
     rnd = random.Random(seed)
     gkey = skit["guest"]
     gp = dict(GUESTS[gkey])
-    scene = gp.get("scene", "park")
+    scene = skit.get("scene") or gp.get("scene", "park")
     names = TEXT[lang]
+    LEFT = skit.get("left_spec") or REPORTER                   # reporter by default, or a series hero
+    left_name = skit.get("left_name") or names["reporter"]
+    left_voice = tuple(skit.get("left_voice") or VOICES[lang]["f"])
     with tempfile.TemporaryDirectory(prefix="skit_") as tmp:
         tmp = Path(tmp)
         # 1) voices
         clips = []
         for i, (who, txt) in enumerate(skit["lines"]):
-            v, pitch = VOICES[lang]["f"] if who == "R" else voice_for(gkey, lang)
+            v, pitch = left_voice if who == "R" else voice_for(gkey, lang)
             mp3 = tmp / f"l{i}.mp3"
             tts(txt, v, pitch, mp3)
             clips.append(load_audio(mp3))
@@ -798,17 +814,17 @@ def render(out, skit, lang, seed=1):
         lvl = np.clip(lvl / (mx * 0.55), 0, 1)
         # 4) sprites
         bg = make_background(scene, skit["title"], lang)
-        rs, gs = REPORTER["scale"] * 1.04, gp["scale"] * 1.04
+        rs, gs = LEFT.get("scale", 1.0) * 1.04, gp["scale"] * 1.04
         mic_guest, mic_self = (235, -700), (150, -690)
         R, G = {}, {}
         for m in (0, 1, 2):
             for bl in (False, True):
                 for mk, mp in (("g", mic_guest), ("s", mic_self)):
-                    R[(m, bl, mk)] = person_sprite(REPORTER, rs, mouth=m / 2, blink=bl, look=1, mic=mp, facing=1)
+                    R[(m, bl, mk)] = person_sprite(LEFT, rs, mouth=m / 2, blink=bl, look=1, mic=mp, facing=1)
                 G[(m, bl)] = person_sprite(gp, gs, mouth=m / 2, blink=bl, look=-1, facing=-1)
-        R["shock"] = person_sprite(REPORTER, rs, expr="shock", look=1, mic=mic_guest, facing=1)
-        G["laugh"] = person_sprite(gp, gs, expr="laugh", look=-1, facing=-1)
-        cards = [caption_card(names["reporter"] if who == "R" else names["guest"][gkey], txt, lang,
+        R["shock"] = person_sprite(LEFT, rs, expr=skit.get("left_end", "shock"), look=1, mic=mic_guest, facing=1)
+        G["laugh"] = person_sprite(gp, gs, expr=skit.get("right_end") or "laugh", look=-1, facing=-1)
+        cards = [caption_card(left_name if who == "R" else (skit.get("right_name") or names["guest"][gkey]), txt, lang,
                               "#e2385c" if who == "R" else "#2c6fd6") for (_, _, who, txt, _) in segs]
         cq = re.sub(r"[\U0001F000-\U0001FFFF\u2600-\u27BF\uFE0F]", "", str(skit.get("question") or "")).strip()
         cta = caption_card(COMMENT[lang], cq, lang, "#1f9d55") if cq else None

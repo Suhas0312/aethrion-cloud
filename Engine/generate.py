@@ -3197,6 +3197,22 @@ def make_auto_video(cfg, state, lang_key):
                     first = first or r
                 except Exception as e:
                     log(f"   cartoon {k + 1} skipped: {str(e)[:150]}")
+            # "Manganna" (India) / "Monty" (USA): numbered monkey comedy series, one episode a day
+            for k in range(max(0, int(cfg.get("manganna_per_run", 1)))):
+                try:
+                    import manganna
+                    r = manganna.make_manganna_video(sys.modules[__name__], cfg, state, lang_key)
+                    first = first or r
+                except Exception as e:
+                    log(f"   Manganna episode {k + 1} skipped: {str(e)[:150]}")
+            # "Learn Kannada with Ajji": a different type each day (story / theme / phrases / quiz)
+            for k in range(max(0, int(cfg.get("learn_per_run", 1)))):
+                try:
+                    import learn_kannada
+                    r = learn_kannada.make_learn_video(sys.modules[__name__], cfg, state, lang_key)
+                    first = first or r
+                except Exception as e:
+                    log(f"   learn Kannada video {k + 1} skipped: {str(e)[:150]}")
             # "Reporter skit": talking cartoon comedy (Kannada India / English USA), jokes from Gemini or the bank
             for k in range(max(0, int(cfg.get("skits_per_run", 1)))):
                 try:
