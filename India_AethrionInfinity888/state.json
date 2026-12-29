@@ -31,10 +31,10 @@
     "Hidden waterfalls of Karnataka",
     "Grandma holds court to find who ate the last ladoo, but judge Grandpa turns out to be the thief."
   ],
-  "next_theme_index": 27,
-  "last_success": "2026-12-28T18:39:19",
+  "next_theme_index": 28,
+  "last_success": "2026-12-29T18:28:25",
   "next_quote_lang": 1,
-  "next_quote_mood": 16,
+  "next_quote_mood": 1,
   "quotes": [
     "ನಮ್ಮ ಎಲ್ಲಾ ಹುಚ್ಚಾಟಗಳನ್ನ ಸಹಿಸಿಕೊಂಡು, ಕೊನೆಗೆ 'ನೀನೇ ನನ್ನ ಪ್ರಪಂಚ' ಅನ್ನೋ ಒಬ್ಬರು ಸಿಕ್ಕರೆ, ಬದುಕು ಎಷ್ಟು ಚಂದ ಅಲ್ವಾ!",
     "ಫಲ ಸಿಗಲು ಸ್ವಲ್ಪ ತಡವಾಗಬಹುದು, ಆದ್ರೆ ನಿನ್ನ ಪ್ರಾಮಾಣಿಕ ಪ್ರಯತ್ನ ಯಾವತ್ತೂ ವೇಸ್ಟ್ ಆಗಲ್ಲ, ನೆನಪಿರಲಿ!",
@@ -85,7 +85,9 @@
     "ಮಗೂ, ಬೇರೆಯವರಿಗೆ ಸಹಾಯ ಮಾಡೋಕೆ ಕೋಟಿ ದುಡ್ಡು ಇರ್ಬೇಕಿಲ್ಲ ಕಣೋ. ಪಕ್ಕದ ಮನೆಗೆ ಚೂರು ಅಡುಗೆ, ಕಷ್ಟದಲ್ಲಿದ್ದವರಿಗೆ ಒಂದು ನಗು ಕೊಟ್ಟರೆ ಸಾಕು... ಅದೇ ಕಣೋ ನಿಜವಾದ ನೆಮ್ಮದಿ!",
     "ಮಗೂ, ನೀನು ಎಷ್ಟೇ ಎತ್ತರಕ್ಕೆ ಬೆಳೆದ್ರೂ, ಮನೆ ಬಾಗಿಲು ದಾಟಿ ಒಳಗೆ ಬಂದ್ರೆ, ಈ ಅಮ್ಮಂಗೆ ನೀನು ಇಂದಿಗೂ ಸಣ್ಣ ಮಗುನೇ ಕಣೋ!",
     "ನೀವೆಲ್ಲ ಜೊತೆಗಿದ್ದು ನಗ್ತಾ ಊಟ ಮಾಡೋವಾಗ, ಈ ಅಜ್ಜಿಗೆ ದೇವರು ಕಣ್ಣೆದುರೇ ಬಂದಷ್ಟು ಖುಷಿ ಕಣ್ರೋ! ಮನೆ ಅಂದ್ರೆ ಬರೀ ಗೋಡೆಯಲ್ಲ, ನಿಮ್ಮ ಪ್ರೀತಿ!",
-    "ಎಷ್ಟೇ ಕತ್ತಲಾದರೂ ಬೆಳಿಗ್ಗೆ ಬಂದೇ ಬರುತ್ತದೆ ಧೈರ್ಯ ಬಿಡಬೇಡ"
+    "ಎಷ್ಟೇ ಕತ್ತಲಾದರೂ ಬೆಳಿಗ್ಗೆ ಬಂದೇ ಬರುತ್ತದೆ ಧೈರ್ಯ ಬಿಡಬೇಡ",
+    "ಹೊರಗೆ ಜಗತ್ತು ಎಷ್ಟೇ ದೂರ ತಳ್ಳಿದ್ರೂ ಚಿಂತೆ ಬೇಡ ಕಣೋ... ಈ ಮನೆ ಬಾಗಿಲು ಮತ್ತೆ ಈ ಅಮ್ಮನ ಅಪ್ಪುಗೆ, ನಿನಗೋಸ್ಕರ ಯಾವತ್ತೂ ಕಾದಿರುತ್ತೆ!",
+    "ಎಲ್ಲರನ್ನೂ ಖುಷಿಪಡಿಸಲು ಆಗಲ್ಲ ನಿನ್ನ ಮನಸ್ಸಿಗೆ ಸರಿ ಅನ್ನಿಸಿದ್ದು ಮಾಡು ತಲೆ ಎತ್ತಿ ನಡೆ"
   ],
   "next_lang_index": 0,
   "doc_done": [
@@ -95,7 +97,7 @@
     "Kalpana Chawla and the story of how rockets reach space"
   ],
   "last_documentary": "2026-12-20",
-  "last_quote_style": "glass",
+  "last_quote_style": "minimal",
   "quote_bgs": [
     "green hills mist golden hour sunset",
     "warm sunlight filtering through green forest trees",
@@ -135,7 +137,9 @@
     "green marigold flower garden morning light",
     "golden sunlight over calm green river bank",
     "blooming flower garden cozy cottage morning",
-    "clouds moving over mountains"
+    "clouds moving over mountains",
+    "warm sunset over quiet green field village",
+    "snow mountains clouds"
   ],
   "quote_titles": [
     "ಯಾವತ್ತೂ ಜೊತೆಗಿರೋ ಬೆಸ್ಟ್ ಫ್ರೆಂಡ್ 💕",
@@ -161,7 +165,9 @@
     "ಪ್ರೀತಿಯಿಂದ ಕೊಡುವ ಸಣ್ಣ ಸಹಾಯ 👵",
     "ಅಮ್ಮನ ಕೊನೆ ಇಲ್ಲದ ಪ್ರೀತಿ ❤️",
     "ಅಜ್ಜಿಯ ಪ್ರೀತಿ ಮತ್ತು ಕುಟುಂಬ 🏡",
-    "ನಾಳೆ ಚೆನ್ನಾಗಿರುತ್ತೆ 🌅"
+    "ನಾಳೆ ಚೆನ್ನಾಗಿರುತ್ತೆ 🌅",
+    "ಅಮ್ಮನ ಅಪ್ಪುಗೆ ಮತ್ತು ಮನೆ 💖",
+    "ಸ್ವಾಭಿಮಾನ 👑"
   ],
   "quiz_done": [
     "ಭಾರತದಲ್ಲಿ ಅತಿ ಉದ್ದವಾದ ಕರಾವಳಿ ತೀರ ಹೊಂದಿರುವ ರಾಜ್ಯ ಯಾವುದು?",
@@ -185,7 +191,9 @@
     "ಭಾರತದ ರಾಷ್ಟ್ರಧ್ವಜದಲ್ಲಿ ಅಶೋಕ ಚಕ್ರ ಸೇರಿದಂತೆ ಒಟ್ಟು ಎಷ್ಟು ಬಣ್ಣಗಳಿವೆ?",
     "Why did someone stand on the roof during Sunday Doordarshan broadcasts?",
     "ನಿಮ್ಮ ನೆಚ್ಚಿನ ಸಿಹಿ ಯಾವುದು?",
-    "Sunday lunch?"
+    "Sunday lunch?",
+    "ಕೆ.ಆರ್.ಎಸ್. ಅಣೆಕಟ್ಟನ್ನು ಯಾವ ನದಿಗೆ ಕಟ್ಟಲಾಗಿದೆ?",
+    "Which is the national aquatic animal of India?"
   ],
   "quote_mood_weights": {
     "childhood": 2.0,
@@ -280,7 +288,7 @@
     "sunset|sandwich|bucket|gift",
     "sunset|ball|acorns|play"
   ],
-  "skit_topic_i": 6,
+  "skit_topic_i": 8,
   "skit_guests": [
     "husband",
     "grandpa",
@@ -288,7 +296,9 @@
     "techie",
     "student",
     "farmer",
-    "gym_guy"
+    "gym_guy",
+    "bus_driver",
+    "techie"
   ],
   "skit_done": [
     "ಕಾಫಿ vs ಟೀ ಮನೆಯ ಜಗಳ! 😂",
@@ -297,6 +307,17 @@
     "ಬೆಂಗಳೂರು ಗುಂಡಿ ಸ್ಪೆಷಲ್! 😂",
     "ಎಕ್ಸಾಂ ರಾತ್ರಿ ಕರೆಂಟ್ ಕಟ್! 😂",
     "ಮಳೆ ಬರಿಸೋ ಉಪಾಯ 😂",
-    "ಮೂರು ವರ್ಷದ ಜಿಮ್ ರಿಸಲ್ಟ್ 😂"
+    "ಮೂರು ವರ್ಷದ ಜಿಮ್ ರಿಸಲ್ಟ್ 😂",
+    "ಬಸ್ ಯಾಕೆ ಯಾವಾಗಲೂ ಲೇಟ್? 😂",
+    "ಸಾಫ್ಟ್‌ವೇರ್ ಕೆಲಸದ ಸತ್ಯ 😂"
+  ],
+  "manganna_sit_i": 11,
+  "manganna_part": 1,
+  "manganna_done": [
+    "ನೂರಕ್ಕೆ ನೂರು"
+  ],
+  "learn_type_i": 1,
+  "learn_done": [
+    "cat"
   ]
 }
