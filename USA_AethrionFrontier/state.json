@@ -6,12 +6,12 @@
     "Leo learns perseverance from a tiny sprout and his grandpa.",
     "Most beautiful mountain towns in America"
   ],
-  "next_theme_index": 29,
+  "next_theme_index": 30,
   "next_lang_index": 0,
-  "last_success": "2026-12-29T06:34:21",
+  "last_success": "2026-12-30T04:14:40",
   "lang_week_anchor": "2026-11-23",
   "next_quote_lang": 1,
-  "next_quote_mood": 17,
+  "next_quote_mood": 2,
   "quotes": [
     "Home isn't a place anymore. It's wherever you are when the world gets too loud.",
     "Someday we’ll miss the mess, the noisy mornings, and the way everyone needed us all at once.",
@@ -64,7 +64,9 @@
     "Go chase those wild dreams, sweetheart. Just remember... win, lose, or broke, your seat at my table is always yours.",
     "When my dandelion blows away, I don't get sad. I just know someone else needed a wish.",
     "I know it feels heavy right now. But the sun always shows up. Just hang in there, man.",
-    "I’d give every dime I own just to hear you kids giggling under the dining room table one last time."
+    "I’d give every dime I own just to hear you kids giggling under the dining room table one last time.",
+    "Did you know sea otters hold hands while they sleep? Just so the ocean never drifts them apart.",
+    "You don't need scrubs to heal someone, sweetheart. Just look them in the eye, and listen without rushing."
   ],
   "doc_done": [
     "The Wright brothers' first flight",
@@ -74,7 +76,7 @@
     "How the Internet was born"
   ],
   "last_documentary": "2026-12-27",
-  "last_quote_style": "bold",
+  "last_quote_style": "minimal",
   "quote_bgs": [
     "majestic mountain sunrise misty valley",
     "sunflower field bright sunny day",
@@ -116,7 +118,9 @@
     "warm wildflower meadow golden sunset",
     "wildflower meadow gentle breeze sunshine",
     "mountains sunrise fog valley morning",
-    "tea plantation hills fog"
+    "tea plantation hills fog",
+    "calm ocean water gentle waves sunlight",
+    "dewy green forest morning mist"
   ],
   "quote_mood_weights": {
     "laugh every day": 1.9,
@@ -163,7 +167,9 @@
     "A mother’s open door 🏡",
     "A little reminder about hope 🌼",
     "Morning is coming 🌅",
-    "Grandpa's favorite memory 👴"
+    "Grandpa's favorite memory 👴",
+    "Nature's sweetest secret 🦦",
+    "Healing doesn't need scrubs 🤍"
   ],
   "quiz_done": [
     "Which US state is geographically closest to Africa?",
@@ -189,7 +195,9 @@
     "What iconic phrase was printed on Blockbuster VHS tapes before returning them?",
     "Who actually has more bones in their body?",
     "What is 5 + 5 × 0 + 5?",
-    "What is the most abundant gas in Earth's atmosphere?"
+    "What is the most abundant gas in Earth's atmosphere?",
+    "Which animal has fingerprints almost identical to human fingerprints?",
+    "What is the largest organ in the human body?"
   ],
   "cartoon_done": [
     "sunset|bone|acorns|gift",
@@ -200,7 +208,7 @@
     "rainbow|slipper|acorns|play",
     "snow|sandwich|apples|gift"
   ],
-  "skit_topic_i": 9,
+  "skit_topic_i": 11,
   "skit_guests": [
     "husband",
     "gym_guy",
@@ -208,7 +216,9 @@
     "techie",
     "husband",
     "bus_driver",
-    "grandpa"
+    "grandpa",
+    "techie",
+    "husband"
   ],
   "skit_done": [
     "The Return Pile Problem 😂",
@@ -217,15 +227,19 @@
     "The 1 Percent Battery Panic 😂",
     "Strict Screen Time Rules 😂",
     "Why is the bus always late? 😂",
-    "Grandpa's health secret 😂"
+    "Grandpa's health secret 😂",
+    "Just One Cup of Coffee 😂",
+    "The Weather App Trap 😂"
   ],
-  "manganna_sit_i": 4,
-  "manganna_part": 1,
+  "manganna_sit_i": 5,
+  "manganna_part": 2,
   "manganna_done": [
-    "The job interview"
+    "The job interview",
+    "Banana Aisle Acrobatics"
   ],
-  "learn_type_i": 1,
+  "learn_type_i": 2,
   "learn_done": [
-    "cat"
+    "cat",
+    "kannada-feelings-words"
   ]
 }
