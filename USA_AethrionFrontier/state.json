@@ -6,12 +6,12 @@
     "Leo learns perseverance from a tiny sprout and his grandpa.",
     "Most beautiful mountain towns in America"
   ],
-  "next_theme_index": 28,
+  "next_theme_index": 29,
   "next_lang_index": 0,
-  "last_success": "2026-12-28T02:44:51",
+  "last_success": "2026-12-29T06:34:21",
   "lang_week_anchor": "2026-11-23",
   "next_quote_lang": 1,
-  "next_quote_mood": 15,
+  "next_quote_mood": 17,
   "quotes": [
     "Home isn't a place anymore. It's wherever you are when the world gets too loud.",
     "Someday we’ll miss the mess, the noisy mornings, and the way everyone needed us all at once.",
@@ -62,7 +62,9 @@
     "Don't chase every coin, kid. Take good care of three folks today, and they'll bring you ten tomorrow.",
     "Half of healing isn't the medicine, honey. It's just pulling up a chair, and making sure someone doesn't feel alone.",
     "Go chase those wild dreams, sweetheart. Just remember... win, lose, or broke, your seat at my table is always yours.",
-    "When my dandelion blows away, I don't get sad. I just know someone else needed a wish."
+    "When my dandelion blows away, I don't get sad. I just know someone else needed a wish.",
+    "I know it feels heavy right now. But the sun always shows up. Just hang in there, man.",
+    "I’d give every dime I own just to hear you kids giggling under the dining room table one last time."
   ],
   "doc_done": [
     "The Wright brothers' first flight",
@@ -72,7 +74,7 @@
     "How the Internet was born"
   ],
   "last_documentary": "2026-12-27",
-  "last_quote_style": "minimal",
+  "last_quote_style": "bold",
   "quote_bgs": [
     "majestic mountain sunrise misty valley",
     "sunflower field bright sunny day",
@@ -112,7 +114,9 @@
     "golden wheat field sunset breeze",
     "quiet forest stream morning glow",
     "warm wildflower meadow golden sunset",
-    "wildflower meadow gentle breeze sunshine"
+    "wildflower meadow gentle breeze sunshine",
+    "mountains sunrise fog valley morning",
+    "tea plantation hills fog"
   ],
   "quote_mood_weights": {
     "laugh every day": 1.9,
@@ -157,7 +161,9 @@
     "Old trader's golden rule 🌾",
     "Half of healing isn't medicine 🩺",
     "A mother’s open door 🏡",
-    "A little reminder about hope 🌼"
+    "A little reminder about hope 🌼",
+    "Morning is coming 🌅",
+    "Grandpa's favorite memory 👴"
   ],
   "quiz_done": [
     "Which US state is geographically closest to Africa?",
@@ -181,7 +187,9 @@
     "What color are flamingos when they are born?",
     "What are you dipping your hot fries into?",
     "What iconic phrase was printed on Blockbuster VHS tapes before returning them?",
-    "Who actually has more bones in their body?"
+    "Who actually has more bones in their body?",
+    "What is 5 + 5 × 0 + 5?",
+    "What is the most abundant gas in Earth's atmosphere?"
   ],
   "cartoon_done": [
     "sunset|bone|acorns|gift",
@@ -192,19 +200,32 @@
     "rainbow|slipper|acorns|play",
     "snow|sandwich|apples|gift"
   ],
-  "skit_topic_i": 7,
+  "skit_topic_i": 9,
   "skit_guests": [
     "husband",
     "gym_guy",
     "grandpa",
     "techie",
-    "husband"
+    "husband",
+    "bus_driver",
+    "grandpa"
   ],
   "skit_done": [
     "The Return Pile Problem 😂",
     "New Year Gym Resolution 😂",
     "Finding A Parking Spot 😂",
     "The 1 Percent Battery Panic 😂",
-    "Strict Screen Time Rules 😂"
+    "Strict Screen Time Rules 😂",
+    "Why is the bus always late? 😂",
+    "Grandpa's health secret 😂"
+  ],
+  "manganna_sit_i": 4,
+  "manganna_part": 1,
+  "manganna_done": [
+    "The job interview"
+  ],
+  "learn_type_i": 1,
+  "learn_done": [
+    "cat"
   ]
 }
