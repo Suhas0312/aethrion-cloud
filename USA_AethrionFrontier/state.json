@@ -6,12 +6,12 @@
     "Leo learns perseverance from a tiny sprout and his grandpa.",
     "Most beautiful mountain towns in America"
   ],
-  "next_theme_index": 31,
+  "next_theme_index": 32,
   "next_lang_index": 0,
-  "last_success": "2026-12-31T04:13:08",
+  "last_success": "2027-01-01T03:52:22",
   "lang_week_anchor": "2026-11-23",
   "next_quote_lang": 1,
-  "next_quote_mood": 4,
+  "next_quote_mood": 6,
   "quotes": [
     "Home isn't a place anymore. It's wherever you are when the world gets too loud.",
     "Someday we’ll miss the mess, the noisy mornings, and the way everyone needed us all at once.",
@@ -68,7 +68,9 @@
     "Did you know sea otters hold hands while they sleep? Just so the ocean never drifts them apart.",
     "You don't need scrubs to heal someone, sweetheart. Just look them in the eye, and listen without rushing.",
     "Honey, don't worry about building a legacy. Look around this noisy table... you're already sitting in it.",
-    "I started with zero connections. I just watched free videos, asked scary questions, and showed up before I felt ready."
+    "I started with zero connections. I just watched free videos, asked scary questions, and showed up before I felt ready.",
+    "You used to sleep right on my chest. Now look at you, taking on the world. I'm so proud of you, kiddo.",
+    "I never cared much about the future... until I started seeing you in every part of it."
   ],
   "doc_done": [
     "The Wright brothers' first flight",
@@ -78,7 +80,7 @@
     "How the Internet was born"
   ],
   "last_documentary": "2026-12-27",
-  "last_quote_style": "glass",
+  "last_quote_style": "cream",
   "quote_bgs": [
     "majestic mountain sunrise misty valley",
     "sunflower field bright sunny day",
@@ -124,7 +126,9 @@
     "calm ocean water gentle waves sunlight",
     "dewy green forest morning mist",
     "peaceful lake autumn forest morning glow",
-    "misty mountain trail morning sunburst"
+    "misty mountain trail morning sunburst",
+    "autumn trees quiet river reflection",
+    "calm lake sunset warm golden horizon"
   ],
   "quote_mood_weights": {
     "laugh every day": 1.9,
@@ -175,7 +179,9 @@
     "Nature's sweetest secret 🦦",
     "Healing doesn't need scrubs 🤍",
     "What real legacy looks like 🏡",
-    "How Opportunities Actually Work ✨"
+    "How Opportunities Actually Work ✨",
+    "Dad Is Always Proud ❤️",
+    "Seeing you in my future 💖"
   ],
   "quiz_done": [
     "Which US state is geographically closest to Africa?",
@@ -205,7 +211,9 @@
     "Which animal has fingerprints almost identical to human fingerprints?",
     "What is the largest organ in the human body?",
     "How are you getting your ice cream forever?",
-    "David’s father has three sons: Snap, Crackle, and who is the third son?"
+    "David’s father has three sons: Snap, Crackle, and who is the third son?",
+    "How many hearts does an octopus actually have?",
+    "What universal trick did everyone use when a Nintendo game cartridge wouldn't load?"
   ],
   "cartoon_done": [
     "sunset|bone|acorns|gift",
@@ -216,7 +224,7 @@
     "rainbow|slipper|acorns|play",
     "snow|sandwich|apples|gift"
   ],
-  "skit_topic_i": 13,
+  "skit_topic_i": 15,
   "skit_guests": [
     "husband",
     "gym_guy",
@@ -228,7 +236,9 @@
     "techie",
     "husband",
     "shopkeeper",
-    "student"
+    "student",
+    "gym_guy",
+    "husband"
   ],
   "skit_done": [
     "The Return Pile Problem 😂",
@@ -241,19 +251,23 @@
     "Just One Cup of Coffee 😂",
     "The Weather App Trap 😂",
     "The store that has everything 😂",
-    "Studying 10 hours a day 😂"
+    "Studying 10 hours a day 😂",
+    "The Drive-Thru Fry Tax 😂",
+    "The Self-Checkout Raise 😂"
   ],
-  "manganna_sit_i": 6,
-  "manganna_part": 3,
+  "manganna_sit_i": 7,
+  "manganna_part": 4,
   "manganna_done": [
     "The job interview",
     "Banana Aisle Acrobatics",
-    "Monkey Business at Gym"
+    "Monkey Business at Gym",
+    "Say Banana, Grandpa!"
   ],
-  "learn_type_i": 3,
+  "learn_type_i": 4,
   "learn_done": [
     "cat",
-    "kannada-feelings-words"
+    "kannada-feelings-words",
+    "darshini-coffee-order"
   ],
   "learn_quiz_words": [
     "hasu",
