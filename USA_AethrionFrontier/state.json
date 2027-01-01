@@ -6,12 +6,12 @@
     "Leo learns perseverance from a tiny sprout and his grandpa.",
     "Most beautiful mountain towns in America"
   ],
-  "next_theme_index": 32,
+  "next_theme_index": 33,
   "next_lang_index": 0,
-  "last_success": "2027-01-01T03:52:22",
+  "last_success": "2027-01-02T04:14:11",
   "lang_week_anchor": "2026-11-23",
   "next_quote_lang": 1,
-  "next_quote_mood": 6,
+  "next_quote_mood": 8,
   "quotes": [
     "Home isn't a place anymore. It's wherever you are when the world gets too loud.",
     "Someday we’ll miss the mess, the noisy mornings, and the way everyone needed us all at once.",
@@ -70,7 +70,9 @@
     "Honey, don't worry about building a legacy. Look around this noisy table... you're already sitting in it.",
     "I started with zero connections. I just watched free videos, asked scary questions, and showed up before I felt ready.",
     "You used to sleep right on my chest. Now look at you, taking on the world. I'm so proud of you, kiddo.",
-    "I never cared much about the future... until I started seeing you in every part of it."
+    "I never cared much about the future... until I started seeing you in every part of it.",
+    "If you can't be strong today, don't be. Come over in your sweatpants, and let me carry the heavy stuff.",
+    "Winter always thinks it won, sweetheart... until the first little daffodil pushes right through the snow."
   ],
   "doc_done": [
     "The Wright brothers' first flight",
@@ -128,7 +130,9 @@
     "peaceful lake autumn forest morning glow",
     "misty mountain trail morning sunburst",
     "autumn trees quiet river reflection",
-    "calm lake sunset warm golden horizon"
+    "calm lake sunset warm golden horizon",
+    "sunflower field warm golden sunlight",
+    "spring flowers valley morning sunlight"
   ],
   "quote_mood_weights": {
     "laugh every day": 1.9,
@@ -181,7 +185,9 @@
     "What real legacy looks like 🏡",
     "How Opportunities Actually Work ✨",
     "Dad Is Always Proud ❤️",
-    "Seeing you in my future 💖"
+    "Seeing you in my future 💖",
+    "Your Safe Space 🤍",
+    "A grandmother's reminder about hope 🌼"
   ],
   "quiz_done": [
     "Which US state is geographically closest to Africa?",
@@ -213,7 +219,9 @@
     "How are you getting your ice cream forever?",
     "David’s father has three sons: Snap, Crackle, and who is the third son?",
     "How many hearts does an octopus actually have?",
-    "What universal trick did everyone use when a Nintendo game cartridge wouldn't load?"
+    "What universal trick did everyone use when a Nintendo game cartridge wouldn't load?",
+    "What is the strict rule for shoes in your house?",
+    "Which US state is the largest by area?"
   ],
   "cartoon_done": [
     "sunset|bone|acorns|gift",
@@ -222,9 +230,10 @@
     "day|slipper|apples|gift",
     "snow|ball|acorns|play",
     "rainbow|slipper|acorns|play",
-    "snow|sandwich|apples|gift"
+    "snow|sandwich|apples|gift",
+    "snow|bone|bucket|sorry"
   ],
-  "skit_topic_i": 15,
+  "skit_topic_i": 17,
   "skit_guests": [
     "husband",
     "gym_guy",
@@ -238,7 +247,9 @@
     "shopkeeper",
     "student",
     "gym_guy",
-    "husband"
+    "husband",
+    "farmer",
+    "techie"
   ],
   "skit_done": [
     "The Return Pile Problem 😂",
@@ -253,17 +264,20 @@
     "The store that has everything 😂",
     "Studying 10 hours a day 😂",
     "The Drive-Thru Fry Tax 😂",
-    "The Self-Checkout Raise 😂"
+    "The Self-Checkout Raise 😂",
+    "How to make it rain 😂",
+    "A day in tech 😂"
   ],
-  "manganna_sit_i": 7,
-  "manganna_part": 4,
+  "manganna_sit_i": 8,
+  "manganna_part": 5,
   "manganna_done": [
     "The job interview",
     "Banana Aisle Acrobatics",
     "Monkey Business at Gym",
-    "Say Banana, Grandpa!"
+    "Say Banana, Grandpa!",
+    "100 selfies"
   ],
-  "learn_type_i": 4,
+  "learn_type_i": 5,
   "learn_done": [
     "cat",
     "kannada-feelings-words",
@@ -274,6 +288,11 @@
     "baalehannu",
     "adugemane",
     "baayi",
-    "bisi"
+    "bisi",
+    "huli",
+    "koti",
+    "naalku",
+    "bekku",
+    "guruvaara"
   ]
 }
