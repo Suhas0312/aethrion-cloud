@@ -2432,6 +2432,18 @@ Return JSON only:
    "comment_question": "short fun question in {L}", "comment_question_en": "same in English",
    "clips": [{{"prompt": "...", "voice": "...", "voice_en": "...", "voice_kn": "..."}}]}}]}}
 Give exactly {parts} part(s) with exactly {n} clips each."""
+    if "Sing & Learn" in (cfg.get("_flow_show") or ""):   # kids dance + sing; each clip teaches ONE Kannada word
+        txt = txt.replace("RULES:", """SONG SHOW RULES (most important):
+- This is a happy children's SONG + DANCE video that teaches Kannada words. Each clip teaches exactly ONE simple
+  everyday Kannada word (fruit, colour, animal, body part, nature, school, food...) linked by one fun theme.
+- In every clip the two kids DANCE (simple fun moves, clapping, spinning, jumping in place) and SING the clip's
+  line to a catchy, bouncy kids' song melody with a steady beat (same tune in every clip). The sung line uses
+  the Kannada word twice and its English meaning once, e.g. "ಬಾಳೆಹಣ್ಣು ಬಾಳೆಹಣ್ಣು, banana banana!"
+  Show the thing itself in the scene (a big banana bunch, a red flower...). Last clip: a cheerful chorus.
+- In the clip prompt write: 'Chintu and Pari dance and sing together, happy children's song voices: "<line>"'.
+- Every clip ALSO has "word": {"kn": "Kannada word", "roman": "simple pronunciation", "en": "English meaning"}.
+RULES:""", 1)
+        txt = txt.replace('"voice_kn": "..."}]}]}', '"voice_kn": "...", "word": {"kn": "...", "roman": "...", "en": "..."}}]}]}')
     if cfg.get("_flow_wordless"):                 # Wild Hearts: no words at all -> works in every country
         a = txt.index("soft background music under the voices")
         b = txt.index('- "voice_en"')
@@ -2580,7 +2592,8 @@ def make_flow_script(cfg, state, lang_key, theme=None, force=False):
             "description": p.get("description", ""), "hashtags": s.get("hashtags", []),
             "comment_question": p.get("comment_question", ""), "part": pn, "parts": len(s["parts"]),
             "clip_seconds": sec, "dialogue": bool(cfg.get("flow_clip_dialogue", True)) or cfg.get("_flow_wordless", False),
-            "wordless": bool(cfg.get("_flow_wordless")), "show": cfg.get("_flow_show", ""), "ideas": s.get("ideas", [])})
+            "wordless": bool(cfg.get("_flow_wordless")), "show": cfg.get("_flow_show", ""), "ideas": s.get("ideas", []),
+            "words": [c.get("word") if isinstance(c.get("word"), dict) else None for c in cl]})
         try:
             tracker_row(cfg, {"Edition": "India" if lang_key != "english" else "USA", "Type": "Gemini story",
                               "Category": content_kind(raw)[0], "Show": cfg.get("_flow_show", ""), "Language": lang_key,
@@ -2950,6 +2963,22 @@ def stitch_veo_video(cfg, clips, lang_key, job_dir=None):
                 "-vf", vf,
                 "-map", "0:v", "-map", amap, "-shortest", "-c:v", "libx264", "-preset", "fast", "-crf", "14",
                 "-c:a", "aac", "-ar", "44100", "-ac", "2", str(o)])
+            try:                                         # Sing & Learn Kannada: word card on top of this clip
+                wl = (load_json(job_dir / "narration.json", {}) or {}).get("words") if job_dir else None
+                wd = wl[i] if wl and i < len(wl) else None
+                if isinstance(wd, dict) and wd.get("kn") and wd.get("en"):
+                    import learn_kannada
+                    card = tmp / f"card{i}.png"
+                    learn_kannada.word_card_png(dict(kn=wd["kn"], roman=wd.get("roman", ""), en=wd["en"]),
+                                                i + 1, len(clips), card, int(W * 0.94))
+                    o2 = tmp / f"n{i}_card.mp4"
+                    run(["ffmpeg", "-y", "-v", "error", "-i", str(o), "-loop", "1", "-i", str(card), "-filter_complex",
+                         f"[1:v]format=rgba,fade=in:st=0.3:d=0.35:alpha=1[c];[0:v][c]overlay=(W-w)/2:{int(H * 0.12)}:shortest=1",
+                         "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-c:a", "copy", str(o2)])
+                    o = o2
+                    log(f"   word card on clip {i + 1}: {wd['kn']} = {wd['en']}")
+            except Exception as e:
+                log(f"   word card skipped: {str(e)[:100]}")
             norm.append(o)
             durs.append(media_duration(o))
         # ending: last frame + spoken 'like, follow, subscribe'

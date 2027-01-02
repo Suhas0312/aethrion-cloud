@@ -169,6 +169,19 @@ def word_card(item, idx, total, reveal=True, ask=False):
     return a.astype(np.uint8)
 
 
+def word_card_png(item, idx, total, out_png, width=1020):
+    """Word card as a normal (straight-alpha) PNG for ffmpeg overlay (used on the Sing & Learn Gemini clips)."""
+    from PIL import Image
+    a = word_card(item, idx, total).astype(np.uint16)
+    al = a[..., 3:4]
+    rgb = np.where(al > 0, np.minimum(255, a[..., :3] * 255 // np.maximum(al, 1)), 0)
+    im = Image.fromarray(np.concatenate([rgb, al], 2).astype(np.uint8), "RGBA")
+    if im.width != width:
+        im = im.resize((width, int(im.height * width / im.width)), Image.LANCZOS)
+    im.save(out_png)
+    return out_png
+
+
 def howsay_card(item, idx, total):
     """'How do you say BANANA in Kannada?' card."""
     from PIL import Image, ImageDraw

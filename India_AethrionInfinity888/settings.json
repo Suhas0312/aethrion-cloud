@@ -298,7 +298,8 @@
     "Nagu Nagu Mane": "the Raghu family of Mysuru: Appa Raghu (about 40, slim, short black hair greying at the sides, thin moustache, light-blue shirt), Amma Latha (about 38, long black braid with jasmine flowers, green cotton saree, small red bindi), Chintu (8, round face, messy black hair, red sweater, navy shorts) and Ajji (about 70, silver bun, green silk saree with gold border)",
     "Aa Dinagalu (90s Kids)": "young Raghu in the 1990s (10 years old, oiled side-parted black hair, at school: white shirt, navy tie and navy half-pants; at home: faded green round-neck T-shirt and navy half-pants), his Amma (about 35, long black braid with jasmine flowers, simple maroon cotton saree, small red bindi) and his Ajji (about 65, silver hair in a bun, white cotton saree with a thin green border, round glasses); grown-up Appa Raghu (about 40, slim, short black hair greying at the sides, thin moustache, light-blue shirt) appears only in a present-day opening or ending",
     "Back in the 90s": "Dad Mike today (about 40, curly brown hair, thick-rimmed glasses, green flannel shirt) and young Mike in the 1990s (10 years old, curly brown hair, big round glasses, oversized striped T-shirt, denim jacket, sneakers, a yellow Walkman with headphones)",
-    "Wild Hearts": "any cute baby animal hero with huge expressive eyes and soft fur, plus its parent or an unlikely big friend; Pixar-quality 3D, realistic fur, cinematic golden light"
+    "Wild Hearts": "any cute baby animal hero with huge expressive eyes and soft fur, plus its parent or an unlikely big friend; Pixar-quality 3D, realistic fur, cinematic golden light",
+    "Sing & Learn Kannada": "Chintu (a cheerful little Indian boy, round face, messy black hair, big brown eyes, red sweater over a white shirt, navy shorts, white sneakers) and Pari (a cheerful little Indian girl, two black braids with orange ribbons, round glasses, yellow kurta, blue jeans, small brown backpack) - best friends who love to dance; bright colourful Karnataka village / school-yard setting, sunny day"
   },
   "flow_clip_dialogue": true,
   "flow_week_plan": {
@@ -334,8 +335,8 @@
     ],
     "6": [
       "india",
-      "Aa Dinagalu (90s Kids)",
-      "NOSTALGIA: a Kannada childhood memory from the 1990s (school, summer holidays at Ajji's village, festivals, games) - warm, funny and emotional, ends with a question for viewers' own memories Vintage nostalgia look: warm faded 1990s film colours, soft film grain, golden afternoon light."
+      "Sing & Learn Kannada",
+      "SONG: a happy Kannada word song - Chintu and Pari dance and sing, each clip teaches ONE everyday Kannada word on one fun theme (fruits, colours, animals, body parts, rain and nature, school things, food, festivals); catchy repeating chorus; ends with 'how many words did you learn? comment!'"
     ]
   },
   "flow_edition_lang": {
@@ -419,7 +420,9 @@
   "learn_per_run": 1,
   "manganna_per_run": 1,
   "divine_per_run": 1,
-  "cartoon_days": ["Sat"],
+  "cartoon_days": [
+    "Sat"
+  ],
   "quizzes_per_run": 2,
   "quiz_langs": [
     "kannada",
